@@ -156,7 +156,7 @@ body.mob .ntlist{padding:12px}body.mob .toolbar:has(+ .sec .warnbox),body.mob #v
 .nacct{display:none}.pcver[hidden]{display:none!important}
 @media (max-width:760px){body:not(.mob) header.top .tmore{display:none!important}body:not(.mob) .pcver{display:flex;order:2;margin-left:auto}
   body:not(.mob) header.top h1{font-size:16px}body:not(.mob) header.top h1 .logo{height:24px}
-  body:not(.mob) #nav .nacct{display:flex;flex-wrap:wrap;align-items:center;gap:6px;grid-column:1/-1;width:100%;border-top:1px solid var(--line);margin-top:6px;padding:8px 4px 2px;font-size:13px}}
+  body:not(.mob) #nav .nacct{display:flex;flex-wrap:wrap;align-items:center;gap:6px;grid-column:1/-1;width:100%;order:-1;border-bottom:1px solid var(--line);margin-bottom:6px;padding:2px 4px 8px;font-size:13px}}
 .wt.aana{font-size:12px}.wt.aana th,.wt.aana td{padding:4px 6px;text-align:center;white-space:nowrap}.wt.aana tbody th{text-align:left;background:#f4f6f8;position:sticky;left:0;z-index:1}.wt.aana thead th.ah{position:sticky;left:0;z-index:3}.wt.aana thead th.cum{background:#e3f1df}.wt.aana thead th.mo1{background:#dfe7f5}.wt.aana thead th.mo2{background:#fbe4d5}.wt.aana thead th.ah{background:#e03131;color:#fff}
 .wt.aana td.gl,.wt.aana th.gl{border-right:2px solid #adb5bd}.wt.aana tr.atot td,.wt.aana tr.atot th{background:#fff3bf}.wt.aana tr.aext td,.wt.aana tr.aext th{background:#fff9db}
 .mswk{border-collapse:collapse;width:100%;font-size:13px}.mswk th,.mswk td{border:1px solid var(--line);padding:6px 4px;text-align:center;min-width:42px}.mswk thead th{background:#f1f3f5;font-weight:600}.mswk tbody th{white-space:nowrap;background:#f8f9fa;font-weight:500;position:relative}
@@ -1237,7 +1237,7 @@ function render0(){
   document.getElementById("nav").innerHTML=tabs.map(([k,l],i)=>`<button type="button" class="${ui.view===k?"on":""}${k==="notice"&&ui.view!=="notice"&&noticeUnread()?" ndot":""}${i>=NF?" nx":""}" data-v="${k}"><i class="nic"><svg viewBox="0 0 24 24">${NAVI[k]||""}</svg></i><span class="nll">${l}</span><span class="nls">${NS[k]||l}</span></button>`).join("")+(tabs.length>NF?`<a class="nmore" role="button">${ui.navOpen?"메뉴 접기 ▴":`전체 메뉴 ▾ <small>(나머지 ${tabs.length-NF}개)</small>`}</a>`:"")+`<div class="nacct"><b>${esc(me.name||me.email||"")}</b> <span class="mapt">${esc(ROLE[me.role]||"")}</span><span style="flex:1"></span>${!document.getElementById("bImport").hidden?'<button type="button" class="btn sm ghost" data-nx="bImport">엑셀 이관</button>':""}<button type="button" class="btn sm ghost" data-nx="bPw">비밀번호 변경</button><button type="button" class="btn sm ghost" data-nx="bApp">앱 설치</button><button type="button" class="btn sm ghost" data-nx="bLogout" style="color:#c92a2a">로그아웃</button></div>`;
   document.querySelectorAll("#nav [data-nx]").forEach(b=>b.onclick=e=>{e.stopPropagation();const t=document.getElementById(b.dataset.nx);if(t)t.click()});
   const nm=document.querySelector("#nav .nmore");if(nm)nm.onclick=()=>{ui.navOpen=!ui.navOpen;render0()};
-  document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{ui.view=b.dataset.v;ui.mdet=false;if(ui.view==="sched")ui.schJump=true;ui.jsel=new Set();ui._fresh=true;render()});
+  document.querySelectorAll("#nav button[data-v]").forEach(b=>b.onclick=()=>{ui.view=b.dataset.v;ui.mdet=false;if(ui.view==="sched")ui.schJump=true;ui.jsel=new Set();ui._fresh=true;render()});
   if(ui.view==="install"||ui.view==="as")ui.view="work";
   if(ui.view==="schedpc"){if(mob){if(ui.schFull){renderSchedView();addXlsBtn();return}mobSchedPc();return}ui.view="sched"}
   if(mob&&ui.view==="cust"&&ui.mfull){renderCustView();const bb=document.getElementById("mBackB");if(bb)bb.onclick=()=>{ui.mfull=false;ui._fresh=true;render()};return}
@@ -5420,7 +5420,7 @@ async function renderDepositView(){if(!bdeps)view().innerHTML=`<p class="mapt" s
     bk.disabled=true;let ok=0;for(const d of bulk){const e=exB(d.id);if(e?await depLink(d,e):await depApply(d,mm.get(d.id).best.x))ok++}toast(`${ok}건 입금 처리했습니다`);depAfter()}}
 /* 설정 > 기타설정: 입금 문자 연결 키 */
 async function depCfgBox(box){if(!box)return;const {data,error}=await sb.rpc("deposit_token",{p_reset:false});
-  if(error){box.innerHTML=`<p class="mapt">입금 문자 연결을 쓰려면 Supabase SQL Editor에서 <b>phase1zz3.sql</b>을 실행해 주세요.</p>`;return}
+  if(error){box.innerHTML=/PGRST202|does not exist|Could not find/i.test((error.code||"")+" "+(error.message||""))?`<p class="mapt">입금 문자 연결을 쓰려면 Supabase SQL Editor에서 <b>phase1zz3.sql</b>을 실행해 주세요.</p>`:`<p class="mapt">연결 정보를 불러오지 못했습니다: ${esc(error.message||"")}</p>`;return}
   const url=`${SB_URL}/rest/v1/rpc/ingest_sms`;const body=`${data}\n[sms_message]`;
   box.innerHTML=`<p class="mapt" style="margin:0 0 8px">회사 휴대폰의 MacroDroid에 아래 세 가지를 넣으면, 기업은행 입금 문자가 <b>입금 확인</b> 메뉴에 자동으로 쌓입니다. 이 키는 다른 사람에게 보내지 마세요.</p>
     <div class="dp-cfg"><span>주소 (URL)</span><code>${esc(url)}</code><button type="button" class="btn sm" data-cp="${esc(url)}">복사</button>
@@ -5491,15 +5491,15 @@ function renderAsAnaView(){if(!isOffice()){view().innerHTML=`<div class="empty">
 /* ================= 설정 (관리자) ================= */
 function renderSettings(){
   view().innerHTML=`<div class="sec"><fieldset><legend>확인서 설정</legend><label class="f">입금계좌 안내 문구<input id="sBank" value="${esc(S.bank)}"></label><div class="actions"><button class="btn pri" id="bSaveSet" type="button">저장</button></div></fieldset><fieldset><legend>빈 확인서</legend><p class="mapt" style="margin:0 0 8px">손으로 적을 빈 설치확인서 · A/S 확인서 양식을 인쇄합니다.</p><div class="actions" style="justify-content:flex-start"><button class="btn" type="button" id="bBlankIS">설치확인서 인쇄</button><button class="btn" type="button" id="bBlankAS">A/S 확인서 인쇄</button></div></fieldset>
-    <fieldset><legend>입금 문자 연결 (기업은행)</legend><div id="depCfg"><p class="mapt">불러오는 중…</p></div></fieldset>
-    <fieldset><legend>전체 백업 다운로드</legend><p class="mapt" style="margin:0 0 8px">고객·계약·A/S·입금·상담·싱크대·재고·문자 기록 등 프로그램의 모든 자료를 엑셀 파일 하나로 내려받습니다 (표마다 시트 하나).<br>한 달에 한 번 내려받아 회사 PC나 외장 저장장치에 보관해 두세요. 사진·확인서 파일 자체는 들어가지 않고 파일 목록만 들어갑니다.</p>
+    ${me.role==="admin"?`<fieldset><legend>입금 문자 연결 (기업은행)</legend><div id="depCfg"><p class="mapt">불러오는 중…</p></div></fieldset>`:""}
+     ${isOffice()?`<fieldset><legend>전체 백업 다운로드</legend><p class="mapt" style="margin:0 0 8px">고객·계약·A/S·입금·상담·싱크대·재고·문자 기록 등 프로그램의 모든 자료를 엑셀 파일 하나로 내려받습니다 (표마다 시트 하나).<br>한 달에 한 번 내려받아 회사 PC나 외장 저장장치에 보관해 두세요. 사진·확인서 파일 자체는 들어가지 않고 파일 목록만 들어갑니다.</p>
       <div class="actions" style="justify-content:flex-start;align-items:center"><button class="btn pri" type="button" id="bBackup">전체 백업 내려받기</button><span class="mapt" id="bkInfo">${(()=>{try{const d=localStorage.getItem("hc_last_backup");return d?"이 PC에서 마지막으로 내려받은 날: "+esc(d):""}catch(_){return""}})()}</span></div></fieldset>
     <fieldset><legend>사진·확인서 백업</legend><p class="mapt" style="margin:0 0 8px">고르신 달에 올린 사진·확인서·계약서·사업자등록증(과 공지 이미지)을 ZIP 파일 하나로 내려받습니다. 고객별 폴더로 정리됩니다.<br>용량이 커서 한 달씩 받습니다. 매달 초에 지난달 것을 받아 두세요.</p>
       <div class="actions" style="justify-content:flex-start;align-items:center;flex-wrap:wrap"><input id="pbM" type="month" value="${(()=>{const t=today();const y=+t.slice(0,4),m=+t.slice(5,7);return m===1?(y-1)+"-12":y+"-"+String(m-1).padStart(2,"0")})()}" aria-label="백업할 달" style="padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">
-        <label class="chip"><input type="checkbox" id="pbN" checked>공지 이미지 포함</label><button class="btn pri" type="button" id="bPhotoBk">사진 백업 내려받기</button><span class="mapt" id="pbInfo"></span></div></fieldset></div>`;
+        <label class="chip"><input type="checkbox" id="pbN" checked>공지 이미지 포함</label><button class="btn pri" type="button" id="bPhotoBk">사진 백업 내려받기</button><span class="mapt" id="pbInfo"></span></div></fieldset>`:""}</div>`;
   document.getElementById("bBlankIS").onclick=()=>doPrint(sheetIS({},{}));document.getElementById("bBlankAS").onclick=()=>doPrint(sheetAS({},{}));
-  document.getElementById("bBackup").onclick=e=>fullBackup(e.currentTarget);depCfgBox(document.getElementById("depCfg"));
-  document.getElementById("bPhotoBk").onclick=e=>photoBackup(e.currentTarget,val("pbM"),document.getElementById("pbN").checked);
+  {const bb=document.getElementById("bBackup");if(bb)bb.onclick=e=>fullBackup(e.currentTarget)}{const dc=document.getElementById("depCfg");if(dc)depCfgBox(dc)}
+  const pbk=document.getElementById("bPhotoBk");if(pbk)pbk.onclick=e=>photoBackup(e.currentTarget,val("pbM"),document.getElementById("pbN").checked);
   document.getElementById("bSaveSet").onclick=async()=>{const b=val("sBank").trim();if(!b)return;const {error}=await sb.from("settings").update({bank:b}).eq("id",1);if(error)return toast("저장하지 못했습니다");S.bank=b;toast("저장했습니다")};
 }
 
