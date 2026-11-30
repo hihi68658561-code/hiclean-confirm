@@ -163,6 +163,7 @@ body.mob .ntlist{padding:12px}body.mob .toolbar:has(+ .sec .warnbox),body.mob #v
 .mswk tbody th i{color:#e67700;font-style:normal;margin-left:2px}.mswk th.sun{color:#e03131}.mswk th.sat{color:#1c7ed6}.mswk tr.on th,.mswk tr.on td{background:#e7f0ff}.mswk tr.td th{font-weight:800}.mswk td b{color:var(--accent)}.mswk td.lv{color:#c92a2a;background:#fff5f5}
 .m-it.mpj .m-t{flex:0 0 92px;width:92px;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums;text-align:left}.m-it.mpj .badge{flex:0 0 66px;width:66px;box-sizing:border-box;text-align:center;padding-left:0;padding-right:0;white-space:nowrap}.m-it.mpn{background:#fff9db}.m-it.mpn.lv b{color:#c92a2a}.m-ref{display:block;width:100%;text-align:left;border:1px dashed #fab005;background:#fff9db;border-radius:12px;padding:10px 14px;margin:0 0 10px;font-size:14px;color:#5c4400}
 input.skwarn{border-color:#f59f00!important;background:#fff9db!important}
+.btn.recvb,#dlg .btn.recvb{background:#e03131!important;border-color:#e03131!important;color:#fff!important;font-weight:700}.btn.recvb:hover{background:#c92a2a!important}
 .mobsw[hidden]{display:none}
 .mback{display:none}
 @media (max-width:760px){.body.mdet>aside{display:none}.body.mdet>.mback{display:flex;align-items:center;gap:10px;position:fixed;top:0;left:0;right:0;height:50px;padding:0 12px;z-index:61;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.06)}
@@ -4413,6 +4414,13 @@ function sortPicker(onDone){let cur=getSort().map(x=>({...x}));
 function hasTrialCol(){return contracts.some(k=>"trial_end" in k)}
 /* 철거 계약이 완료되면 회색 줄 */
 /* 계약 창: 고객정보 옆 '설치·A/S' — 이 계약의 설치 작업과 이 고객의 A/S 등을 열기 */
+/* 계약 창 아래: 이 고객에게 미수·채권이 있으면 빨간 버튼 */
+function ctrRecvBtn(c,k,isNew){if(isNew||!c||!c.id||me.role==="tech")return[];let rv=[];try{rv=recvItems()}catch(e){return[]}
+  const xs=rv.filter(x=>x.open&&x.unpaid>0&&x.c&&x.c.id===c.id).sort((a,b)=>((b.k&&k&&b.k.id===k.id)?1:0)-((a.k&&k&&a.k.id===k.id)?1:0));if(!xs.length)return[];
+  const tot=xs.reduce((a,x)=>a+Number(x.unpaid||0),0);
+  return[[`미수·채권 ${won0(tot)}`,"gocust recvb",()=>{if(xs.length===1){recvDlg(xs[0]);return true}
+    openDlg(`미수·채권 · ${esc(c.name)}`,`<div style="display:grid;gap:8px">${xs.map((x,i)=>`<button type="button" class="hrow" data-rvx="${i}"><b class="hname">${esc(x.t==="ctr"?"계약 미수":x.t==="as"?(kl(x.j)||"추가설치")+" 미수":"기타 채권")}</b><span class="mapt">${esc([x.stage,x.idate?ymd2(x.idate):""].filter(Boolean).join(" · "))}</span><b class="neg" style="margin-left:auto">${won0(x.unpaid)}원</b></button>`).join("")}</div>`,[["계약정보","gocust",()=>{contractDlg(c,k);return true}],["닫기"]]);
+    document.querySelectorAll("#dlg [data-rvx]").forEach(b=>b.onclick=()=>recvDlg(xs[+b.dataset.rvx]));return true}]]}
 function ctrJobBtn(c,k,isNew){if(isNew||!c||!k||!k.id)return[];
   const js=jobs.filter(j=>j.contract_id===k.id||(j.customer_id===c.id&&(asLike(j)||!j.contract_id||!ctrById(j.contract_id)))).sort(/* 계약 연결이 빠진 같은 고객 설치·철거·추가설치도 */(a,b)=>(a.kind==="install"?0:1)-(b.kind==="install"?0:1)||String(b.visit_date||b.request_date||"").localeCompare(String(a.visit_date||a.request_date||"")));
   if(!js.length)return[];
@@ -4492,7 +4500,7 @@ function contractDlg(c,k,tpl,opts){ui.payEdit=null;
    <datalist id="s3List">${staff.filter(s=>s.active&&["admin","office","sales"].some(r=>hasRole(s,r))).map(s=>`<option value="${esc(s.name)}">${esc(ROLE[s.role])}</option>`).join("")}</datalist>
    <datalist id="stList">${staff.filter(s=>s.active).map(s=>`<option value="${esc(s.name)}">`).join("")}<option value="무료체험"></datalist>
    <datalist id="pdList">${[...new Set(contracts.map(x=>x.product).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join("")}</datalist></div>`,
-   ro?[["고객정보","gocust",()=>{openCustPopup(c,refreshK);return true}],...ctrJobBtn(c,k,isNew),["닫기"]]:[pickM?["새 고객 등록","gocust",()=>{newCustomer(null,nc=>contractDlg(nc,null));return true}]:["고객정보","gocust",()=>{if(!c)return toast("고객을 먼저 고르세요");openCustPopup(c,refreshK);return true}],...ctrJobBtn(c,k,isNew),...(!isNew&&canNewJob(c)?[["접수","",()=>{ctrIntake(c,k);return true}]]:[]),...(!isNew&&me.role!=="tech"?[["싱크대 발주","",()=>{sinkDlg(null,{c,k});return true}]]:[]),["취소"],...(!isNew?[["복사","",()=>{contractDlg(c,null,k);return true}]]:[]),...(!isNew&&isOffice()?[["양도","",()=>{transferDlg(c,k);return true}]]:[]),...(!isNew&&isAdmin()?[["삭제","danger",async()=>{await undoTransfers([k.id]);const {error}=await sb.from("contracts").delete().eq("id",k.id);toast(error?"삭제하지 못했습니다":"삭제했습니다");reload(["contracts","customers"])}]]:[]),["저장","pri",async()=>{
+   ro?[["고객정보","gocust",()=>{openCustPopup(c,refreshK);return true}],...ctrJobBtn(c,k,isNew),...ctrRecvBtn(c,k,isNew),["닫기"]]:[pickM?["새 고객 등록","gocust",()=>{newCustomer(null,nc=>contractDlg(nc,null));return true}]:["고객정보","gocust",()=>{if(!c)return toast("고객을 먼저 고르세요");openCustPopup(c,refreshK);return true}],...ctrJobBtn(c,k,isNew),...ctrRecvBtn(c,k,isNew),...(!isNew&&canNewJob(c)?[["접수","",()=>{ctrIntake(c,k);return true}]]:[]),...(!isNew&&me.role!=="tech"?[["싱크대 발주","",()=>{sinkDlg(null,{c,k});return true}]]:[]),["취소"],...(!isNew?[["복사","",()=>{contractDlg(c,null,k);return true}]]:[]),...(!isNew&&isOffice()?[["양도","",()=>{transferDlg(c,k);return true}]]:[]),...(!isNew&&isAdmin()?[["삭제","danger",async()=>{await undoTransfers([k.id]);const {error}=await sb.from("contracts").delete().eq("id",k.id);toast(error?"삭제하지 못했습니다":"삭제했습니다");reload(["contracts","customers"])}]]:[]),["저장","pri",async()=>{
      if(pickM&&!c){const cc=pool.find(x=>x.id===(document.getElementById("jcId")||{}).value);if(!cc)return toast("고객을 검색해서 목록에서 골라 주세요");c=cc}
      if(isNew){const gg=gradeOf(c);if(gg&&gg.g==="블랙"&&!(await askConfirm(`블랙(거래 중지) 고객입니다.${gg.reason?" ("+gg.reason+")":""} 계속 등록할까요?`)))return true}
      const f=fdata("kf");const n=x=>Number(f.get(x)||0)||0;
