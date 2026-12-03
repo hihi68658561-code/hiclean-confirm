@@ -5379,7 +5379,7 @@ function depPick(d){const items=depItems();const m=depMatch(d,items);let q="";
   Q.addEventListener("input",draw);draw();Q.focus()}
 async function depMemo(d){openDlg("입금 메모",`<label class="f">메모<textarea id="dpM" rows="3">${esc(d.memo||"")}</textarea></label>`,[["닫기"],["저장","pri",async()=>{const {error}=await sb.from("bank_deposits").update({memo:val("dpM").trim()}).eq("id",d.id);if(error){toast("저장하지 못했습니다: "+error.message);return true}toast("저장했습니다");depAfter()}]])}
 async function renderDepositView(){if(!bdeps)view().innerHTML=`<p class="mapt" style="padding:20px">불러오는 중…</p>`;await fetchDeps();if(ui.view!=="deposit")return;
-  const mob=isMob();const td=today();if(!ui.dpr)ui.dpr=15;if(!ui.dpst)ui.dpst="미확인";if(ui.dpd1===undefined){ui.dpd2=td;ui.dpd1=addDays(td,-15)}if(!ui.dpm)ui.dpm=thisMonth();
+  const mob=isMob();const td=today();if(!ui.dpr)ui.dpr=15;if(!ui.dpst)ui.dpst="미확인";if(ui.dpd1===undefined||(ui.dpr>=0&&ui.dpd2!==td)){ui.dpd2=td;ui.dpd1=addDays(td,-(ui.dpr>=0?ui.dpr:15))}/* 창을 켜 둔 채 날이 바뀌어도 오늘까지 보이게 */if(!ui.dpm)ui.dpm=thisMonth();
   if(ui.noDeps){view().innerHTML=`<div class="sec"><p class="warnbox">입금 확인을 쓰려면 Supabase SQL Editor에서 <b>phase1zz3.sql</b>을 실행해 주세요.</p></div>`;return}
   let d1,d2;if(mob){[d1,d2]=monthRange(ui.dpm);d2=addDays(d2,-1)}else{d1=ui.dpd1;d2=ui.dpd2}
   const inR=d=>{const x=depDate(d);return x>=d1&&x<=d2};const R=bdeps.filter(inR);const items=depItems();
