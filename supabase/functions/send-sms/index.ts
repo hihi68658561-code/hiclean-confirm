@@ -1,7 +1,9 @@
 // 하이클린 업무관리 · 문자 보내기 (솔라피)
 // Supabase > Edge Functions 에 이름 'send-sms' 로 배포합니다.
 // 필요한 비밀 값(Edge Functions > Secrets): SOLAPI_API_KEY, SOLAPI_API_SECRET, SOLAPI_SENDER(등록된 발신번호, 숫자만)
-// 카카오 알림톡(선택): SOLAPI_PFID(솔라피에 연결한 카카오 채널 pfId), SOLAPI_TPL_VISIT(승인된 '방문 안내' 템플릿 ID)
+// 카카오 알림톡(선택): SOLAPI_PFID(솔라피에 연결한 카카오 채널 pfId)
+//   템플릿마다 SOLAPI_TPL_<이름>(승인된 템플릿 ID). 예: SOLAPI_TPL_VISIT(방문 안내), SOLAPI_TPL_SOAP(세제 주문 안내)
+//   프로그램이 kakao:{template:"soap"} 처럼 이름을 보내면 SOLAPI_TPL_SOAP 템플릿으로 보냅니다.
 // 이미지 첨부(MMS): 요청에 image:{data:"<JPG base64>"}가 있으면 그림문자로 보냅니다 (JPG, 200KB 이하).
 //   두 값이 있으면 kakao:{template:"visit"}가 붙은 메시지는 알림톡으로 보내고, 실패하면 같은 내용을 문자로 대신 보냅니다.
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -48,7 +50,10 @@ Deno.serve(async (req) => {
   let body: { probe?: boolean; image?: { data?: string; name?: string }; messages?: { to: string; text: string; subject?: string; customer_id?: string; ref_type?: string; ref_id?: string; kakao?: { template?: string; variables?: Record<string, string> } }[] };
   try { body = await req.json(); } catch { return json({ error: "잘못된 요청입니다" }, 400); }
   // 프로그램이 '이미지 첨부(MMS)를 지원하는 버전인지' 물어볼 때
-  if (body.probe) return json({ ok: true, v: 2, mms: true });
+  const PFID = Deno.env.get("SOLAPI_PFID") || "";
+  const TPL: Record<string, string> = {};
+  for (const [k, v] of Object.entries(Deno.env.toObject())) if (k.startsWith("SOLAPI_TPL_") && v) TPL[k.slice(11).toLowerCase()] = v;
+  if (body.probe) return json({ ok: true, v: 3, mms: true, kakao: PFID ? Object.keys(TPL) : [] });
   const list = (body.messages || []).map((m) => ({ ...m, to: String(m.to || "").replace(/\D/g, ""), text: String(m.text || "").trim() }));
   if (!list.length) return json({ error: "보낼 문자가 없습니다" }, 400);
   if (list.length > 200) return json({ error: "한 번에 200건까지 보낼 수 있습니다" }, 400);
@@ -78,8 +83,6 @@ Deno.serve(async (req) => {
     }
   }
 
-  const PFID = Deno.env.get("SOLAPI_PFID") || "";
-  const TPL: Record<string, string> = { visit: Deno.env.get("SOLAPI_TPL_VISIT") || "" };
   const messages = list.map((m) => {
     const lms = bytes(m.text) > 90;
     const tid = m.kakao?.template ? TPL[m.kakao.template] : "";
@@ -88,7 +91,8 @@ Deno.serve(async (req) => {
       // 알림톡: 실패하면 text 내용으로 문자 대체 발송 (disableSms: false)
       const variables: Record<string, string> = {};
       for (const [k, v] of Object.entries(m.kakao?.variables || {})) variables[`#{${k}}`] = String(v ?? "");
-      return { to: m.to, from: FROM, text: m.text, type: "ATA", kakaoOptions: { pfId: PFID, templateId: tid, variables, disableSms: false } };
+      // 내용은 솔라피가 승인된 템플릿 + 변수로 만든다 (text를 같이 보내면 글자 하나만 달라도 실패할 수 있어 보내지 않음)
+      return { to: m.to, from: FROM, type: "ATA", kakaoOptions: { pfId: PFID, templateId: tid, variables, disableSms: false } };
     }
     return { to: m.to, from: FROM, text: m.text, type: lms ? "LMS" : "SMS", ...(lms ? { subject: (m.subject || "하이클린").slice(0, 20) } : {}) };
   });
