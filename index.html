@@ -4796,7 +4796,7 @@ function asReqToggle(j,c){const ex=document.getElementById("asReq");if(ex){ex.re
   const pdOf=x=>String(x.done_date||x.visit_date||x.request_date||"");
   const cand=c?jobs.filter(x=>x.customer_id===c.id&&x.id!==j.id&&asLike(x)&&x.status!=="취소"&&pdOf(x)>=lim1y&&pdOf(x)<=today()).sort((a,b)=>pdOf(b).localeCompare(pdOf(a))):[];
   const prev=cand.find(x=>(x.result||"").trim())||cand.find(x=>x.status==="완료")||null;
-  const pd=prev&&pdOf(prev);const prevTxt=x=>{const r=String(x.result||"").replace(/\s+/g," ").trim();if(r)return r;const m=asMoney(x);return [String(x.symptom||"").replace(/\s+/g," ").trim(),x.parts&&"교체 "+x.parts,asPt(x)==="무상"?"무상":m.cost?"유상 "+won0(m.cost)+"원":""].filter(Boolean).join(" · ")};
+  const pd=prev&&pdOf(prev);const prevTxt=x=>{const r=String(x.result||"").replace(/\s+/g," ").trim();if(r)return r;return [String(x.symptom||"").replace(/\s+/g," ").trim(),x.parts&&"교체 "+x.parts].filter(Boolean).join(" · ")};
   const def=prev?(pd?`${+pd.slice(2,4)}/${+pd.slice(5,7)}/${+pd.slice(8,10)} `:"")+prevTxt(prev):"";
   const box=document.createElement("div");box.id="asReq";box.style.cssText="display:grid;gap:8px;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fffbe6";
   box.innerHTML=`<div style="display:flex;align-items:center;gap:8px"><b>A/S 확인요청 문자</b><span class="mapt" style="font-size:12px">위 입력 내용이 바로 반영됩니다</span><span style="flex:1"></span><button type="button" class="btn pri sm" id="asReqCp">복사</button><button type="button" class="btn sm" id="asReqX">접기</button></div>
