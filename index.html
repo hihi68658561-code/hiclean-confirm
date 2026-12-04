@@ -2060,7 +2060,10 @@ const APT=["유상","무상",""];const aptLab=t=>t||"미정";
 function asPt(j){return j.paid_type==="무상"?"무상":j.paid_type==="유상"||Number(j.cost||0)>0?"유상":""}
 function asRowCls(j){return j.status==="취소"?"취소":j.pay_status==="미수"?"미수":j.status==="완료"?"완료":j.status==="보류"?"보류":""}
 let _instMap=null;
-function asProd(j){const p=j.product||{};if(p.product||p.size||p.serial)return p;const k=ctrById(j.contract_id)||custContracts(j.customer_id)[0];return k?Object.assign({},p,{product:k.product||"",size:k.size||"",serial:k.serial||""}):p}
+function asProd(j){const p=j.product||{};if(p.product||p.size||p.serial)return p;const k=ctrById(j.contract_id)||custContracts(j.customer_id)[0];if(k)return Object.assign({},p,{product:k.product||"",size:k.size||"",serial:k.serial||""});
+  /* 계약이 없는 고객(중고구매 등): 같은 고객의 예전 작업에 적어 둔 제품을 씀 */
+  const q=j.customer_id&&jobs.filter(x=>x.id!==j.id&&x.customer_id===j.customer_id&&x.product&&(x.product.product||x.product.size||x.product.serial)).sort((a,b)=>String(b.done_date||b.visit_date||b.request_date||"").localeCompare(String(a.done_date||a.visit_date||a.request_date||"")))[0];
+  if(!q)return p;const o=q.product;return Object.assign({},p,{product:o.product||"",size:o.size||"",serial:o.serial||""},!p.install_date&&o.install_date?{install_date:o.install_date}:{},!p.install_note&&o.install_note?{install_note:o.install_note}:{})}
 function asInstDate(j){if(!_instMap){_instMap={};jobs.forEach(x=>{if(x.kind!=="install"||x.status==="취소")return;const d=x.done_date||x.visit_date||"";if(d&&(!_instMap[x.customer_id]||d>_instMap[x.customer_id]))_instMap[x.customer_id]=d})}
   return (j.product||{}).install_date||_instMap[j.customer_id]||transInst(j.customer_id)||""}
 function asMoney(j){const p=asPay(j);return{cost:Number(j.cost||0),card:p.card,cash:p.cash,unpaid:p.unpaid}}
@@ -5104,6 +5107,8 @@ function jobDlg(j,c,kind,tpl,preset){
   if(isNew&&!c){bindCustPicker(pickable);const h=document.getElementById("jcId");if(h)h.addEventListener("change",()=>{const cc=pickable.find(x=>x.id===h.value);if(!cc)return;
     if((document.querySelector('#jf input[name=kind]:checked')||{}).value==="ctr"){setTimeout(()=>contractDlg(cc,null,null,{intake:true}),0);return}const k=pickCtrFor(cc.id,(document.querySelector('#jf input[name=kind]:checked')||{}).value||j.kind);const jf=document.getElementById("jf");const q=n=>jf.querySelector(`[name="${n}"]`);
     if(k){[["as_product",k.product],["as_size",k.size],["as_serial",k.serial]].forEach(([n,v])=>{const el=q(n);if(el&&!el.value)el.value=v||""})}
+    else{/* 계약 없는 고객(중고구매 등): 예전 작업에 적어 둔 제품 */const pp=asProd({customer_id:cc.id,product:{}});[["as_product",pp.product],["as_size",pp.size],["as_serial",pp.serial]].forEach(([n,v])=>{const el=q(n);if(el&&!el.value)el.value=v||""});
+      if(/중고/.test(pp.install_note||"")){const u=q("as_used");if(u&&!u.checked){u.checked=true;u.dispatchEvent(new Event("change",{bubbles:true}))}}}
     jobCtrPickAfter(document.getElementById("jcSel"),cc,k,kk=>{[["as_product",kk&&kk.product],["as_size",kk&&kk.size],["as_serial",kk&&kk.serial]].forEach(([n,v])=>{const el=q(n);if(el)el.value=v||""})});
     _instMap=null;const d=asInstDate({customer_id:cc.id,product:{}});const di=q("as_idate");if(di&&!di.value&&d)di.value=d})}
   document.querySelectorAll('#jf input[name=kind]').forEach(x=>x.onchange=()=>{const isC=x.value==="ctr";document.getElementById("jBody").style.display=isC?"none":"grid";document.getElementById("jCtrHint").style.display=isC?"block":"none";
