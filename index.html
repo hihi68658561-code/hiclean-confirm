@@ -2115,7 +2115,7 @@ function asCell(col,j,c,m){const p=asProd(j);const td=today();
   return "<td></td>"}
 /* 정렬 (A/S관리 전용, 브라우저별 기억) */
 const ADEFSORT=[{c:"rdate",d:1},{c:"reg",d:1}];
-function asSortKey(){return "hc.sort.as2."+(me&&me.id||"")}
+function asSortKey(){return "hc.sort.as3."+(me&&me.id||"")}/* as3: 예전에 쌓인 보조 정렬을 비우고 새로 시작 */
 function asGetSort(){try{const v=JSON.parse(localStorage.getItem(asSortKey())||"null");if(Array.isArray(v)&&v.length)return v}catch(e){}return ADEFSORT}
 function asSetSort(v){try{v?localStorage.setItem(asSortKey(),JSON.stringify(v)):localStorage.removeItem(asSortKey())}catch(e){}}
 function asSortVal(col,x){const j=x.j,m=x.m;
@@ -2128,7 +2128,7 @@ function asSortList(list){const S=asGetSort();const cache=new Map();const v=(x,c
   /* 묶음: 미완료(접수·배정·보류, 전월 미완료 포함) → 완료·취소 → 미수. 각 묶음 안은 접수일자 순 */
   const bo=x=>{const j=x.j;if(["접수","배정","보류"].includes(j.status))return 0;if(j.pay_status==="미수"&&j.status!=="취소")return 2;return 1};
   list.sort((a,b)=>{if(bo(a)!==bo(b))return bo(a)-bo(b);for(const {c,d} of S){const A=v(a,c),B=v(b,c);const ea=A===""||A==null,eb=B===""||B==null;if(ea&&eb)continue;if(ea)return 1;if(eb)return -1;
-    const r=typeof A==="number"&&typeof B==="number"?A-B:KO.compare(String(A),String(B));if(r)return r*d}return regCmp(a.j,b.j)})}
+    const r=typeof A==="number"&&typeof B==="number"?A-B:KO.compare(String(A),String(B));if(r)return r*d}{const A=a.j.request_date||"",B=b.j.request_date||"";if(A!==B)return A<B?-1:1}return regCmp(a.j,b.j)})}
 function regCmp(a,b){const x=a.created_at||"",y=b.created_at||"";return x<y?-1:x>y?1:(a.id<b.id?-1:a.id>b.id?1:0)}
 function asSortPicker(onDone){let cur=asGetSort().map(x=>({...x}));
   const opts=v=>`<option value="">(없음)</option><option value="reg" ${v==="reg"?"selected":""}>접수한 순서 (등록순)</option>`+ACOLS.map(c=>`<option value="${c[0]}" ${c[0]===v?"selected":""}>${esc(c[1])}</option>`).join("");
@@ -2203,7 +2203,7 @@ function renderAsView0(){
   const nw=document.getElementById("aNew");if(nw)nw.onclick=()=>jobDlg(null,null,"as");{const an=document.getElementById("aAna");if(an)an.onclick=()=>{ui.view="asana";ui._fresh=true;render()}}
   if(isOffice())bindRowSel(ui.asel,"asel","aSelAll","aDel",ids=>delJobs(ids,()=>ids.forEach(id=>ui.asel.delete(id))));
   view().querySelectorAll(".wt.am thead th[data-ck]").forEach(th=>{th.classList.add("sortable");const S=asGetSort();if(S[0]&&S[0].c===th.dataset.ck)th.dataset.sort=S[0].d===1?"asc":"desc";
-    th.onclick=e=>{if(e.target.closest(".rz")||e.target.closest(".fbtn"))return;const c=th.dataset.ck;const S=asGetSort();const d=S[0]&&S[0].c===c?-S[0].d:1;asSetSort([{c,d},...S.filter(x=>x.c!==c).slice(0,2)]);re()}});
+    th.onclick=e=>{if(e.target.closest(".rz")||e.target.closest(".fbtn"))return;const c=th.dataset.ck;const S=asGetSort();const d=S[0]&&S[0].c===c?-S[0].d:1;/* 제목을 눌러 정렬하면 같은 값끼리는 접수일자 → 등록 순 */asSetSort([{c,d},...ADEFSORT.filter(x=>x.c!==c)]);re()}});
   const q=document.getElementById("aQ");q.oninput=e=>{ui.aq=e.target.value;clearTimeout(q._t);q._t=imeT(q,()=>{re();const n=document.getElementById("aQ");n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
   view().querySelectorAll("tr[data-aj]").forEach(tr=>tr.onclick=e=>{const tdc=e.target.closest("td");if(tdc&&tdc.querySelector(".asel")){const x=tdc.querySelector(".asel");if(e.target!==x)x.click();return}const j=jobs.find(x=>x.id===tr.dataset.aj);if(!j)return;
     const cell=e.target.closest("td[data-aclose]");
