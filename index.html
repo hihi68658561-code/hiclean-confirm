@@ -3050,7 +3050,7 @@ async function smsDlg(opts){opts=opts||{};let c=opts.c||null;let v={};let imgs=(
     ${ui.noSms?`<p class="warnbox" style="margin:0">문자 문구·기록 칸이 아직 없습니다. Supabase에서 <b>phase1zc.sql</b>을 실행해 주세요.</p>`:""}
     <div class="f"><span>받는 사람</span><div id="smRc" class="smrc"></div>
       <input id="smToQ" type="search" autocomplete="off" class="smq" placeholder="업체명·전화번호 검색, 또는 번호 직접 입력" aria-label="받는 사람 검색 또는 번호 입력"><div id="smRes" class="pickres"></div></div>
-    <label class="f">자주 쓰는 문구<select id="smTpl"><option value="">(직접 입력)</option>${tpls.map(t=>`<option value="${t.id}" ${t0&&t0.id===t.id?"selected":""}>${esc(t.title)}</option>`).join("")}${ktpls.length?`<optgroup label="카카오 알림톡">${ktpls.map(t=>`<option value="kakao:${t.key}">💬 알림톡 · ${esc(t.title)}</option>`).join("")}</optgroup>`:""}</select></label>
+    <label class="f">자주 쓰는 문구<select id="smTpl"><option value="">(직접 입력)</option>${ktpls.length?`<optgroup label="카카오 알림톡">${ktpls.map(t=>`<option value="kakao:${t.key}">💬 알림톡 · ${esc(t.title)}</option>`).join("")}</optgroup><optgroup label="문자 문구">`:""}${tpls.map(t=>`<option value="${t.id}" ${t0&&t0.id===t.id?"selected":""}>${esc(t.title)}</option>`).join("")}${ktpls.length?"</optgroup>":""}</select></label>
     <div id="smKv" class="smkv" hidden></div>
     <label class="f">내용<textarea id="smText" rows="6" style="min-height:130px">${esc(t0?smsFill(t0.content,v):(opts.text||""))}</textarea></label>
     <p class="mapt" id="smInfo" style="margin:0"></p>
@@ -3098,7 +3098,8 @@ async function smsDlg(opts){opts=opts||{};let c=opts.c||null;let v={};let imgs=(
       pv.textContent="이미지를 줄이는 중…";for(const f of fs.slice(0,room)){try{imgs.push(await smsImgPrep(f))}catch(e){toast(`‘${f.name}’은(는) 쓸 수 없습니다: `+(e.message||e))}}show()};if(imgs.length)show()}
   const kv=document.getElementById("smKv");
   const kprev=()=>{if(!kt)return;const vs={};kt.vars.forEach(([n,,ty])=>{const e=kv.querySelector(`[data-kv="${n}"]`);let x=(e&&e.value||"").trim();if(x&&ty==="won")x=won0(Number(x.replace(/\D/g,"")));vs[n]=x||`#{${n}}`});ta.value=kt.text.replace(/#\{(.+?)\}/g,(m,n)=>vs[n]??m);info.textContent="카카오 알림톡 · 승인된 문구 그대로 보냅니다 (내용은 고칠 수 없고 위 칸만 채웁니다)"};
-  sel_.onchange=()=>{const kk=sel_.value.startsWith("kakao:")?KAKAO_TPLS.find(t=>"kakao:"+t.key===sel_.value):null;kt=kk;
+  sel_.onchange=()=>{{const t=tpls.find(x=>x.id===sel_.value);const nn=x=>String(x||"").replace(/[\s·]/g,"");const m=t&&ktpls.find(k=>nn(k.title)===nn(t.title)||(k.key==="visit"&&nn(t.title)==="방문안내"));if(m){sel_.value="kakao:"+m.key;toast("같은 이름의 알림톡이 있어 알림톡으로 바꿨습니다")}}
+    const kk=sel_.value.startsWith("kakao:")?KAKAO_TPLS.find(t=>"kakao:"+t.key===sel_.value):null;kt=kk;
     const ib=document.getElementById("smImgB");if(ib)ib.disabled=!!kk;ta.readOnly=!!kk;kv.hidden=!kk;
     if(kk){if(imgs.length){imgs=[];if(typeof imgShow==="function")imgShow()}const dv={업체명:v.업체명||"",일자:[v.방문일,fmtTime(v.시간)].filter(Boolean).join(" "),기사:v.기사||"",연락처:v.연락처||""};
       kv.innerHTML=kk.vars.map(([n,u,ty])=>`<label class="f">${esc(n)}<span style="display:flex;align-items:center;gap:6px"><input data-kv="${esc(n)}" ${ty==="text"?"":'inputmode="numeric"'} ${ty==="won"?"data-won":""} value="${esc(dv[n]||"")}" style="flex:1">${u?`<span class="mapt">${esc(u)}</span>`:""}</span></label>`).join("");
