@@ -3098,14 +3098,15 @@ async function smsDlg(opts){opts=opts||{};let c=opts.c||null;let v={};let imgs=(
       pv.textContent="이미지를 줄이는 중…";for(const f of fs.slice(0,room)){try{imgs.push(await smsImgPrep(f))}catch(e){toast(`‘${f.name}’은(는) 쓸 수 없습니다: `+(e.message||e))}}show()};if(imgs.length)show()}
   const kv=document.getElementById("smKv");
   const kprev=()=>{if(!kt)return;const vs={};kt.vars.forEach(([n,,ty])=>{const e=kv.querySelector(`[data-kv="${n}"]`);let x=(e&&e.value||"").trim();if(x&&ty==="won")x=won0(Number(x.replace(/\D/g,"")));vs[n]=x||`#{${n}}`});ta.value=kt.text.replace(/#\{(.+?)\}/g,(m,n)=>vs[n]??m);info.textContent="카카오 알림톡 · 승인된 문구 그대로 보냅니다 (내용은 고칠 수 없고 위 칸만 채웁니다)"};
-  sel_.onchange=()=>{{const t=tpls.find(x=>x.id===sel_.value);const nn=x=>String(x||"").replace(/[\s·]/g,"");const m=t&&ktpls.find(k=>nn(k.title)===nn(t.title)||(k.key==="visit"&&nn(t.title)==="방문안내"));if(m){sel_.value="kakao:"+m.key;toast("같은 이름의 알림톡이 있어 알림톡으로 바꿨습니다")}}
+  sel_.onchange=quiet=>{{const t=tpls.find(x=>x.id===sel_.value);const nn=x=>String(x||"").replace(/[\s·]/g,"");const m=t&&ktpls.find(k=>nn(k.title)===nn(t.title)||(k.key==="visit"&&nn(t.title)==="방문안내"));if(m){sel_.value="kakao:"+m.key;if(quiet!==true)toast("같은 이름의 알림톡이 있어 알림톡으로 바꿨습니다")}}
     const kk=sel_.value.startsWith("kakao:")?KAKAO_TPLS.find(t=>"kakao:"+t.key===sel_.value):null;kt=kk;
     const ib=document.getElementById("smImgB");if(ib)ib.disabled=!!kk;ta.readOnly=!!kk;kv.hidden=!kk;
-    if(kk){if(imgs.length){imgs=[];if(typeof imgShow==="function")imgShow()}const dv={업체명:v.업체명||"",일자:[v.방문일,fmtTime(v.시간)].filter(Boolean).join(" "),기사:v.기사||"",연락처:v.연락처||""};
+    if(kk){if(imgs.length){imgs=[];if(typeof imgShow==="function")imgShow()}const dv={수량:v.수량||"",금액:v.금액||"",업체명:v.업체명||"",일자:[v.방문일,fmtTime(v.시간)].filter(Boolean).join(" "),기사:v.기사||"",연락처:v.연락처||""};
       kv.innerHTML=kk.vars.map(([n,u,ty])=>`<label class="f">${esc(n)}<span style="display:flex;align-items:center;gap:6px"><input data-kv="${esc(n)}" ${ty==="text"?"":'inputmode="numeric"'} ${ty==="won"?"data-won":""} value="${esc(dv[n]||"")}" style="flex:1">${u?`<span class="mapt">${esc(u)}</span>`:""}</span></label>`).join("");
       kv.querySelectorAll("input").forEach(e=>e.addEventListener("input",kprev));kprev();setTimeout(()=>{const f=kv.querySelector("input");if(f)f.focus()},30);return}
     const t=tpls.find(x=>x.id===sel_.value);if(t){ta.value=smsFill(t.content,v)}else if(!sel_.value)ta.value="";upd()};
-  if(opts.tpl==="방문 안내"&&ktpls.some(t=>t.key==="visit")){sel_.value="kakao:visit";sel_.onchange()}
+  /* 같은 이름의 알림톡이 있으면 처음부터 알림톡으로 (방문 안내 → 방문 예정일 안내, 세제주문 안내 → 세제 주문 안내) */
+  {const nn=x=>String(x||"").replace(/[\s·]/g,"");const want=nn(opts.tpl||(t0&&t0.title)||"");const m=want&&ktpls.find(k=>nn(k.title)===want||(k.key==="visit"&&want==="방문안내"));if(m){sel_.value="kakao:"+m.key;sel_.onchange(true)}}
   /* 받는 사람: 꼬리표 + 한 칸 검색 (고객을 찾아 고르거나, 없으면 번호를 그대로 넣는다) */
   const fmtP=p=>p.replace(/^(02|0\d{2})(\d{3,4})(\d{4})$/,"$1-$2-$3");
   const rcBox=document.getElementById("smRc"),qEl=document.getElementById("smToQ"),resEl=document.getElementById("smRes");
