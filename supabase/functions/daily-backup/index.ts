@@ -1,6 +1,7 @@
 // 하이클린 업무관리 · 매일 자동 백업
 // Supabase > Edge Functions 에 이름 'daily-backup' 으로 배포합니다. (배포할 때 "Verify JWT"는 끕니다)
 // 하는 일
+//  ※ 시트 내용은 DB 함수 backup_sheet(phase1zz9.sql)가 만듭니다
 //  - 매일 새벽(pg_cron이 호출): 전체 자료를 엑셀 파일 하나로 만들어 비공개 저장공간 'backups'의 daily/ 에 넣고, 30일 지난 파일은 지움
 //  - 사무실 PC(작업 스케줄러)가 호출: 가장 최근 백업 파일을 그대로 내려줌
 //  - 관리자가 프로그램에서 '지금 백업': 로그인한 관리자만
@@ -19,13 +20,13 @@ function sheetXml(aoa: unknown[][]){const out=['<?xml version="1.0" encoding="UT
    else x+='<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+esc(String(v))+'</t></is></c>'}
   out.push(x+'</row>')}
  out.push('</sheetData></worksheet>');return out.join("")}
-function buildXlsx(sheets: [string, unknown[][]][]){const f: Record<string, Uint8Array>={};const n=sheets.length;
+function buildXlsx(sheets: [string, unknown[][] | string][]){const f: Record<string, Uint8Array>={};const n=sheets.length;
  f["[Content_Types].xml"]=strToU8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+'</Types>');
  f["_rels/.rels"]=strToU8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
  f["xl/workbook.xml"]=strToU8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map((s,i)=>'<sheet name="'+esc(s[0])+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+'</sheets></workbook>');
  f["xl/_rels/workbook.xml.rels"]=strToU8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join("")+'</Relationships>');
- sheets.forEach((s,i)=>{f["xl/worksheets/sheet"+(i+1)+".xml"]=strToU8(sheetXml(s[1]))});
- return zipSync(f,{level:1})}
+ sheets.forEach((s,i)=>{f["xl/worksheets/sheet"+(i+1)+".xml"]=strToU8(typeof s[1]==="string"?s[1]:sheetXml(s[1]));s[1]=""});
+ return zipSync(f,{level:0})}
 
 
 const CORS = {
@@ -93,15 +94,14 @@ async function handle(req: Request): Promise<Response> {
   // 백업 만들기
   const day = kstDay();
   const sum: unknown[][] = [["하이클린 업무관리 전체 백업 (매일 자동)"], ["만든 시각", new Date().toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })], ["만든 사람", who], [], ["시트", "표 이름", "건수", "비고"]];
-  const cell = (v: unknown) => { if (v == null) return ""; if (typeof v === "object") v = JSON.stringify(v); if (typeof v === "string" && v.length > 32000) v = v.slice(0, 32000) + "…(엑셀 칸 길이 제한으로 잘림)"; return v; };
-  let total = 0; const sheets: [string, unknown[][]][] = [];
+  let total = 0; const sheets: [string, unknown[][] | string][] = []; const used = new Set<string>();
   for (const [t, label] of TABLES) {
-    let rows: Record<string, unknown>[] = [], from = 0, err = "";
-    for (;;) { const { data, error } = await db.from(t).select("*").range(from, from + 999); if (error) { err = error.message; break; } rows = rows.concat(data || []); if (!data || data.length < 1000) break; from += 1000; }
-    if (err && !rows.length) { sum.push([label, t, "", /does not exist|find the table|schema cache/.test(err) ? "이 표는 아직 없음" : "읽지 못함: " + err]); continue; }
-    const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))];
-    sheets.push([label.replace(/[\\/?*\[\]:]/g, " ").slice(0, 31), rows.length ? [cols, ...rows.map((r) => cols.map((c) => cell(r[c])))] : [["(자료 없음)"]]]);
-    sum.push([label, t, rows.length, err ? "일부만 읽음: " + err : ""]); total += rows.length;
+    const { data, error } = await db.rpc("backup_sheet", { p_table: t });
+    if (error) { sum.push([label, t, "", "읽지 못함: " + error.message]); continue; }
+    const r = (Array.isArray(data) ? data[0] : data) as { n: number; xml: string } | null;
+    if (!r || r.n < 0) { sum.push([label, t, "", "이 표는 아직 없음"]); continue; }
+    let nm = label.replace(/[\\/?*\[\]:]/g, " ").slice(0, 31); while (used.has(nm)) nm = nm.slice(0, 29) + "_" + used.size; used.add(nm);
+    sheets.push([nm, r.xml]); sum.push([label, t, r.n, ""]); total += r.n;
   }
   sum.push([], ["합계", "", total], [], ["※ 사진·확인서 파일 자체는 들어 있지 않습니다 (설정 > 사진 백업으로 따로 받으세요)."]);
   const buf = buildXlsx([["안내", sum], ...sheets]);
