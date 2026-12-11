@@ -892,14 +892,21 @@ function mobHome(){const td=today(),mine=mobMine(),tech=mobTechOnly();
     <section class="m-card"><h4>${tech?"오늘 내 일정":"오늘 일정"}<a href="#" data-mgo="sched">전체 ›</a></h4>${tJ.map(j=>mobJobRow(j,!tech)).join("")||`<p class="mapt">오늘 잡힌 일정이 없습니다.</p>`}</section>
     ${late.length?`<section class="m-card" id="mLate"><h4>지난 날짜 미완료 <span class="neg">${late.length}건</span></h4>${late.sort((a,b)=>String(b.visit_date).localeCompare(String(a.visit_date))).slice(0,10).map(j=>mobJobRow(Object.assign({},j,{visit_time:ymd2(String(j.visit_date))}),!tech)).join("")}</section>`:""}
     ${meHas("sales")&&!ui.noLeads?(()=>{const ymm=thisMonth();const [a0,a1]=monthRange(ymm);const my=leads.filter(l=>l.sales===me.id&&l.recv_date&&l.recv_date>=a0&&l.recv_date<a1);
-      return `<section class="m-card"><h4>내 DB 지역별 (${+ymm.slice(5)}월)<a href="#" data-mgo="leads">DB관리 ›</a></h4><div style="overflow-x:auto">${leadAggTable(leadAgg(my,l=>regShort(l.address)),"지역",["n","o","m","e"],(a,b)=>regOrder(a[0])-regOrder(b[0]),"내 DB 지역별")}</div></section>`})():""}
-    <section class="m-card"><h4>공지<a href="#" data-mgo="notice" id="mNtAll" hidden>전체 ›</a></h4><div id="mNt"><p class="mapt">불러오는 중…</p></div></section></div>`;
+      return `<section class="m-card"><h4>내 DB 지역별 (${+ymm.slice(5)}월)<a href="#" data-mgo="leads">DB관리 ›</a></h4><div style="overflow-x:auto">${leadAggTable(leadAgg(my,l=>regShort(l.address)),"지역",["n","o","m","e"],(a,b)=>regOrder(a[0])-regOrder(b[0]),"내 DB 지역별",null,"htbl")}</div></section>`})():""}
+    <section class="m-card"><h4 class="hnth"><span class="nav" role="group"><button type="button" data-mnt="nt" class="${(ui.hnt||"nt")==="nt"?"on":""}">공지</button><button type="button" data-mnt="lib" class="${ui.hnt==="lib"?"on":""}">자료실</button></span><a href="#" id="mNtAll">전체 ›</a></h4><div id="mNt"><p class="mapt">불러오는 중…</p></div></section></div>`;
   mobBindJobs();view().querySelectorAll("[data-mgo]").forEach(a=>a.onclick=e=>{e.preventDefault();ui.view=a.dataset.mgo;ui._fresh=true;render()});
   const lb=view().querySelector("[data-mlate]");if(lb)lb.onclick=()=>{const el=document.getElementById("mLate");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})};
-  (async()=>{let ns=[];try{ns=await fetchNotices()}catch(e){}const box=document.getElementById("mNt");if(!box)return;
-    const all=ns.slice().sort((a,b)=>(b.pinned-a.pinned)||String(b.created_at).localeCompare(String(a.created_at)));const al=document.getElementById("mNtAll");if(al)al.hidden=all.length<=3;
+  const mNtLoad=async()=>{const lib=ui.hnt==="lib";view().querySelectorAll("[data-mnt]").forEach(b=>b.classList.toggle("on",b.dataset.mnt===(lib?"lib":"nt")));
+    const al=document.getElementById("mNtAll");if(al)al.onclick=e=>{e.preventDefault();ui.view="notice";ui.ntab=lib?"lib":"nt";ui._fresh=true;render()};
+    const box=document.getElementById("mNt");if(!box)return;
+    if(lib){box.innerHTML=`<p class="mapt">불러오는 중…</p>`;const fs=await fetchLib();if(!document.getElementById("mNt"))return;if(al)al.hidden=fs.length<=3;
+      box.innerHTML=ui.noLib?`<p class="mapt">자료실이 아직 설치되지 않았습니다.</p>`:fs.slice(0,3).map(f=>`<button type="button" class="m-it" data-mf="${f.id}"><span>${libIcon(f)}</span><b class="m-n" style="font-weight:500">${esc(f.title||f.file_name)}</b><span class="m-t">${esc(ymd2(fmtD(f.created_at)))}</span></button>`).join("")||`<p class="mapt">올린 자료가 없습니다.</p>`;
+      box.querySelectorAll("[data-mf]").forEach(b=>b.onclick=()=>{const f=libFiles.find(x=>x.id===b.dataset.mf);if(f)libDownload(f)});return}
+    let ns=[];try{ns=await fetchNotices()}catch(e){}if(!document.getElementById("mNt"))return;
+    const all=ns.slice().sort((a,b)=>(b.pinned-a.pinned)||String(b.created_at).localeCompare(String(a.created_at)));if(al)al.hidden=all.length<=3;
     box.innerHTML=all.length?all.slice(0,3).map(n=>`<button type="button" class="m-it" data-mn="${n.id}"><b class="m-n" style="font-weight:500">${n.pinned?"📌 ":""}${esc(n.title)}</b><span class="m-t">${esc(ymd2(fmtD(n.created_at)))}</span></button>`).join(""):`<p class="mapt">등록된 공지가 없습니다.</p>`;
-    box.querySelectorAll("[data-mn]").forEach(b=>b.onclick=()=>{if(ui.nopen===undefined)ui.nopen=new Set();ui.nopen.add(b.dataset.mn);ui.view="notice";ui._fresh=true;render()})})()}
+    box.querySelectorAll("[data-mn]").forEach(b=>b.onclick=()=>{if(ui.nopen===undefined)ui.nopen=new Set();ui.nopen.add(b.dataset.mn);ui.view="notice";ui.ntab="nt";ui._fresh=true;render()})};
+  view().querySelectorAll("[data-mnt]").forEach(b=>b.onclick=()=>{ui.hnt=b.dataset.mnt;mNtLoad()});mNtLoad()}
 function mobBindJobs(){view().querySelectorAll("[data-mj]").forEach(b=>b.onclick=()=>{const j=jobs.find(x=>x.id===b.dataset.mj);if(j)jobDlg(j)})}
 function mobUnpaidMap(){const m={};try{if(!ui.noRecv&&!mobTechOnly())recvItems().forEach(x=>{if(x.c&&x.open)m[x.c.id]=(m[x.c.id]||0)+Number(x.unpaid||0)})}catch(e){}return m}
 function mobCust(){const tech=mobTechOnly();if(!ui.mchip)ui.mchip="all";
