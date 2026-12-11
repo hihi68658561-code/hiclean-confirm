@@ -1222,10 +1222,10 @@ async function mobSink(){const SK_NOTOUT=o=>!["출고완료","취소","재고등
 function mobMore(tabs,NS){const items=tabs.filter(([k])=>!["home","cust","sched"].includes(k));
   view().innerHTML=`<div class="m-body"><div class="m-mn">${items.map(([k,l])=>`<button type="button" data-mm="${k}"${k==="notice"&&noticeUnread()?' class="ndot"':""}><i class="nic"><svg viewBox="0 0 24 24">${NAVI[k==="schedpc"?"sched":k]||""}</svg></i>${(NS[k]||l).replace("<br>"," ")}</button>`).join("")}</div>
     <section class="m-card"><h4>화면 보기</h4><div class="m-seg"><button type="button" data-ver="pc">PC 버전</button><button type="button" class="on">모바일 버전</button></div><p class="mapt" style="margin:8px 0 0">PC 버전은 모든 기능이 있는 기존 화면입니다. 고른 화면은 이 기기에 기억됩니다.</p></section>
-    <section class="m-card"><h4>${esc(me.name||me.email||"")} <span class="mapt">${esc(ROLE[me.role]||"")}</span></h4><button type="button" class="m-link" data-mx="bPw"><b>비밀번호 변경</b><span>›</span></button><button type="button" class="m-link" data-mx="app"><b>휴대폰에 앱으로 설치</b><span>›</span></button><button type="button" class="m-link neg" data-mx="bLogout"><b>로그아웃</b><span>›</span></button></section></div>`;
+    <section class="m-card"><h4>${esc(me.name||me.email||"")} <span class="mapt">${esc(ROLE[me.role]||"")}</span></h4><button type="button" class="m-link" data-mx="bPw"><b>비밀번호 변경</b><span>›</span></button><button type="button" class="m-link" data-mx="app"><b>휴대폰에 앱으로 설치</b><span>›</span></button><button type="button" class="m-link" data-mx="map"><b>길찾기 지도 앱 바꾸기</b><span>${(()=>{try{return {naver:"네이버지도",kakao:"카카오맵",tmap:"티맵"}[localStorage.getItem("hc_mapapp")]||"매번 묻기"}catch(e){return""}})()} ›</span></button><button type="button" class="m-link neg" data-mx="bLogout"><b>로그아웃</b><span>›</span></button></section></div>`;
   view().querySelectorAll("[data-mm]").forEach(b=>b.onclick=()=>{ui.view=b.dataset.mm;ui.schFull=false;if(ui.view==="schedpc")ui.schJump=true;ui._fresh=true;render()});
   view().querySelector("[data-ver=pc]").onclick=()=>setVer("pc");
-  view().querySelectorAll("[data-mx]").forEach(b=>b.onclick=()=>{const k=b.dataset.mx;if(k==="app"){if(window.showAppInstall)window.showAppInstall();return}const el=document.getElementById(k);if(el)el.click()})}
+  view().querySelectorAll("[data-mx]").forEach(b=>b.onclick=()=>{const k=b.dataset.mx;if(k==="app"){if(window.showAppInstall)window.showAppInstall();return}if(k==="map"){if(window.hcMapReset)window.hcMapReset();toast("다음 길찾기 때 지도 앱을 다시 고를 수 있습니다");mobMore(tabs,NS);return}const el=document.getElementById(k);if(el)el.click()})}
 function render0(){
   ui.dirty=false;
   if(me.role==="sales"&&((ui.view==="work"&&!meHas("tech"))||ui.view==="asm"))ui.view="home";
@@ -5834,5 +5834,43 @@ init();
   const start=()=>{walk(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")fix(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{childList:true,subtree:true,characterData:true})};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start()})();
 </script>
+
+<script>
+/* 길찾기·지도: 네이버지도 / 카카오맵 / 티맵 중 골라서 열기 (고른 앱은 이 기기에 기억) */
+(function(){
+  const isAnd=/Android/i.test(navigator.userAgent),isIos=/iPhone|iPad|iPod/i.test(navigator.userAgent),mob=isAnd||isIos;
+  const APPS=[
+    {k:"naver",n:"네이버지도",c:"#03c75a",app:q=>`nmap://search?query=${q}&appname=hiclean365`,web:q=>mob?`https://m.map.naver.com/search2/search.naver?query=${q}`:`https://map.naver.com/p/search/${q}`,
+      store:isAnd?"https://play.google.com/store/apps/details?id=com.nhn.android.nmap":"https://apps.apple.com/kr/app/id311867728"},
+    {k:"kakao",n:"카카오맵",c:"#fee500",fg:"#191919",app:q=>`kakaomap://search?q=${q}`,web:q=>`https://map.kakao.com/link/search/${q}`,
+      store:isAnd?"https://play.google.com/store/apps/details?id=net.daum.android.map":"https://apps.apple.com/kr/app/id304608425"},
+    {k:"tmap",n:"티맵",c:"#e8f0ff",fg:"#0064ff",mobOnly:1,app:q=>`tmap://search?name=${q}`,web:null,
+      store:isAnd?"https://play.google.com/store/apps/details?id=com.skt.tmap.ku":"https://apps.apple.com/kr/app/id431589174"}];
+  const KEY="hc_mapapp";
+  function open(a,addr){const q=encodeURIComponent(addr);
+    if(!mob||!a.app){window.open(a.web(q),"_blank","noopener");return}
+    /* 앱을 먼저 열고, 안 열리면(설치 안 됨) 웹 지도나 설치 화면으로 */
+    let left=false;const h=()=>{if(document.hidden)left=true};document.addEventListener("visibilitychange",h);
+    location.href=a.app(q);
+    setTimeout(()=>{document.removeEventListener("visibilitychange",h);if(!left&&!document.hidden){if(a.web)location.href=a.web(q);else if(confirm(a.n+" 앱이 없는 것 같습니다. 설치 화면으로 갈까요?"))location.href=a.store}},1600)}
+  function pick(addr){const saved=localStorage.getItem(KEY);const list=APPS.filter(a=>mob||!a.mobOnly);
+    const ov=document.createElement("div");ov.className="mapov";
+    ov.innerHTML=`<div class="mapsheet" role="dialog" aria-label="길찾기 앱 고르기"><b>어떤 지도로 열까요?</b><p>${addr.replace(/[<>&]/g,"")}</p>
+      ${list.map(a=>`<button type="button" data-k="${a.k}" style="background:${a.c};color:${a.fg||"#fff"}">${a.n}${saved===a.k?" ✓":""}</button>`).join("")}
+      <label><input type="checkbox" id="mapRem" ${saved?"checked":""}> 다음부터 묻지 않고 이 지도로 열기</label><button type="button" class="mapx">닫기</button></div>`;
+    document.body.appendChild(ov);const close=()=>ov.remove();ov.onclick=e=>{if(e.target===ov||e.target.classList.contains("mapx"))close()};
+    ov.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const a=APPS.find(x=>x.k===b.dataset.k);try{if(ov.querySelector("#mapRem").checked)localStorage.setItem(KEY,a.k);else localStorage.removeItem(KEY)}catch(e){}close();open(a,addr)})}
+  window.hcMapPick=pick;window.hcMapReset=()=>{try{localStorage.removeItem(KEY)}catch(e){}};
+  document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href*="map.kakao.com/link/search/"],a[href*="map.naver.com/v5/search/"]');if(!a)return;
+    e.preventDefault();e.stopPropagation();const addr=decodeURIComponent(a.getAttribute("href").split("/search/")[1]||"").trim();if(!addr)return;
+    const saved=(()=>{try{return localStorage.getItem(KEY)}catch(e){return null}})();const ap=saved&&APPS.find(x=>x.k===saved&&(mob||!x.mobOnly));
+    if(ap&&!e.altKey){open(ap,addr);return}pick(addr)},true);
+})();
+</script>
+<style>.mapov{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:10000;display:flex;align-items:flex-end;justify-content:center}
+.mapsheet{background:#fff;width:100%;max-width:420px;border-radius:16px 16px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px;box-shadow:0 -4px 20px rgba(0,0,0,.15)}
+@media(min-width:760px){.mapov{align-items:center}.mapsheet{border-radius:16px}}
+.mapsheet b{font-size:17px}.mapsheet p{margin:-4px 0 4px;color:#666;font-size:13px}.mapsheet [data-k]{border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer}
+.mapsheet label{font-size:13px;color:#555;display:flex;gap:6px;align-items:center}.mapsheet .mapx{border:1px solid #ddd;background:#fff;border-radius:12px;padding:12px;font-size:15px;cursor:pointer}</style>
 </body>
 </html>
