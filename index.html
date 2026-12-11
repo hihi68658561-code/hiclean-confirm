@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261211065956">
+<meta name="hc-build" content="20261211070237">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -4703,6 +4703,7 @@ function contractDlg(c,k,tpl,opts){ui.payEdit=null;
   if(!isNew)renderPaySec(k);
   if(ctrLite()){const f=document.getElementById("kf");if(f){["stage","contract_doc","trial_end","free_trial","serial","cap_company","cap_monthly","cap_months","cms_day","settle_month","approval","tax_date","tax_type"].forEach(n=>{const e=f.querySelector(`[name="${n}"]`);const l=e&&(e.closest("label.f")||e.closest(".f"));if(l)l.style.display="none"});
     f.querySelectorAll("input.rofield").forEach(e=>{const l=e.closest("label.f");if(l&&/설치 담당자/.test(l.textContent))l.style.display="none"});
+    {const L=n=>{const e=f.querySelector(`[name="${n}"]`);return e&&(e.closest("label.f")||e.closest(".f"))};const la=L("amount"),lp=L("amt_parts");if(la&&lp&&lp.parentElement!==la.parentElement)lp.parentElement.appendChild(la)}
     f.querySelectorAll(".g3").forEach(g=>{if([...g.children].every(x=>x.style.display==="none"))g.style.display="none"})}}
   if(pickM){bindCustPicker(pool);const h=document.getElementById("jcId");
     h.addEventListener("change",()=>{const cc=pool.find(x=>x.id===h.value);if(!cc)return;document.getElementById("dlgH").textContent="신규접수 · 계약 · "+cc.name;
