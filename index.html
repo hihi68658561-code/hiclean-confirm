@@ -3371,6 +3371,9 @@ function renderHomeView(){const td=today(),tm=addDays(td,1),ym=thisMonth(),[m0,m
     box.innerHTML=ui.noNotice?`<p class="mapt">공지사항 기능이 아직 설치되지 않았습니다.</p>`:list.map(n=>`<button type="button" class="hrow" data-hn="${n.id}">${n.pinned?`<span class="tag ntpin">고정</span>`:""}<b class="hname">${esc(n.title)}</b><span class="mapt">${esc(ymd2(fmtD(n.created_at)))}</span></button>`).join("")||`<p class="mapt">등록된 공지가 없습니다.</p>`;
     box.querySelectorAll("[data-hn]").forEach(b=>b.onclick=()=>{if(ui.nopen===undefined)ui.nopen=new Set();ui.nopen.add(b.dataset.hn);ui.view="notice";ui.ntab="nt";ui._fresh=true;render()})};
   view().querySelectorAll("[data-hnt]").forEach(b=>b.onclick=()=>{ui.hnt=b.dataset.hnt;hNtLoad()});hNtLoad();
+  /* 담당자별 DB 줄을 누르면 DB관리에서 그 담당자 건만 (오더 칸을 누르면 오더 건만) */
+  view().querySelectorAll('table[aria-label="담당자별 DB"] tbody tr').forEach(tr=>{tr.style.cursor="pointer";tr.title="DB관리에서 보기";tr.onclick=e=>{const nm=(tr.querySelector("th")||{}).textContent||"";const td=e.target.closest("td");const ci=td?[...tr.children].indexOf(td):-1;
+    ui.lm=thisMonth();ui.lall=false;ui.lkpi="";ui.lrow="";ui.lsrc="";ui.lq="";ui.lsal=nm==="합계"?"":nm;ui.lsalo=nm!=="합계"&&ci===2;ui.view="leads";ui._fresh=true;render()}});
   if(!tech&&document.getElementById("hSms"))(async()=>{const box=document.getElementById("hSms");const {data,error}=await sb.from("sms_logs").select("*").order("created_at",{ascending:false}).limit(5);if(!box)return;
     box.innerHTML=error?`<p class="mapt">문자 기능이 아직 설치되지 않았습니다.</p>`:(data||[]).map(l=>{const cu=l.customer_id&&custById(l.customer_id);return `<div class="hrow static"><span class="htime">${esc(fmtDT(l.created_at).slice(5))}</span><b class="hname">${esc(cu?cu.name:fmtPhone(l.to_phone))}</b><span class="mapt hmsg">${esc(l.content)}</span>${l.status==="실패"?`<span class="neg">실패</span>`:""}</div>`}).join("")||`<p class="mapt">보낸 문자가 없습니다.</p>`})();
 }
