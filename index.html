@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hc-build" content="20261211055438">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2086,6 +2087,13 @@ function renderPaySec(k){
 /* ================= A/S관리 (엑셀 A/S 관리대장 양식 · 계약관리와 같은 틀) ================= */
 /* 영업 전용 계정은 A/S 접수·일정을 보지 않음 */
 function noAsForMe(){return !!me&&me.role==="sales"&&!isOffice()&&!meHas("tech")}
+/* 새 버전 자동 적용: 앱을 다시 볼 때(백그라운드→화면) 서버의 새 버전을 확인해, 열린 창이 없으면 바로 새로고침 */
+const HC_BUILD=(document.querySelector('meta[name="hc-build"]')||{}).content||"";let _updAt=0,_updNew=false;
+async function hcCheckUpd(){if(!HC_BUILD||HC_BUILD==="0")return false;try{const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});if(!r.ok)return false;const t=await r.text();const m=t.match(/name="hc-build" content="([^"]+)"/);_updNew=!!(m&&m[1]!==HC_BUILD);return _updNew}catch(_){return false}}
+function hcBusy(){const d=document.querySelector("dialog[open]");return !!d||!!document.querySelector(".dlg.on,.dlgbg.on")}
+async function hcAutoUpd(){const now=Date.now();if(now-_updAt<60000)return;_updAt=now;if(await hcCheckUpd()){if(!hcBusy())location.reload();else toast("새 버전이 있습니다. 창을 닫은 뒤 새로고침하면 적용됩니다")}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")hcAutoUpd()});
+setInterval(()=>{if(document.visibilityState==="visible"&&!hcBusy())hcAutoUpd()},10*60000);
 function asLike(j){return j.kind==="as"||j.kind==="move"||j.kind==="etc"}
 function hasAsx(){return jobs.some(j=>"trip_fee" in j)}
 function hasDet(){return jobs.some(j=>"det_qty" in j)}

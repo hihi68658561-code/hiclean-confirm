@@ -1,12 +1,13 @@
 // 하이클린 업무관리 · 앱 설치용 서비스 워커
 // 화면이나 자료를 저장(캐시)하지 않습니다. 항상 최신 화면과 자료를 서버에서 받아 옵니다.
+// (브라우저 임시 저장도 건너뛰어 업데이트가 바로 보이게 함)
 // 인터넷이 끊겼을 때만 안내 화면을 보여 줍니다.
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", (e) => {
   if (e.request.mode !== "navigate") return;
   e.respondWith(
-    fetch(e.request).catch(() =>
+    fetch(e.request, { cache: "no-store" }).catch(() =>
       new Response(
         '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>하이클린 업무관리</title>' +
           '<body style="font-family:sans-serif;display:grid;place-items:center;min-height:90vh;text-align:center;color:#333">' +
