@@ -167,6 +167,9 @@ input.skwarn{border-color:#f59f00!important;background:#fff9db!important}
 .smkv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;background:#fffbe6;border:1px solid #ffe58f;border-radius:10px;padding:10px}.smkv[hidden]{display:none}
 .hmon{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.hmon>.kpis{flex:1 1 560px}.hsal{flex:0 1 auto;cursor:pointer}.hsal .hsalt{display:block;font-size:13px;margin:0 0 6px;color:var(--mute)}
 .lagg td{text-align:right;min-width:44px}.lagg tr.tot th,.lagg tr.tot td{background:#f8f9fa}.m-card .lagg{width:100%}
+.liblist{display:grid;gap:8px;padding:12px 20px 20px;max-width:1100px}.libit{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.libic{font-size:26px;flex:none}.libb{flex:1;min-width:0;display:grid;gap:3px}.libt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.libm{margin:0;font-size:13px;white-space:pre-wrap;color:#444}.liba{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:760px){.libit{flex-wrap:wrap}.liba{width:100%;justify-content:flex-start}.liblist{padding:10px 12px}}
 .mobsw[hidden]{display:none}
 .mback{display:none}
 @media (max-width:760px){.body.mdet>aside{display:none}.body.mdet>.mback{display:flex;align-items:center;gap:10px;position:fixed;top:0;left:0;right:0;height:50px;padding:0 12px;z-index:61;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.06)}
@@ -2521,7 +2524,7 @@ function regShort(a){a=String(a||"").trim();const r=(typeof AS_REG!=="undefined"
 const regOrder=r=>{const i=(typeof AS_REG!=="undefined"?AS_REG:[]).findIndex(x=>x[0].replace(/^\d+\./,"")===r);return i<0?99:i};
 /* l 목록 → {key:{n(배정),o(오더),m(관리),e(종결),u(미배정),t(합계)}} */
 function leadAgg(list,keyFn){const M=new Map();list.forEach(l=>{const k=keyFn(l);const o=M.get(k)||{n:0,o:0,m:0,e:0,u:0,t:0};o.t++;
-  if(leadNoSal(l))o.u++;else o.n++;if(leadIsOrd(l))o.o++;else if(l.status==="종결")o.e++;else if(!leadNoSal(l))o.m++;M.set(k,o)});return M}
+  if(leadNoSal(l))o.u++;else o.n++;if(leadIsOrd(l))o.o++;else if(l.status==="종결")o.e++;else if(l.status==="관리")o.m++;M.set(k,o)});return M}
 function leadAggTable(M,title,cols,sortFn,cap,lab){const rows=[...M.entries()].sort(sortFn);const tot={n:0,o:0,m:0,e:0,u:0,t:0};rows.forEach(([,o])=>Object.keys(tot).forEach(k=>tot[k]+=o[k]));
   const L=Object.assign({n:"배정",o:"오더",m:"관리",e:"종결",u:"미배정",t:"합계"},lab||{});const v=x=>x?x:`<span class="mapt">0</span>`;
   return `<table class="sumt salt lsum2 lagg" aria-label="${esc(cap||title)}"><thead><tr><th>${esc(title)}</th>${cols.map(c=>`<th>${L[c]}</th>`).join("")}</tr></thead><tbody>
@@ -3219,18 +3222,62 @@ const NT_URL=/https?:\/\/[^\s<>"']+/g;
 function ntIsImg(u){return /\.(jpe?g|png|gif|webp|bmp|heic)(\?[^\s]*)?$/i.test(u)||/\/\/[^\/]*(pstatic\.net|kakaocdn\.net|googleusercontent\.com)\//i.test(u)}
 function ntContentImgs(s){return (String(s||"").match(NT_URL)||[]).filter(ntIsImg)}
 function ntLinkify(s){return esc(s).replace(/https?:\/\/[^\s<>"']+/g,u=>{const raw=u.replace(/&amp;/g,"&");return `<a href="${esc(raw)}" target="_blank" rel="noopener noreferrer">${u}</a>`})}
-async function renderNoticeView(){const off=isOffice();if(!notices)view().innerHTML=`<p class="mapt" style="padding:20px">불러오는 중…</p>`;await fetchNotices();
+/* ================= 공지사항 > 자료실 ================= */
+let libFiles=null;
+async function fetchLib(){const {data,error}=await sb.from("library_files").select("*").order("created_at",{ascending:false}).limit(2000);if(error){ui.noLib=true;libFiles=[];return libFiles}ui.noLib=false;libFiles=data||[];return libFiles}
+const fmtSize=n=>{n=Number(n||0);return n>=1048576?(n/1048576).toFixed(1)+"MB":n>=1024?Math.round(n/1024)+"KB":n+"B"};
+const libIcon=f=>{const e=String(f.file_name||"").split(".").pop().toLowerCase();return /^(pdf)$/.test(e)?"📕":/^(xlsx?|csv)$/.test(e)?"📗":/^(docx?|hwpx?|txt)$/.test(e)?"📘":/^(pptx?)$/.test(e)?"📙":/^(jpe?g|png|gif|webp|heic)$/.test(e)?"🖼️":/^(zip|7z|rar)$/.test(e)?"🗜️":/^(mp4|mov|avi)$/.test(e)?"🎬":"📄"};
+function ntTabs(on){return `<div class="nav" role="group" aria-label="공지사항·자료실"><button type="button" data-ntab="nt" class="${on==="nt"?"on":""}">공지사항</button><button type="button" data-ntab="lib" class="${on==="lib"?"on":""}">자료실</button></div>`}
+function bindNtTabs(){view().querySelectorAll("[data-ntab]").forEach(b=>b.onclick=()=>{ui.ntab=b.dataset.ntab;render()})}
+async function libDownload(f){const {data,error}=await sb.storage.from("library").createSignedUrl(f.path,120,{download:f.file_name||true});if(error||!data)return toast("파일을 열지 못했습니다: "+(error?error.message:""));
+  const a=document.createElement("a");a.href=data.signedUrl;a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
+function libDlg(f){const isNew=!f;const cats=[...new Set((libFiles||[]).map(x=>x.category).filter(Boolean))];
+  openDlg(isNew?"자료 올리기":"자료 수정",`<div id="lbf" style="display:grid;gap:10px">
+    ${isNew?`<label class="f">파일 (여러 개 가능 · 1개 50MB까지)<input type="file" id="lbFile" multiple></label>`:`<p class="mapt" style="margin:0">${libIcon(f)} ${esc(f.file_name)} · ${fmtSize(f.size)}</p>`}
+    <label class="f">제목 ${isNew?'<small class="mapt">비우면 파일 이름</small>':""}<input id="lbT" value="${esc(f?f.title:"")}"></label>
+    <label class="f">분류<input id="lbC" list="lbCats" value="${esc(f?f.category:"")}" placeholder="예: 계약서 양식, 제품 설명서, 교육자료"><datalist id="lbCats">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></label>
+    <label class="f">설명<textarea id="lbM" rows="3">${esc(f?f.memo:"")}</textarea></label></div>`,
+   [["닫기"],[isNew?"올리기":"저장","pri",async()=>{const title=val("lbT").trim(),category=val("lbC").trim(),memo=val("lbM").trim();
+     if(!isNew){const {error}=await sb.from("library_files").update({title:title||f.file_name,category,memo}).eq("id",f.id);if(error){toast("저장하지 못했습니다: "+error.message);return true}toast("저장했습니다");await fetchLib();renderLibView();return}
+     const files=[...(document.getElementById("lbFile").files||[])];if(!files.length){toast("파일을 고르세요");return true}
+     const big=files.find(x=>x.size>52428800);if(big){toast(`${big.name}: 50MB를 넘어 올릴 수 없습니다`);return true}
+     let ok=0;for(let i=0;i<files.length;i++){const x=files[i];toast(`올리는 중… (${i+1}/${files.length})`);const ext=(x.name.split(".").pop()||"bin").replace(/[^a-z0-9]/gi,"").slice(0,8).toLowerCase();
+       const path=`${new Date().toISOString().slice(0,7)}/${Date.now()}_${Math.random().toString(36).slice(2,8)}.${ext||"bin"}`;
+       const up=await sb.storage.from("library").upload(path,x,{contentType:x.type||"application/octet-stream",upsert:false});
+       if(up.error){toast(`${x.name} 올리기 실패: ${up.error.message}`);continue}
+       const {error}=await sb.from("library_files").insert({title:files.length===1&&title?title:(title&&files.length>1?title+" - ":"")+x.name.replace(/\.[^.]+$/,""),category,memo,path,file_name:x.name,size:x.size,mime:x.type||"",by_name:me.name||""});
+       if(error){await sb.storage.from("library").remove([path]);toast(`${x.name} 저장 실패: ${error.message}`);continue}ok++}
+     toast(`${ok}개 올렸습니다`);await fetchLib();renderLibView()}]])}
+async function renderLibView(){const off=isOffice();if(!libFiles)view().innerHTML=`<p class="mapt" style="padding:20px">불러오는 중…</p>`;await fetchLib();if(ui.view!=="notice"||ui.ntab!=="lib")return;
+  if(ui.lbc===undefined)ui.lbc="";const cats=[...new Set(libFiles.map(x=>x.category).filter(Boolean))].sort(KO.compare);if(ui.lbc&&!cats.includes(ui.lbc))ui.lbc="";
+  const qq=csN(ui.lbq||"");const list=libFiles.filter(f=>(!ui.lbc||f.category===ui.lbc)&&(!qq||csN([f.title,f.category,f.memo,f.file_name,f.by_name].join(" ")).includes(qq)));
+  view().innerHTML=`<div class="toolbar" style="padding:16px 20px 0;flex-wrap:wrap;gap:8px"><h2 style="margin:0;font-size:18px">공지사항</h2>${ntTabs("lib")}<span class="mapt">${libFiles.length}개</span><span style="flex:1"></span>${off&&!ui.noLib?`<button class="btn pri" type="button" id="lbNew">+ 자료 올리기</button>`:""}</div>
+    ${ui.noLib?`<div class="sec"><p class="warnbox">자료실을 쓰려면 Supabase SQL Editor에서 <b>phase1zz7.sql</b>을 실행해 주세요.</p></div>`:`
+    <div class="toolbar" style="padding:10px 20px 0;flex-wrap:wrap;gap:6px"><input id="lbQ" type="search" placeholder="제목·분류·설명·파일 이름 검색" value="${esc(ui.lbq||"")}" style="width:260px">
+      <button type="button" class="chip ${!ui.lbc?"on":""}" data-lbc="">전체 ${libFiles.length}</button>${cats.map(c=>`<button type="button" class="chip ${ui.lbc===c?"on":""}" data-lbc="${esc(c)}">${esc(c)} ${libFiles.filter(f=>f.category===c).length}</button>`).join("")}</div>
+    <div class="liblist">${list.map(f=>`<article class="libit"><span class="libic">${libIcon(f)}</span><div class="libb"><div class="libt"><b>${esc(f.title||f.file_name)}</b>${f.category?`<span class="tag">${esc(f.category)}</span>`:""}</div>
+      ${f.memo?`<p class="libm">${esc(f.memo)}</p>`:""}<span class="mapt">${esc(f.file_name)} · ${fmtSize(f.size)} · ${esc(f.by_name||"")} · ${esc(fmtDT(f.created_at))}</span></div>
+      <div class="liba"><button type="button" class="btn pri sm" data-lbd="${f.id}">내려받기</button>${off?`<button type="button" class="btn sm" data-lbe="${f.id}">수정</button><button type="button" class="btn sm danger" data-lbx="${f.id}">삭제</button>`:""}</div></article>`).join("")||`<p class="mapt" style="padding:20px">${libFiles.length?"찾는 자료가 없습니다.":"올린 자료가 없습니다."}</p>`}</div>`}`;
+  bindNtTabs();const V=view();const byId=id=>libFiles.find(f=>f.id===id);
+  const nb=document.getElementById("lbNew");if(nb)nb.onclick=()=>libDlg(null);
+  const q=document.getElementById("lbQ");if(q){let t;q.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{ui.lbq=q.value;renderLibView().then(()=>{const e=document.getElementById("lbQ");if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}})},300)}}
+  V.querySelectorAll("[data-lbc]").forEach(b=>b.onclick=()=>{ui.lbc=b.dataset.lbc;renderLibView()});
+  V.querySelectorAll("[data-lbd]").forEach(b=>b.onclick=()=>libDownload(byId(b.dataset.lbd)));
+  V.querySelectorAll("[data-lbe]").forEach(b=>b.onclick=()=>libDlg(byId(b.dataset.lbe)));
+  V.querySelectorAll("[data-lbx]").forEach(b=>b.onclick=async()=>{const f=byId(b.dataset.lbx);if(!(await askConfirm(`'${f.title||f.file_name}' 자료를 지울까요?\n파일도 함께 지워집니다.`)))return;
+    const {error}=await sb.from("library_files").delete().eq("id",f.id);if(error)return toast("지우지 못했습니다: "+error.message);await sb.storage.from("library").remove([f.path]);toast("지웠습니다");await fetchLib();renderLibView()})}
+async function renderNoticeView(){if(ui.ntab==="lib"){renderLibView();return}const off=isOffice();if(!notices)view().innerHTML=`<p class="mapt" style="padding:20px">불러오는 중…</p>`;await fetchNotices();
   if(notices.length){ui.lastNotice=notices.map(n=>n.created_at).sort().pop();try{localStorage.setItem(noticeSeenKey(),ui.lastNotice)}catch(e){}const b=document.querySelector('#nav button[data-v="notice"]');if(b)b.classList.remove("ndot")}
   if(ui.nopen===undefined)ui.nopen=new Set();
   const list=notices.slice().sort((a,b)=>(b.pinned-a.pinned)||String(b.created_at).localeCompare(String(a.created_at)));
-  view().innerHTML=`<div class="toolbar" style="padding:16px 20px 0"><h2 style="margin:0;font-size:18px">공지사항</h2><span class="mapt">${list.length}건</span><span style="flex:1"></span>${off&&!ui.noNotice?`<button class="btn pri" type="button" id="ntNew">+ 공지 작성</button>`:""}</div>
+  view().innerHTML=`<div class="toolbar" style="padding:16px 20px 0"><h2 style="margin:0;font-size:18px">공지사항</h2>${ntTabs("nt")}<span class="mapt">${list.length}건</span><span style="flex:1"></span>${off&&!ui.noNotice?`<button class="btn pri" type="button" id="ntNew">+ 공지 작성</button>`:""}</div>
    ${ui.noNotice?`<div class="sec"><p class="warnbox">공지사항을 쓰려면 Supabase SQL Editor에서 <b>phase1zd.sql</b>을 실행해 주세요.</p></div>`:""}
    <div class="ntlist">${list.map(n=>{const op=ui.nopen.has(n.id);const imgs=Array.isArray(n.images)?n.images:[];return `<article class="nt${n.pinned?" pin":""}${op?" open":""}" data-nid="${n.id}">
      <button type="button" class="nt-h" data-nt="${n.id}" aria-expanded="${op}">${n.pinned?`<span class="tag ntpin">고정</span>`:""}<b>${esc(n.title)}</b>${(()=>{const k=imgs.length+ntContentImgs(n.content).filter(u=>!imgs.some(i=>i.url===u)).length;return k?`<span class="mapt">사진 ${k}</span>`:""})()}<span style="flex:1"></span><span class="mapt"><span class="nt-au">${esc(n.author_name)} · </span>${esc(fmtDT(n.created_at))}</span></button>
      ${op?`<div class="nt-b"><div class="nt-c">${ntLinkify(n.content)}</div>${(()=>{const all=imgs.concat(ntContentImgs(n.content).filter(u=>!imgs.some(i=>i.url===u)).map(u=>({url:u})));return all.length?`<div class="nt-imgs">${all.map(im=>im.url?`<a href="${esc(im.url)}" target="_blank" rel="noopener noreferrer"><img alt="${esc(im.name||"사진")}" src="${esc(im.url)}" referrerpolicy="no-referrer" onerror="this.closest('a').classList.add('bad')"></a>`:`<a href="#" data-np="${esc(im.path)}" target="_blank" rel="noopener"><img alt="${esc(im.name||"사진")}" data-np="${esc(im.path)}"></a>`).join("")}</div>`:""})()}
        ${off?`<div class="toolbar" style="padding:8px 0 0"><span style="flex:1"></span><button class="btn sm" type="button" data-ne="${n.id}">수정</button><button class="btn sm danger" type="button" data-nd="${n.id}">삭제</button></div>`:""}</div>`:""}</article>`}).join("")||(ui.noNotice?"":`<p class="mapt">등록된 공지가 없습니다.</p>`)}</div>`;
   view().querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>{const id=b.dataset.nt;ui.nopen.has(id)?ui.nopen.delete(id):ui.nopen.add(id);renderNoticeView()});
-  const nn=document.getElementById("ntNew");if(nn)nn.onclick=()=>noticeDlg(null);
+  bindNtTabs();const nn=document.getElementById("ntNew");if(nn)nn.onclick=()=>noticeDlg(null);
   view().querySelectorAll("[data-ne]").forEach(b=>b.onclick=()=>noticeDlg(notices.find(n=>n.id===b.dataset.ne)));
   view().querySelectorAll("[data-nd]").forEach(b=>b.onclick=async()=>{const n=notices.find(x=>x.id===b.dataset.nd);if(!(await askConfirm(`‘${n.title}’ 공지를 삭제할까요? 첨부한 사진도 함께 지워집니다.`)))return;
     const ps=(n.images||[]).filter(i=>i.path).map(i=>i.path);const {error}=await sb.from("notices").delete().eq("id",n.id);if(error)return toast("삭제하지 못했습니다: "+error.message);if(ps.length)await sb.storage.from("notices").remove(ps);toast("삭제했습니다");renderNoticeView()});
