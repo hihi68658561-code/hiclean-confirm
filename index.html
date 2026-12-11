@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261211072411">
+<meta name="hc-build" content="20261211072925">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -3399,16 +3399,18 @@ function renderHomeView(){const td=today(),tm=addDays(td,1),ym=thisMonth(),[m0,m
   /* 일정 */
   h+=`<div class="hgrid"><section class="hsec"><h3>오늘 일정 <span class="mapt">${tJobs.length}건</span></h3><div class="hlist">${tJobs.map(homeJobRow).join("")||`<p class="mapt">오늘 잡힌 일정이 없습니다.</p>`}</div></section>
     <section class="hsec"><h3>내일 일정 <span class="mapt">${nJobs.length}건</span></h3><div class="hlist">${nJobs.map(homeJobRow).join("")||`<p class="mapt">내일 잡힌 일정이 없습니다.</p>`}</div></section></div>`;
-  if(meHas("sales")&&!ui.noLeads){const ymm=thisMonth();const [a0,a1]=monthRange(ymm);const my=leads.filter(l=>l.sales===me.id&&l.recv_date&&l.recv_date>=a0&&l.recv_date<a1);
-    h+=`<section class="hsec"><h3>내 DB 지역별 (${+ymm.slice(5)}월) <a href="#" data-hgo="leads" class="mapt">DB관리 ›</a></h3><div class="hsal">${leadAggTable(leadAgg(my,l=>regShort(l.address)),"지역",["n","o","m","e"],(a,b)=>regOrder(a[0])-regOrder(b[0]),"내 DB 지역별")}</div></section>`}
+  /* 영업(사무실 아님): ‘내 DB 지역별’을 관리자 ‘담당자별 DB’ 자리에 같은 표 모양으로 */
+  const myDbSec=(()=>{if(!meHas("sales")||ui.noLeads||isOffice())return"";const ymm=thisMonth();const [a0,a1]=monthRange(ymm);const my=leads.filter(l=>l.sales===me.id&&l.recv_date&&l.recv_date>=a0&&l.recv_date<a1);
+    return `<section class="hsec"><h3>내 DB 지역별 (${+ymm.slice(5)}월) <a href="#" data-hgo="leads" class="mapt">DB관리 ›</a></h3><div class="hsal">${leadAggTable(leadAgg(my,l=>regShort(l.address)),"지역",["n","o","m","e"],(a,b)=>regOrder(a[0])-regOrder(b[0]),"내 DB 지역별",null,"htbl")}</div></section>`})();
+  if(tech&&myDbSec)h+=myDbSec;
   if(!tech){
     /* 이번 달 숫자 */
     const kM=contracts.filter(k=>inM(k.contract_date)&&k.stage!=="취소"),pay=payments.filter(p=>inM(p.pay_date)).reduce((a,p)=>a+Number(p.amount||0),0);
     const inst=jobs.filter(j=>j.kind==="install"&&j.status==="완료"&&inM(j.done_date)).length,asIn=jobs.filter(j=>j.kind==="as"&&inM(j.request_date)&&j.status!=="취소"),asDone=jobs.filter(j=>j.kind==="as"&&j.status==="완료"&&inM(j.done_date)).length;
     const lM=ui.noLeads?[]:leads.filter(l=>inM(l.recv_date)),lConv=lM.filter(l=>l.status==="오더"||l.customer_id).length;
     const salAgg=ui.noLeads||!isOffice()?null:leadAgg(lM,l=>staffName(l.sales)||l.sales_name||"(미배정)");
-    h+=`<section class="hsec"><h3>이번 달 (${+ym.slice(5)}월)</h3><div class="hmon"><div class="kpis hk">${card("ctrm","계약",kM.length+"건",won0(kM.reduce((a,k)=>a+Number(k.amount||0),0))+"원")}${card("ctrm","입금",won0(pay)+"원")}${card("work","설치 완료",inst+"건")}${card("asm","A/S",asIn.length+"건 접수",`완료 ${asDone}건`)}${ui.noLeads?"":card("leads","DB 접수",lM.length+"건",`계약 전환 ${lConv}건 (${lM.length?Math.round(lConv*100/lM.length):0}%)`)}</div></div></section>`;
-    const dbSec=salAgg?`<section class="hsec"><h3>담당자별 DB (${+ym.slice(5)}월) <a href="#" data-hgo="leads" class="mapt">DB관리 ›</a></h3><div class="hsal">${leadAggTable(salAgg,"영업담당",["t","o","m","e"],(a,b)=>(a[0]==="(미배정)")-(b[0]==="(미배정)")||b[1].t-a[1].t||KO.compare(a[0],b[0]),"담당자별 DB",{t:"배정"},"htbl")}</div></section>`:"";
+    h+=`<section class="hsec"><h3>이번 달 (${+ym.slice(5)}월)</h3><div class="hmon"><div class="kpis hk">${card("ctrm","계약",kM.length+"건",won0(kM.reduce((a,k)=>a+Number(k.amount||0),0))+"원")}${card("ctrm","입금",won0(pay)+"원")}${card("work","설치 완료",inst+"건")}${noAsForMe()?"":card("asm","A/S",asIn.length+"건 접수",`완료 ${asDone}건`)}${ui.noLeads?"":card("leads","DB 접수",lM.length+"건",`계약 전환 ${lConv}건 (${lM.length?Math.round(lConv*100/lM.length):0}%)`)}</div></div></section>`;
+    const dbSec=!salAgg?myDbSec:`<section class="hsec"><h3>담당자별 DB (${+ym.slice(5)}월) <a href="#" data-hgo="leads" class="mapt">DB관리 ›</a></h3><div class="hsal">${leadAggTable(salAgg,"영업담당",["t","o","m","e"],(a,b)=>(a[0]==="(미배정)")-(b[0]==="(미배정)")||b[1].t-a[1].t||KO.compare(a[0],b[0]),"담당자별 DB",{t:"배정"},"htbl")}</div></section>`;
     /* 미수·채권 */
     let rvSec="";if(!ui.noRecv){const sum=a=>a.reduce((s,x)=>s+x.unpaid,0);
       rvSec=`<section class="hsec"><h3>미수·채권 <a href="#" data-hgo="recv" class="mapt">미수·채권관리 ›</a></h3><div class="hsal"><table class="htbl hrvt" aria-label="미수·채권 단계별"><thead><tr><th>관리 단계</th><th>건수</th><th>미수금</th></tr></thead><tbody>
