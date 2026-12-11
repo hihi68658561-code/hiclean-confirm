@@ -165,11 +165,14 @@ body.mob .ntlist{padding:12px}body.mob .toolbar:has(+ .sec .warnbox),body.mob #v
 input.skwarn{border-color:#f59f00!important;background:#fff9db!important}
 .btn.recvb,#dlg .btn.recvb{background:#e03131!important;border-color:#e03131!important;color:#fff!important;font-weight:700}.btn.recvb:hover{background:#c92a2a!important}
 .smkv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;background:#fffbe6;border:1px solid #ffe58f;border-radius:10px;padding:10px}.smkv[hidden]{display:none}
-.hmon{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.hmon>.kpis{flex:1 1 560px}.hsal{overflow-x:auto}.hsal .lagg{min-width:420px}.hnth{display:flex;align-items:center;gap:8px}.hnth .nav button{font-size:14px}.hnth a{margin-left:auto}.hsal .hsalt{display:block;font-size:13px;margin:0 0 6px;color:var(--mute)}
+.hmon{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.hmon>.kpis{flex:1 1 560px}.hsal{overflow-x:auto}.hrvt tbody tr[data-hrs],.hrvt tr.tot{cursor:pointer}.hrvt tbody tr[data-hrs]:hover td,.hrvt tbody tr[data-hrs]:hover th{background:#f1f5fb}.hrvt th{text-align:left}.hnth{display:flex;align-items:center;gap:8px}.hnth .nav button{font-size:14px}.hnth a{margin-left:auto}.hsal .hsalt{display:block;font-size:13px;margin:0 0 6px;color:var(--mute)}
 .lagg td{text-align:right;min-width:44px}.lagg tr.tot th,.lagg tr.tot td{background:#f8f9fa}.m-card .lagg{width:100%}
 .liblist{display:grid;gap:8px;padding:12px 20px 20px;max-width:1100px}.libit{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .libic{font-size:26px;flex:none}.libb{flex:1;min-width:0;display:grid;gap:3px}.libt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.libm{margin:0;font-size:13px;white-space:pre-wrap;color:#444}.liba{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:760px){.libit{flex-wrap:wrap}.liba{width:100%;justify-content:flex-start}.liblist{padding:10px 12px}}
+.htbl{width:100%;border-collapse:collapse;font-size:14px}.htbl th,.htbl td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.htbl thead th{font-size:12.5px;font-weight:500;color:var(--mute);border-bottom:1px solid var(--line);padding-top:4px}.htbl th:first-child,.htbl td:first-child{text-align:left}
+.htbl tbody th{font-weight:600}.htbl tr.tot th,.htbl tr.tot td{border-bottom:0;background:#f8f9fb}.htbl tbody tr:not(.tot):hover th,.htbl tbody tr:not(.tot):hover td{background:#f5f8fc}
 .mobsw[hidden]{display:none}
 .mback{display:none}
 @media (max-width:760px){.body.mdet>aside{display:none}.body.mdet>.mback{display:flex;align-items:center;gap:10px;position:fixed;top:0;left:0;right:0;height:50px;padding:0 12px;z-index:61;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.06)}
@@ -2525,9 +2528,9 @@ const regOrder=r=>{const i=(typeof AS_REG!=="undefined"?AS_REG:[]).findIndex(x=>
 /* l 목록 → {key:{n(배정),o(오더),m(관리),e(종결),u(미배정),t(합계)}} */
 function leadAgg(list,keyFn){const M=new Map();list.forEach(l=>{const k=keyFn(l);const o=M.get(k)||{n:0,o:0,m:0,e:0,u:0,t:0};o.t++;
   if(leadNoSal(l))o.u++;else o.n++;if(leadIsOrd(l))o.o++;else if(l.status==="종결")o.e++;else if(l.status==="관리")o.m++;M.set(k,o)});return M}
-function leadAggTable(M,title,cols,sortFn,cap,lab){const rows=[...M.entries()].sort(sortFn);const tot={n:0,o:0,m:0,e:0,u:0,t:0};rows.forEach(([,o])=>Object.keys(tot).forEach(k=>tot[k]+=o[k]));
+function leadAggTable(M,title,cols,sortFn,cap,lab,cls){const rows=[...M.entries()].sort(sortFn);const tot={n:0,o:0,m:0,e:0,u:0,t:0};rows.forEach(([,o])=>Object.keys(tot).forEach(k=>tot[k]+=o[k]));
   const L=Object.assign({n:"배정",o:"오더",m:"관리",e:"종결",u:"미배정",t:"합계"},lab||{});const v=x=>x?x:`<span class="mapt">0</span>`;
-  return `<table class="sumt salt lsum2 lagg" aria-label="${esc(cap||title)}"><thead><tr><th>${esc(title)}</th>${cols.map(c=>`<th>${L[c]}</th>`).join("")}</tr></thead><tbody>
+  return `<table class="${cls||"sumt salt lsum2 lagg"}" aria-label="${esc(cap||title)}"><thead><tr><th>${esc(title)}</th>${cols.map(c=>`<th>${L[c]}</th>`).join("")}</tr></thead><tbody>
     ${rows.map(([k,o])=>`<tr><th>${esc(k)}</th>${cols.map(c=>`<td>${v(o[c])}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length+1}" class="mapt">접수 건이 없습니다.</td></tr>`}
     ${rows.length?`<tr class="tot"><th>합계</th>${cols.map(c=>`<td><b>${tot[c]}</b></td>`).join("")}</tr>`:""}</tbody></table>`}
 function renderLeadView(){const _sv=snapScroll();renderLeadView0();restoreScroll(_sv)}
@@ -3342,10 +3345,13 @@ function renderHomeView(){const td=today(),tm=addDays(td,1),ym=thisMonth(),[m0,m
     const lM=ui.noLeads?[]:leads.filter(l=>inM(l.recv_date)),lConv=lM.filter(l=>l.status==="오더"||l.customer_id).length;
     const salAgg=ui.noLeads||!isOffice()?null:leadAgg(lM,l=>staffName(l.sales)||l.sales_name||"(미배정)");
     h+=`<section class="hsec"><h3>이번 달 (${+ym.slice(5)}월)</h3><div class="hmon"><div class="kpis hk">${card("ctrm","계약",kM.length+"건",won0(kM.reduce((a,k)=>a+Number(k.amount||0),0))+"원")}${card("ctrm","입금",won0(pay)+"원")}${card("work","설치 완료",inst+"건")}${card("asm","A/S",asIn.length+"건 접수",`완료 ${asDone}건`)}${ui.noLeads?"":card("leads","DB 접수",lM.length+"건",`계약 전환 ${lConv}건 (${lM.length?Math.round(lConv*100/lM.length):0}%)`)}</div></div></section>`;
-    if(salAgg)h+=`<section class="hsec"><h3>담당자별 DB (${+ym.slice(5)}월) <a href="#" data-hgo="leads" class="mapt">DB관리 ›</a></h3><div class="hsal">${leadAggTable(salAgg,"영업담당",["t","o","m","e"],(a,b)=>(a[0]==="(미배정)")-(b[0]==="(미배정)")||b[1].t-a[1].t||KO.compare(a[0],b[0]),"담당자별 DB",{t:"배정"})}</div></section>`;
+    const dbSec=salAgg?`<section class="hsec"><h3>담당자별 DB (${+ym.slice(5)}월) <a href="#" data-hgo="leads" class="mapt">DB관리 ›</a></h3><div class="hsal">${leadAggTable(salAgg,"영업담당",["t","o","m","e"],(a,b)=>(a[0]==="(미배정)")-(b[0]==="(미배정)")||b[1].t-a[1].t||KO.compare(a[0],b[0]),"담당자별 DB",{t:"배정"},"htbl")}</div></section>`:"";
     /* 미수·채권 */
-    if(!ui.noRecv){const sum=a=>a.reduce((s,x)=>s+x.unpaid,0);
-      h+=`<section class="hsec"><h3>미수·채권</h3><div class="hrecv">${card("recv","총 미수금",won0(sum(rOpen))+"원",`${rOpen.length}건`,"bad")}<div class="rstages">${RSHOW.map(s=>{const xs=rOpen.filter(x=>x.stage===s);return `<button type="button" class="chip" data-hrs="${esc(s)}"><span class="tag rs-${esc(s)}">${esc(s)}</span> ${xs.length}건 · ${won0(sum(xs))}</button>`}).join("")}</div></div></section>`}
+    let rvSec="";if(!ui.noRecv){const sum=a=>a.reduce((s,x)=>s+x.unpaid,0);
+      rvSec=`<section class="hsec"><h3>미수·채권 <a href="#" data-hgo="recv" class="mapt">미수·채권관리 ›</a></h3><div class="hsal"><table class="htbl hrvt" aria-label="미수·채권 단계별"><thead><tr><th>관리 단계</th><th>건수</th><th>미수금</th></tr></thead><tbody>
+        ${RSHOW.map(s=>{const xs=rOpen.filter(x=>x.stage===s);return `<tr data-hrs="${esc(s)}" role="button" tabindex="0" title="이 단계만 보기"><th><span class="tag rs-${esc(s)}">${esc(s)}</span></th><td>${xs.length||'<span class="mapt">0</span>'}</td><td>${xs.length?won0(sum(xs)):'<span class="mapt">0</span>'}</td></tr>`}).join("")}
+        <tr class="tot" data-hgo="recv" role="button" tabindex="0"><th>총 미수금</th><td><b>${rOpen.length}</b></td><td><b class="neg">${won0(sum(rOpen))}원</b></td></tr></tbody></table></div></section>`}
+    if(dbSec||rvSec)h+=dbSec&&rvSec?`<div class="hgrid">${dbSec}${rvSec}</div>`:dbSec+rvSec;
   }
   /* 공지·문자 */
   h+=`</div>`;
