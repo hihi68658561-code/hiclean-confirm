@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261211061521">
+<meta name="hc-build" content="20261211061827">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -924,7 +924,8 @@ function mobCust(){const tech=mobTechOnly();if(!ui.mchip)ui.mchip="all";
   const salesOnly=!tech&&!isOffice()&&me.role==="sales";/* 영업은 원래 내 담당 고객만 보이므로 '내 담당' 칩은 뺌 */if(salesOnly&&ui.mchip==="mine")ui.mchip="all";
   const chips=[["all","전체"],...(salesOnly?[]:[["mine",tech?"내 작업":"내 담당"]]),...(tech?[]:[["unpaid","미수"]]),["recent","최근 본"]];
   view().innerHTML=`<div class="m-body"><div class="m-sb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mQ" type="search" autocomplete="off" placeholder="업체명·전화번호·주소·시리얼" aria-label="고객 검색" value="${esc(ui.mq||"")}"></div>
-    <div class="m-chips">${chips.map(([k,l])=>`<button type="button" class="${ui.mchip===k?"on":""}" data-mc="${k}">${l}</button>`).join("")}</div><div id="mCl"></div></div>`;
+    <div class="m-chips">${chips.map(([k,l])=>`<button type="button" class="${ui.mchip===k?"on":""}" data-mc="${k}">${l}</button>`).join("")}</div><div id="mCl"></div></div>${isOffice()||meHas("sales")?`<button type="button" class="m-fab" id="mcuNew">＋ 새 고객</button>`:""}`;
+  {const nb=document.getElementById("mcuNew");if(nb)nb.onclick=()=>newCustomer(null,c=>{if(c&&c.id){ui.mq=c.name||"";mobCust()}})}
   const q=document.getElementById("mQ");const up=mobUnpaidMap();const mine=mobMine();
   const draw=()=>{const qq=csN(q.value.trim());ui.mq=q.value;let list=customers;
     if(ui.mchip==="mine")list=tech?(()=>{const ids=new Set(jobs.filter(mine).map(j=>j.customer_id));return list.filter(c=>ids.has(c.id))})():list.filter(c=>c.owner===me.id);
