@@ -5498,7 +5498,7 @@ async function photoBackup(btn,ym,withNotice){if(!isAdmin())return toast("관리
     const worker=async()=>{while(i<jobsL.length){const x=jobsL[i++];try{const {data,error}=await sb.storage.from(x.bucket).download(x.path);if(error||!data)throw error||new Error("빈 파일");zip.file(x.zip,data,{binary:true})}catch(e){fail.push(x.row.concat([String(e&&e.message||e)]))}done++;say(`파일 받는 중… ${done}/${jobsL.length}`)}};
     await Promise.all([worker(),worker(),worker(),worker()]);
     const csv=r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",");
-    zip.file("_파일목록.csv","\ufeff"+[csv(["고객","종류","올린 날","원래 파일명","저장 위치"]),...jobsL.map(x=>csv(x.row))].join("\r\n"));
+    zip.file("_파일목록.csv","\ufeff"+[csv(["고객","종류","올린 날","원래 파일명","저장 위치","ZIP 안 파일"]),...jobsL.map(x=>csv(x.row.concat([x.zip])))].join("\r\n"));
     if(fail.length)zip.file("_받지못한파일.csv","\ufeff"+[csv(["고객","종류","올린 날","원래 파일명","저장 위치","이유"]),...fail.map(csv)].join("\r\n"));
     say("ZIP 만드는 중…");const blob=await zip.generateAsync({type:"blob",compression:"STORE"});
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`하이클린_사진백업_${ym}.zip`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000);
