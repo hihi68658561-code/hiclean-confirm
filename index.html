@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261211064734">
+<meta name="hc-build" content="20261211065802">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2060,12 +2060,12 @@ function renderPaySec(k){
      <td><input data-f="payer" value="${esc(p.payer||"")}" list="cardList2" aria-label="카드사·입금자"></td><td><input type="text" inputmode="numeric" data-won data-f="amount" value="${esc(p.amount)}" aria-label="금액" style="text-align:right"></td><td><input data-f="memo" value="${esc(p.memo||"")}" aria-label="메모"></td>
      <td style="white-space:nowrap"><button type="button" class="btn sm pri" data-psave="${p.id}">저장</button> <button type="button" class="btn sm" data-pcancel>취소</button></td></tr>`
    :`<tr><td>${esc(p.pay_date||"")}</td><td>${esc(p.method)}</td><td>${esc(p.payer)}</td><td class="num ${p.amount<0?"neg":""}">${won0(p.amount)}</td><td>${esc(p.memo)}</td>${can?(!isOffice()?`<td></td>`:`<td style="white-space:nowrap"><button type="button" class="btn sm" data-pedit="${p.id}" aria-label="입금 수정">수정</button> <button type="button" class="btn sm danger" data-pdel="${p.id}" aria-label="입금 삭제">삭제</button></td>`):""}</tr>`).join("")||`<tr><td colspan="6" class="mapt">입금 기록이 없습니다.</td></tr>`}</tbody></table>
-   ${can?`<div class="payadd"><input id="pD" type="date" value="${today()}" aria-label="입금일"><select id="pM" aria-label="수단">${PMETH.map(m=>`<option>${m}</option>`).join("")}</select>
+   ${can&&!ctrLite()?`<div class="payadd"><input id="pD" type="date" value="${today()}" aria-label="입금일"><select id="pM" aria-label="수단">${PMETH.map(m=>`<option>${m}</option>`).join("")}</select>
      <input id="pN" list="cardList2" placeholder="카드사·입금자" aria-label="카드사·입금자"><input id="pA" type="text" inputmode="numeric" data-won placeholder="금액" aria-label="금액"><input id="pMemo" placeholder="메모" aria-label="메모">
      <button type="button" class="btn pri" id="pAdd">입금 추가</button></div>
      <datalist id="cardList2">${["농협카드","비씨카드","국민카드","신한카드","삼성카드","현대카드","롯데카드","하나카드","우리카드","네이버페이","하나캐피탈"].map(x=>`<option value="${x}">`).join("")}</datalist>
      <p class="mapt">승인취소는 금액을 음수로 넣으세요(예: -4440000). 입금은 바로 저장됩니다.</p>`:""}</div>`;
-  if(!can)return;
+  if(!can||ctrLite())return;
   /* 입금 내역이 바뀌면 결제방식을 입금 수단으로 자동 맞춤 (카드+현금 → '카드+현금', 승인취소로 0이 된 카드는 뺌) */
   const autoPM=async()=>{const net={};paysOf(k).forEach(p=>{const m=p.method==="입금"?"현금":p.method==="승인취소"?"카드":p.method;net[m]=(net[m]||0)+Number(p.amount||0)});
     const has=m=>(net[m]||0)>0;let v="";if(has("캐피탈"))v="캐피탈";else if(has("CMS"))v="CMS";else if(has("카드")&&has("현금"))v="카드+현금";else if(has("카드"))v="카드";else if(has("현금"))v="현금";
@@ -2090,6 +2090,8 @@ function renderPaySec(k){
 
 /* ================= A/S관리 (엑셀 A/S 관리대장 양식 · 계약관리와 같은 틀) ================= */
 /* 영업 전용 계정은 A/S 접수·일정을 보지 않음 */
+/* 영업(사무실 권한 없음): 계약 창에서 진행단계·계약서·무료체험·설치담당·시리얼·캐피탈·정산·계산서·입금 추가를 숨김 */
+function ctrLite(){return !!me&&meHas("sales")&&!isOffice()}
 function noAsForMe(){return !!me&&me.role==="sales"&&!isOffice()&&!meHas("tech")}
 /* 새 버전 자동 적용: 앱을 다시 볼 때(백그라운드→화면) 서버의 새 버전을 확인해, 열린 창이 없으면 바로 새로고침 */
 const HC_BUILD=(document.querySelector('meta[name="hc-build"]')||{}).content||"";let _updAt=0,_updNew=false;
@@ -4524,6 +4526,11 @@ function openCustPopup(c,after){c=custById(c.id)||c;const d=document.getElementB
 /* 창에서 고객정보 화면으로 바로 이동 */
 function goCust(c){if(!c)return;const d=document.getElementById("dlg");if(d.open)d.close();ui.view="cust";ui.sel=c.id;ui.mdet=true;ui.ctab="info";ui._fresh=true;render();
   setTimeout(()=>{const it=document.querySelector(`.citem[data-id="${c.id}"]`);if(it&&it.scrollIntoView)it.scrollIntoView({block:"nearest"});const n=document.querySelector('#cf [name="name"]');if(n)n.focus()},50)}
+/* 계약 창 맨 위 고객정보 (번호 표, 기사 접수 정보와 같은 틀) */
+function custInfoBox(c){if(!c)return"";const E=v=>v?esc(v):`<span class="mapt">(없음)</span>`;const ph=[c.phone,c.phone2].filter(Boolean);const addr=c.address||"";
+  const rows=[["업체명",`<b>${esc(c.name||"")}</b>${gradeBadge(c)}`],["전화번호",ph.map(x=>`<a href="tel:${esc(x.replace(/[^0-9+]/g,""))}">${esc(x)}</a>`).join(" · ")||E("")],
+    ["주소",addr?`<span style="display:block">${esc(addr)}</span><a class="btn sm" style="margin-top:4px" target="_blank" rel="noopener" href="https://map.naver.com/v5/search/${encodeURIComponent(addr)}">지도</a>`:E("")]];
+  return `<div class="dsum" style="display:grid;gap:8px"><h3 class="ksec" style="margin:0">고객정보</h3><div class="tinfo">${rows.map(([l,v],i)=>`<div class="l"><b>${i+1}</b>${l}</div><div class="v">${v}</div>`).join("")}</div>${gradeWarn(c)}</div>`}
 function custSummary(c,k){if(!c)return"";const pr=k?[k.product,k.size,k.serial&&"SN "+k.serial].filter(Boolean).join(" "):"";
   const g=gradeOf(c);return `<p class="mapt dsum"><b>${esc(c.name)}</b>${gradeBadge(c)}${c.address?" · "+esc(c.address):""}${c.phone||c.phone2?" · "+esc(c.phone||c.phone2):""}${pr?" · 제품: "+esc(pr):""}</p>${g?`<p class="gwarn ${g.g==="블랙"?"g-black":"g-red"}">⚠ ${g.g} 고객${g.reason?" — "+esc(g.reason):""}</p>`:""}`}
 /* 계약관리에서 신규계약: 고객을 검색해 고른 뒤 계약 창 */
@@ -4628,7 +4635,7 @@ function contractDlg(c,k,tpl,opts){ui.payEdit=null;
   if(!k&&tpl){k=Object.assign({},tpl,{serial:"",trial_end:null,contract_date:today(),stage:"미정",contract_doc:"미수령",chk_cust:"",chk_slip:"",chk_sales:"",tax:{},settle_month:"",import_raw:null,memo:tpl.memo||""});delete k.id;delete k.created_at;delete k.updated_at;delete k.created_by}
   k=k||{stage:"미정",contract_type:"구매",contract_date:today(),sales3:me.role==="sales"?me.id:((c&&c.owner)||null),contract_doc:"미수령",pay_method:"",capital:{},cms:{},tax:{}};
   const ro=c?!canEditCust(c):!(isOffice()||me.role==="sales");const cap=k.capital||{},cms=k.cms||{};
-  const refreshK=c2=>{const el=document.querySelector("#kf .dsum");if(el)el.outerHTML=custSummary(c2,isNew?null:k);document.getElementById("dlgH").textContent=(isNew?(tpl?"신규계약 (복사)":"신규계약"):"계약")+" · "+c2.name;
+  const refreshK=c2=>{const el=document.querySelector("#kf .dsum");if(el)el.outerHTML=custInfoBox(c2);document.getElementById("dlgH").textContent=(isNew?(tpl?"신규계약 (복사)":"신규계약"):"계약")+" · "+c2.name;
     const s3=document.querySelector('#kf [name="sales3"]');if(s3&&!isNew&&(custContracts(c2.id)[0]||{}).id===k.id){const v=custS3(c2);if(v)s3.value=v};kMove(c2)};
   const kMove=cc=>{if(isNew||!isOffice()||ro)return;const el=document.querySelector("#kf .dsum");if(!el||el.querySelector("#kcMove"))return;el.insertAdjacentHTML("beforeend",' <button type="button" class="btn sm" id="kcMove">고객 변경</button>');el.querySelector("#kcMove").onclick=()=>ctrMoveDlg(cc||c,k)};
   const ij=isNew?null:installOf(k);const sinkRo=ro||!isOffice()||(!isNew&&!ij);const srcJ=ij||(tpl?installOf(tpl):null);
@@ -4637,7 +4644,7 @@ function contractDlg(c,k,tpl,opts){ui.payEdit=null;
      <p class="mapt" id="jcHint" style="margin:0">두 글자 이상 입력하면 고객 목록이 나옵니다. 없는 고객은 아래 ‘새 고객 등록’으로 먼저 등록하세요.</p>
 `:"";
   const kRadios=intakeM?`<div class="kpick chk" role="radiogroup" aria-label="구분"><label><input type="radio" name="kkind" value="ctr" checked>계약</label>${KINDS.filter(x=>x!=="install").map(x=>`<label><input type="radio" name="kkind" value="${x}">${KLABEL[x]}</label>`).join("")}</div>`:"";
-  openDlg(pickM?"신규접수 · 계약":intakeM?"신규접수 · 계약 · "+esc(c.name):(isNew?(tpl?"신규계약 (복사)":"신규계약"):"계약")+" · "+esc(c.name),`<div id="kf" style="display:grid;gap:10px">${pickM?pickHtml:custSummary(c,isNew?null:k)}${kRadios}${isNew?"":transferNote(k)}${tpl?`<p class="warnbox" style="margin:0">복사한 계약입니다. 시리얼·계약일·진행단계·계약서·마감·입금은 새로 입력하세요.</p>`:""}
+  openDlg(pickM?"신규접수 · 계약":intakeM?"신규접수 · 계약 · "+esc(c.name):(isNew?(tpl?"신규계약 (복사)":"신규계약"):"계약")+" · "+esc(c.name),`<div id="kf" style="display:grid;gap:10px">${pickM?pickHtml:custInfoBox(c)}${kRadios}${isNew?"":transferNote(k)}${tpl?`<p class="warnbox" style="margin:0">복사한 계약입니다. 시리얼·계약일·진행단계·계약서·마감·입금은 새로 입력하세요.</p>`:""}
    <h3 class="ksec">계약 정보</h3>
    <div class="g3">${inp("contract_date","계약일자",k.contract_date,"date",ro)}${sel("contract_type","구분",CTYPES,k.contract_type||"구매",ro)}${sel("stage","진행단계",STAGES,STAGES.includes(k.stage)?k.stage:"확정",ro)}</div>
    <div class="g3">${sel("contract_doc","계약서",DOCS.map(d=>[d,d==="사진"?"사진 수령(○)":d==="원본"?"원본 수령(●)":d]),k.contract_doc,ro)}${inp("trial_end","무료체험 종료일",k.trial_end,"date",ro)}${inp("free_trial","무료체험 메모",k.free_trial,"text",ro)}</div>
@@ -4694,6 +4701,9 @@ function contractDlg(c,k,tpl,opts){ui.payEdit=null;
        if(sp.owner.name)await sb.from("customers").update(cp).eq("id",c.id)}
      toast("저장했습니다"+skMsg);reload(["customers","contracts","jobs"])}]]);
   if(!isNew)renderPaySec(k);
+  if(ctrLite()){const f=document.getElementById("kf");if(f){["stage","contract_doc","trial_end","free_trial","serial","cap_company","cap_monthly","cap_months","cms_day","settle_month","approval","tax_date","tax_type"].forEach(n=>{const e=f.querySelector(`[name="${n}"]`);const l=e&&(e.closest("label.f")||e.closest(".f"));if(l)l.style.display="none"});
+    f.querySelectorAll("input.rofield").forEach(e=>{const l=e.closest("label.f");if(l&&/설치 담당자/.test(l.textContent))l.style.display="none"});
+    f.querySelectorAll(".g3").forEach(g=>{if([...g.children].every(x=>x.style.display==="none"))g.style.display="none"})}}
   if(pickM){bindCustPicker(pool);const h=document.getElementById("jcId");
     h.addEventListener("change",()=>{const cc=pool.find(x=>x.id===h.value);if(!cc)return;document.getElementById("dlgH").textContent="신규접수 · 계약 · "+cc.name;
       const s3=document.querySelector('#kf [name="sales3"]');if(s3&&!s3.value){const v=custS3(cc);if(v)s3.value=v}});
