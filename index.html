@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261211073756">
+<meta name="hc-build" content="20261211074617">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1276,8 +1276,8 @@ function mobMore(tabs,NS){const items=tabs.filter(([k])=>!["home","cust","sched"
 function render0(){
   ui.dirty=false;
   if(me.role==="sales"&&((ui.view==="work"&&!meHas("tech"))||ui.view==="asm"))ui.view="home";
-  if(ui.view==="ctrm"&&ctrLite())ui.view="allm";
-  const tabs=[["home","홈"],["cust","고객조회"]];if(me.role!=="tech")tabs.push(["leads","DB관리"]);if(me.role!=="sales"||meHas("tech"))tabs.push(["work","당월 설치·A/S 전체리스트"]);if(me.role!=="tech")tabs.push(...(ctrLite()?[]:[["ctrm","당월리스트"]]),["allm","전체리스트"],...(me.role==="sales"?[]:[["asm","A/S관리"]]),["recv","미수·채권관리"]);if(isOffice())tabs.push(["deposit","입금확인"]);tabs.push(["sched","담당자별 일정표"]);if(me.role!=="tech")tabs.push(["sink","싱크대발주"]);if(isOffice())tabs.push(["stock","재고관리"]);if(me.role!=="tech")tabs.push(["sms","문자"]);tabs.push(["notice","공지사항"]);if(isAdmin())tabs.push(["settings","설정"]);
+  if((ui.view==="ctrm"||ui.view==="allm")&&ctrLite())ui.view="home";
+  const tabs=[["home","홈"],["cust","고객조회"]];if(me.role!=="tech")tabs.push(["leads","DB관리"]);if(me.role!=="sales"||meHas("tech"))tabs.push(["work","당월 설치·A/S 전체리스트"]);if(me.role!=="tech")tabs.push(...(ctrLite()?[]:[["ctrm","당월리스트"],["allm","전체리스트"]]),...(me.role==="sales"?[]:[["asm","A/S관리"]]),["recv","미수·채권관리"]);if(isOffice())tabs.push(["deposit","입금확인"]);tabs.push(["sched","담당자별 일정표"]);if(me.role!=="tech")tabs.push(["sink","싱크대발주"]);if(isOffice())tabs.push(["stock","재고관리"]);if(me.role!=="tech")tabs.push(["sms","문자"]);tabs.push(["notice","공지사항"]);if(isAdmin())tabs.push(["settings","설정"]);
   const NS={home:"홈",cust:"고객조회",leads:"DB관리",work:"당월<br>설치·A/S",ctrm:"당월리스트",allm:"전체리스트",asm:"A/S관리",recv:"미수채권",asana:"A/S 분석",deposit:"입금확인",sched:"일정표",sink:"싱크대발주",stock:"재고관리",sms:"문자",notice:"공지사항",settings:"설정"};
   /* 모바일 버전 */
   const mob=isMob();document.body.classList.toggle("mob",mob);if(!mob){["mtop","mtab"].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()})}
@@ -3391,7 +3391,7 @@ function renderHomeView(){const td=today(),tm=addDays(td,1),ym=thisMonth(),[m0,m
   const leadDue=tech||ui.noLeads?[]:leads.filter(l=>leadOpen(l)&&l.next_date&&l.next_date<=td);
   const rv=tech||ui.noRecv?[]:recvItems();const rOpen=rv.filter(x=>x.open&&x.stage!=="대손처리");
   const rDue=rOpen.filter(x=>x.cs&&x.cs.next_date&&x.cs.next_date<=td),rBroke=rOpen.filter(x=>x.cs&&x.cs.promise_date&&x.cs.promise_date<td);
-  const card=(go,label,val,sub,cls="")=>me.role==="sales"&&(go==="work"||go==="asm")?`<div class="kpi ${cls}"><span>${label}</span><b>${val}</b>${sub?`<small>${sub}</small>`:""}</div>`:`<div class="kpi kc ${cls}" role="button" tabindex="0" data-hgo="${go}"><span>${label}</span><b>${val}</b>${sub?`<small>${sub}</small>`:""}</div>`;
+  const card=(go,label,val,sub,cls="")=>(me.role==="sales"&&(go==="work"||go==="asm"))||!go?`<div class="kpi ${cls}"><span>${label}</span><b>${val}</b>${sub?`<small>${sub}</small>`:""}</div>`:`<div class="kpi kc ${cls}" role="button" tabindex="0" data-hgo="${go}"><span>${label}</span><b>${val}</b>${sub?`<small>${sub}</small>`:""}</div>`;
   const w=["일","월","화","수","목","금","토"][new Date(td+"T00:00:00").getDay()];
   let h=`<div class="home"><div class="hhead"><h2>${esc(me.name||"")}님, 안녕하세요</h2><span class="mapt">${td.slice(0,4)}년 ${+td.slice(5,7)}월 ${+td.slice(8,10)}일 (${w})</span></div>`;
   /* 할 일 */
@@ -3411,7 +3411,7 @@ function renderHomeView(){const td=today(),tm=addDays(td,1),ym=thisMonth(),[m0,m
     const inst=jobs.filter(j=>j.kind==="install"&&j.status==="완료"&&inM(j.done_date)).length,asIn=jobs.filter(j=>j.kind==="as"&&inM(j.request_date)&&j.status!=="취소"),asDone=jobs.filter(j=>j.kind==="as"&&j.status==="완료"&&inM(j.done_date)).length;
     const lM=ui.noLeads?[]:leads.filter(l=>inM(l.recv_date)),lConv=lM.filter(l=>l.status==="오더"||l.customer_id).length;
     const salAgg=ui.noLeads||!isOffice()?null:leadAgg(lM,l=>staffName(l.sales)||l.sales_name||"(미배정)");
-    h+=`<section class="hsec"><h3>이번 달 (${+ym.slice(5)}월)</h3><div class="hmon"><div class="kpis hk">${card(ctrLite()?"allm":"ctrm","계약",kM.length+"건",won0(kM.reduce((a,k)=>a+Number(k.amount||0),0))+"원")}${card(ctrLite()?"allm":"ctrm","입금",won0(pay)+"원")}${card("work","설치 완료",inst+"건")}${noAsForMe()?"":card("asm","A/S",asIn.length+"건 접수",`완료 ${asDone}건`)}${ui.noLeads?"":card("leads","DB 접수",lM.length+"건",`계약 전환 ${lConv}건 (${lM.length?Math.round(lConv*100/lM.length):0}%)`)}</div></div></section>`;
+    h+=`<section class="hsec"><h3>이번 달 (${+ym.slice(5)}월)</h3><div class="hmon"><div class="kpis hk">${card(ctrLite()?"":"ctrm","계약",kM.length+"건",won0(kM.reduce((a,k)=>a+Number(k.amount||0),0))+"원")}${card(ctrLite()?"":"ctrm","입금",won0(pay)+"원")}${card("work","설치 완료",inst+"건")}${noAsForMe()?"":card("asm","A/S",asIn.length+"건 접수",`완료 ${asDone}건`)}${ui.noLeads?"":card("leads","DB 접수",lM.length+"건",`계약 전환 ${lConv}건 (${lM.length?Math.round(lConv*100/lM.length):0}%)`)}</div></div></section>`;
     const dbSec=!salAgg?myDbSec:`<section class="hsec"><h3>담당자별 DB (${+ym.slice(5)}월) <a href="#" data-hgo="leads" class="mapt">DB관리 ›</a></h3><div class="hsal">${leadAggTable(salAgg,"영업담당",["t","o","m","e"],(a,b)=>(a[0]==="(미배정)")-(b[0]==="(미배정)")||b[1].t-a[1].t||KO.compare(a[0],b[0]),"담당자별 DB",{t:"배정"},"htbl")}</div></section>`;
     /* 미수·채권 */
     let rvSec="";if(!ui.noRecv){const sum=a=>a.reduce((s,x)=>s+x.unpaid,0);
