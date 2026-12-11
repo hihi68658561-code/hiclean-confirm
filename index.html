@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261211060606">
+<meta name="hc-build" content="20261211061006">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1408,7 +1408,7 @@ function renderCustInfo(c){
   if(ro)return;
   bindBizUpload("cBizUp",async(fd,file)=>{const f=document.getElementById("cf");const set=(n,v)=>{const el=f.elements[n];if(el&&v&&!el.value.trim())el.value=v};
     set("name",fd.name);set("ceo",fd.ceo);set("biz_no",fd.biz);set("address",fd.addr);
-    const memo=[fd.open&&"개업일 "+fd.open,fd.type&&"업태 "+fd.type,fd.item&&"종목 "+fd.item].filter(Boolean).join(" · ");if(memo&&!f.elements.memo.value.includes(memo))f.elements.memo.value=(f.elements.memo.value?f.elements.memo.value+"\n":"")+memo;
+    /* 개업일·업태·종목은 메모에 넣지 않음 (인식 오타가 많음) */
     try{await storeBizDoc(c.id,file);c.biz_doc=(customers.find(x=>x.id===c.id)||{}).biz_doc;toast("등록증을 보관했습니다. 비어 있던 칸만 채웠으니 확인 후 ‘저장’을 누르세요.");await reload(["customers"],true)}
     catch(e){toast("등록증을 보관하지 못했습니다"+(/biz_doc|bucket|not found/i.test(e.message||"")?" — Supabase에서 phase1i.sql을 실행해 주세요":": "+(e.message||"")))}});
   document.getElementById("cf").onsubmit=async e=>{e.preventDefault();await saveCustomer(c,new FormData(e.target))};
@@ -1417,7 +1417,7 @@ function renderCustInfo(c){
 function newCustomer(tpl,afterNew,pre){if(!tpl||!tpl.id)tpl=null;
   openDlg("새 고객",`${bizUploadBox("nBizUp")}<div class="g2"><label class="f">업체명(상호)<input id="nName"></label><label class="f">대표자<input id="nCeo"></label></div>
    <div class="g2"><label class="f">전화번호<input id="nPhone"></label><label class="f">사업자등록번호<input id="nBiz"></label></div>
-   <label class="f">상점주소<input id="nAddr"></label><label class="f">메모<input id="nMemo" placeholder="개업일·업태 등"></label>${ui.noFiles?"":newCustFilesBox()}${me.role==="sales"?`<p class="mapt">담당자는 본인으로 등록됩니다.</p>`:""}`,
+   <label class="f">상점주소<input id="nAddr"></label><label class="f">메모<input id="nMemo"></label>${ui.noFiles?"":newCustFilesBox()}${me.role==="sales"?`<p class="mapt">담당자는 본인으로 등록됩니다.</p>`:""}`,
    [["취소"],["등록","pri",async()=>{const name=val("nName").trim();if(!name)return toast("업체명(상호)을 입력하세요");
      const phone=fmtPhone(val("nPhone")),biz=fmtBiz(val("nBiz"));
      const dup=customers.find(c=>(biz&&c.biz_no&&c.biz_no===biz)||(phone&&c.phone===phone&&nk(c.name)===nk(name)));
@@ -1438,7 +1438,7 @@ function newCustomer(tpl,afterNew,pre){if(!tpl||!tpl.id)tpl=null;
     const b=document.getElementById("dlgB");b.insertAdjacentHTML("afterbegin",`<p class="warnbox" style="margin:0">‘${esc(tpl.name)}’의 정보를 복사했습니다. 업체명·사업자번호처럼 다른 부분을 고친 뒤 등록하세요.</p>`)}
   bindBizUpload("nBizUp",fd=>{const set=(id,v)=>{const el=document.getElementById(id);if(el&&v)el.value=v};
     set("nName",fd.name);set("nCeo",fd.ceo);set("nBiz",fd.biz);set("nAddr",fd.addr);
-    const memo=[fd.open&&"개업일 "+fd.open,fd.type&&"업태 "+fd.type,fd.item&&"종목 "+fd.item].filter(Boolean).join(" · ");set("nMemo",memo);
+    
     const b=fmtBiz(fd.biz||"");const dup=b&&customers.find(c=>c.biz_no===b);if(dup)toast("이미 등록된 사업자번호입니다: "+dup.name)});
 }
 
