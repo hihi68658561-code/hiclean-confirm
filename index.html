@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261211072925">
+<meta name="hc-build" content="20261211073313">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2683,7 +2683,7 @@ function leadDlg(l,pre){const isNew=!l;l=l||Object.assign({status:"",recv_date:t
    <div class="g3">${sel("status","상태",[["","(미정)"],...LSTAT.map(s=>[s,s])],l.status||"",ro)}${inp("recv_date","접수일자",l.recv_date,"date",ro)}${inp("item","품목",l.item,"text",ro,'list="lItem"')}</div>
    <div class="g3">${inp("source","유입경로",l.source,"text",ro,'list="lSrc" placeholder="중앙회·인바운드·홍보관"')}${inp("receiver","접수자·선행자",l.receiver,"text",ro,'list="stList2"')}${inp("org","소속 (지회/업체)",l.org,"text",ro)}</div>
    <div class="g3">${inp("branch","지부",l.branch,"text",ro)}${inp("contact_name","담당자/직급",l.contact_name,"text",ro)}${inp("contact_phone","연락처 (담당자)",l.contact_phone,"text",ro)}</div>
-   <h3 class="ksec">업장정보</h3>
+   <h3 class="ksec">고객정보</h3>
    <div class="g3">${inp("biz_name","업장명",l.biz_name,"text",ro)}${inp("ceo","대표자",l.ceo,"text",ro)}${inp("phone","업장 연락처",l.phone,"text",ro)}</div>
    <div class="g3"><div style="grid-column:span 2">${inp("address","주소",l.address,"text",ro)}</div>${inp("open_info","운영여부 (오픈일자)",l.open_info,"text",ro,'placeholder="운영중 / 3월 중 개업"')}</div>
    <label class="f">참고사항<textarea name="note" ${ro?"readonly":""}>${esc(l.note)}</textarea></label>
@@ -5068,7 +5068,7 @@ function techInfoHtml(j,c){const as=asLike(j);const k=ctrById(j.contract_id)||(a
      ...(j.kind==="remove"?[["설치일자",E((()=>{_instMap=null;return asInstDate(j)})())],["요청 사항",`<span style="white-space:pre-wrap">${E(j.symptom)}</span>`],["특이사항",`<span style="white-space:pre-wrap">${E(c&&c.memo)}</span>`]]
        :[["싱크대 사이즈",E(j.sink_memo)],["추가 부자재",E(j.parts)],["특이사항",`<span style="white-space:pre-wrap">${E([j.symptom,c&&c.memo].filter(Boolean).join("\n"))}</span>`]])];
   if(j.kind==="remove")rows[4][0]="철거 예정일";
-  return `<h3 class="ksec" style="margin:0">접수 정보 <small class="mapt" style="font-weight:400">사무실 입력</small></h3><div class="tinfo">${rows.map(([l,v],i)=>`<div class="l"><b>${i+1}</b>${l}</div><div class="v">${v}</div>`).join("")}</div>${c?gradeWarn(c):""}`}
+  return `<h3 class="ksec" style="margin:0">고객정보</h3><div class="tinfo">${rows.map(([l,v],i)=>`<div class="l"><b>${i+1}</b>${l}</div><div class="v">${v}</div>`).join("")}</div>${c?gradeWarn(c):""}`}
 function techLayout(j,c){const jf=document.getElementById("jf");if(!jf)return;const q=n=>jf.querySelector(`[name="${n}"]`);const as=asLike(j);
   const fOf=n=>{const e=q(n);return e&&(e.closest("label.f")||e.closest(".f"))};const hide=el=>{if(el)el.style.display="none"};const body=document.getElementById("jBody");
   const w=document.getElementById("jcWrap");if(w)w.innerHTML=techInfoHtml(j,c);
