@@ -165,6 +165,8 @@ body.mob .ntlist{padding:12px}body.mob .toolbar:has(+ .sec .warnbox),body.mob #v
 input.skwarn{border-color:#f59f00!important;background:#fff9db!important}
 .btn.recvb,#dlg .btn.recvb{background:#e03131!important;border-color:#e03131!important;color:#fff!important;font-weight:700}.btn.recvb:hover{background:#c92a2a!important}
 .smkv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;background:#fffbe6;border:1px solid #ffe58f;border-radius:10px;padding:10px}.smkv[hidden]{display:none}
+.hmon{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.hmon>.kpis{flex:1 1 560px}.hsal{flex:0 1 auto;cursor:pointer}.hsal .hsalt{display:block;font-size:13px;margin:0 0 6px;color:var(--mute)}
+.lagg td{text-align:right;min-width:44px}.lagg tr.tot th,.lagg tr.tot td{background:#f8f9fa}.m-card .lagg{width:100%}
 .mobsw[hidden]{display:none}
 .mback{display:none}
 @media (max-width:760px){.body.mdet>aside{display:none}.body.mdet>.mback{display:flex;align-items:center;gap:10px;position:fixed;top:0;left:0;right:0;height:50px;padding:0 12px;z-index:61;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.06)}
@@ -883,6 +885,8 @@ function mobHome(){const td=today(),mine=mobMine(),tech=mobTechOnly();
     <div class="m-kp"><button type="button" class="m-k" data-mgo="sched"><small>오늘 일정</small><b>${tJ.length}</b><em>완료 ${tJ.filter(j=>j.status==="완료").length}</em></button><button type="button" class="m-k ${late.length?"r":""}" data-mlate="1"><small>미완료 (지난 날짜)</small><b>${late.length}</b><em>내일 ${tom}건</em></button></div>
     <section class="m-card"><h4>${tech?"오늘 내 일정":"오늘 일정"}<a href="#" data-mgo="sched">전체 ›</a></h4>${tJ.map(j=>mobJobRow(j,!tech)).join("")||`<p class="mapt">오늘 잡힌 일정이 없습니다.</p>`}</section>
     ${late.length?`<section class="m-card" id="mLate"><h4>지난 날짜 미완료 <span class="neg">${late.length}건</span></h4>${late.sort((a,b)=>String(b.visit_date).localeCompare(String(a.visit_date))).slice(0,10).map(j=>mobJobRow(Object.assign({},j,{visit_time:ymd2(String(j.visit_date))}),!tech)).join("")}</section>`:""}
+    ${meHas("sales")&&!ui.noLeads?(()=>{const ymm=thisMonth();const [a0,a1]=monthRange(ymm);const my=leads.filter(l=>l.sales===me.id&&l.recv_date&&l.recv_date>=a0&&l.recv_date<a1);
+      return `<section class="m-card"><h4>내 DB 지역별 (${+ymm.slice(5)}월)<a href="#" data-mgo="leads">DB관리 ›</a></h4><div style="overflow-x:auto">${leadAggTable(leadAgg(my,l=>regShort(l.address)),"지역",["n","o","m","e"],(a,b)=>regOrder(a[0])-regOrder(b[0]),"내 DB 지역별")}</div></section>`})():""}
     <section class="m-card"><h4>공지<a href="#" data-mgo="notice" id="mNtAll" hidden>전체 ›</a></h4><div id="mNt"><p class="mapt">불러오는 중…</p></div></section></div>`;
   mobBindJobs();view().querySelectorAll("[data-mgo]").forEach(a=>a.onclick=e=>{e.preventDefault();ui.view=a.dataset.mgo;ui._fresh=true;render()});
   const lb=view().querySelector("[data-mlate]");if(lb)lb.onclick=()=>{const el=document.getElementById("mLate");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})};
@@ -2510,6 +2514,19 @@ function leadGetSort(){try{const v=JSON.parse(localStorage.getItem(leadSortKey()
 function leadSetSort(v){try{localStorage.setItem(leadSortKey(),JSON.stringify(v))}catch(e){}}
 function leadSortVal(c,l){switch(c){case"rdate":return l.recv_date||"";case"fdate":return l.feedback_date||"";case"next":return l.next_date||"";case"clast":{const x=leadLast(l);return x?x.d||"":""}
   case"ccount":return leadCons(l).length;case"reg":return l.created_at||"";case"status":return LSTAT.indexOf(l.status);}return cfText(leadCell(c,l)).replace("(빈 칸)","")}
+/* ===== DB(상담) 통계: 지역(시·도) / 담당자별 배정·오더·관리·종결 ===== */
+const leadIsOrd=l=>l.status==="오더"||!!l.customer_id;
+const leadNoSal=l=>!l.sales&&!String(l.sales_name||"").trim();
+function regShort(a){a=String(a||"").trim();const r=(typeof AS_REG!=="undefined"?AS_REG:[]).find(([,re])=>re.test(a));return r?r[0].replace(/^\d+\./,""):"미상"}
+const regOrder=r=>{const i=(typeof AS_REG!=="undefined"?AS_REG:[]).findIndex(x=>x[0].replace(/^\d+\./,"")===r);return i<0?99:i};
+/* l 목록 → {key:{n(배정),o(오더),m(관리),e(종결),u(미배정),t(합계)}} */
+function leadAgg(list,keyFn){const M=new Map();list.forEach(l=>{const k=keyFn(l);const o=M.get(k)||{n:0,o:0,m:0,e:0,u:0,t:0};o.t++;
+  if(leadNoSal(l))o.u++;else o.n++;if(leadIsOrd(l))o.o++;else if(l.status==="종결")o.e++;else if(!leadNoSal(l))o.m++;M.set(k,o)});return M}
+function leadAggTable(M,title,cols,sortFn,cap,lab){const rows=[...M.entries()].sort(sortFn);const tot={n:0,o:0,m:0,e:0,u:0,t:0};rows.forEach(([,o])=>Object.keys(tot).forEach(k=>tot[k]+=o[k]));
+  const L=Object.assign({n:"배정",o:"오더",m:"관리",e:"종결",u:"미배정",t:"합계"},lab||{});const v=x=>x?x:`<span class="mapt">0</span>`;
+  return `<table class="sumt salt lsum2 lagg" aria-label="${esc(cap||title)}"><thead><tr><th>${esc(title)}</th>${cols.map(c=>`<th>${L[c]}</th>`).join("")}</tr></thead><tbody>
+    ${rows.map(([k,o])=>`<tr><th>${esc(k)}</th>${cols.map(c=>`<td>${v(o[c])}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length+1}" class="mapt">접수 건이 없습니다.</td></tr>`}
+    ${rows.length?`<tr class="tot"><th>합계</th>${cols.map(c=>`<td><b>${tot[c]}</b></td>`).join("")}</tr>`:""}</tbody></table>`}
 function renderLeadView(){const _sv=snapScroll();renderLeadView0();restoreScroll(_sv)}
 function renderLeadView0(){
   if(!ui.lm)ui.lm=thisMonth();["lq","lrow","lsrc","lkpi","lsal"].forEach(k=>{if(ui[k]===undefined)ui[k]=""});
@@ -2556,7 +2573,7 @@ function renderLeadView0(){
        <div class="kpi bad kc ${ui.lkpi==="due"?"on":""}" data-lkpi="due" role="button" tabindex="0"><span>연락할 건 (오늘까지)</span><b>${due.length}건</b></div>
        <div class="kpi kc ${ui.lkpi==="care"?"on":""}" data-lkpi="care" role="button" tabindex="0"><span>관리 중 (전체)</span><b>${care.length}건</b></div></div>
       <p class="mapt" style="margin:0">접수일자 기준으로 그달 상담 건이 나옵니다. ‘다음 연락일’이 오늘이거나 지난 건은 ‘연락할 건’에 모입니다.<br>숫자를 누르면 아래 목록이 그 건들로 바뀝니다.</p></div>
-     <div class="sumbox">${sumT}</div><div class="sumbox">${salT}</div></div>
+     <div class="sumbox">${sumT}</div><div class="sumbox">${salT}</div><div class="sumbox">${leadAggTable(leadAgg(mon,l=>regShort(l.address)),"지역",["n","o","e","m","u"],(a,b)=>regOrder(a[0])-regOrder(b[0]),"지역별 집계")}</div></div>
    <div class="toolbar"><input id="lQ" type="search" placeholder="업장명·대표자·연락처·주소·소속·상담내용 검색" value="${esc(ui.lq)}">
      <div class="nav" role="group"><button type="button" id="lAll" class="${label||cfActive("lead")?"":"on"}" title="표·카드·열 필터를 모두 풀고 전체를 봅니다">전체</button></div><span class="mapt">${label?esc(label)+" · ":""}${list.length}건</span>
      <span style="flex:1"></span>${isAdmin()?`<label class="chip"><input type="checkbox" id="lSelAll">전체 선택</label><button class="btn danger" type="button" id="lDel" disabled>선택 삭제 (0)</button>`:""}
@@ -3269,12 +3286,15 @@ function renderHomeView(){const td=today(),tm=addDays(td,1),ym=thisMonth(),[m0,m
   /* 일정 */
   h+=`<div class="hgrid"><section class="hsec"><h3>오늘 일정 <span class="mapt">${tJobs.length}건</span></h3><div class="hlist">${tJobs.map(homeJobRow).join("")||`<p class="mapt">오늘 잡힌 일정이 없습니다.</p>`}</div></section>
     <section class="hsec"><h3>내일 일정 <span class="mapt">${nJobs.length}건</span></h3><div class="hlist">${nJobs.map(homeJobRow).join("")||`<p class="mapt">내일 잡힌 일정이 없습니다.</p>`}</div></section></div>`;
+  if(meHas("sales")&&!ui.noLeads){const ymm=thisMonth();const [a0,a1]=monthRange(ymm);const my=leads.filter(l=>l.sales===me.id&&l.recv_date&&l.recv_date>=a0&&l.recv_date<a1);
+    h+=`<section class="hsec"><h3>내 DB 지역별 (${+ymm.slice(5)}월) <a href="#" data-hgo="leads" class="mapt">DB관리 ›</a></h3><div class="hsal">${leadAggTable(leadAgg(my,l=>regShort(l.address)),"지역",["n","o","m","e"],(a,b)=>regOrder(a[0])-regOrder(b[0]),"내 DB 지역별")}</div></section>`}
   if(!tech){
     /* 이번 달 숫자 */
     const kM=contracts.filter(k=>inM(k.contract_date)&&k.stage!=="취소"),pay=payments.filter(p=>inM(p.pay_date)).reduce((a,p)=>a+Number(p.amount||0),0);
     const inst=jobs.filter(j=>j.kind==="install"&&j.status==="완료"&&inM(j.done_date)).length,asIn=jobs.filter(j=>j.kind==="as"&&inM(j.request_date)&&j.status!=="취소"),asDone=jobs.filter(j=>j.kind==="as"&&j.status==="완료"&&inM(j.done_date)).length;
     const lM=ui.noLeads?[]:leads.filter(l=>inM(l.recv_date)),lConv=lM.filter(l=>l.status==="오더"||l.customer_id).length;
-    h+=`<section class="hsec"><h3>이번 달 (${+ym.slice(5)}월)</h3><div class="kpis hk">${card("ctrm","계약",kM.length+"건",won0(kM.reduce((a,k)=>a+Number(k.amount||0),0))+"원")}${card("ctrm","입금",won0(pay)+"원")}${card("work","설치 완료",inst+"건")}${card("asm","A/S",asIn.length+"건 접수",`완료 ${asDone}건`)}${ui.noLeads?"":card("leads","DB 접수",lM.length+"건",`계약 전환 ${lConv}건 (${lM.length?Math.round(lConv*100/lM.length):0}%)`)}</div></section>`;
+    const salAgg=ui.noLeads||!isOffice()?null:leadAgg(lM,l=>staffName(l.sales)||l.sales_name||"(미배정)");
+    h+=`<section class="hsec"><h3>이번 달 (${+ym.slice(5)}월)</h3><div class="hmon"><div class="kpis hk">${card("ctrm","계약",kM.length+"건",won0(kM.reduce((a,k)=>a+Number(k.amount||0),0))+"원")}${card("ctrm","입금",won0(pay)+"원")}${card("work","설치 완료",inst+"건")}${card("asm","A/S",asIn.length+"건 접수",`완료 ${asDone}건`)}${ui.noLeads?"":card("leads","DB 접수",lM.length+"건",`계약 전환 ${lConv}건 (${lM.length?Math.round(lConv*100/lM.length):0}%)`)}</div>${salAgg?`<div class="hsal" data-hgo="leads" role="button" tabindex="0" title="DB관리로 가기"><b class="hsalt">담당자별 DB (${+ym.slice(5)}월)</b>${leadAggTable(salAgg,"영업담당",["t","o","m","e"],(a,b)=>(a[0]==="(미배정)")-(b[0]==="(미배정)")||b[1].t-a[1].t||KO.compare(a[0],b[0]),"담당자별 DB",{t:"배정"})}</div>`:""}</div></section>`;
     /* 미수·채권 */
     if(!ui.noRecv){const sum=a=>a.reduce((s,x)=>s+x.unpaid,0);
       h+=`<section class="hsec"><h3>미수·채권</h3><div class="hrecv">${card("recv","총 미수금",won0(sum(rOpen))+"원",`${rOpen.length}건`,"bad")}<div class="rstages">${RSHOW.map(s=>{const xs=rOpen.filter(x=>x.stage===s);return `<button type="button" class="chip" data-hrs="${esc(s)}"><span class="tag rs-${esc(s)}">${esc(s)}</span> ${xs.length}건 · ${won0(sum(xs))}</button>`}).join("")}</div></div></section>`}
