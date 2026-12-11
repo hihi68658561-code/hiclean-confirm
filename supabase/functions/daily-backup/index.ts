@@ -7,7 +7,26 @@
 // 호출 확인: 헤더 x-backup-token 이 DB(backup_cfg)의 값과 같거나, 로그인한 관리자여야 함
 // 비밀 키는 Supabase가 함수에 자동으로 넣어 주는 값을 씀 (따로 넣을 것 없음)
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import * as XLSX from "https://esm.sh/xlsx@0.18.5";
+import { zipSync, strToU8 } from "https://esm.sh/fflate@0.8.2";
+
+// 가벼운 엑셀(xlsx) 만들기 — 함수 CPU 제한(2초) 안에 들도록 직접 작성
+const esc=(s: string)=>s.replace(/[&<>"]/g,c=>(({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"} as Record<string,string>)[c])).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,"");
+function colName(i: number){let s="";i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-m-1)/26}return s}
+function sheetXml(aoa: unknown[][]){const out=['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'];
+ for(let r=0;r<aoa.length;r++){const row=aoa[r] as unknown[];let x='<row r="'+(r+1)+'">';
+  for(let c=0;c<row.length;c++){const v=row[c] as unknown;if(v===""||v==null)continue;const ref=colName(c)+(r+1);
+   if(typeof v==="number"&&isFinite(v))x+='<c r="'+ref+'"><v>'+v+'</v></c>';else if(typeof v==="boolean")x+='<c r="'+ref+'" t="b"><v>'+(v?1:0)+'</v></c>';
+   else x+='<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+esc(String(v))+'</t></is></c>'}
+  out.push(x+'</row>')}
+ out.push('</sheetData></worksheet>');return out.join("")}
+function buildXlsx(sheets: [string, unknown[][]][]){const f: Record<string, Uint8Array>={};const n=sheets.length;
+ f["[Content_Types].xml"]=strToU8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+'</Types>');
+ f["_rels/.rels"]=strToU8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+ f["xl/workbook.xml"]=strToU8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map((s,i)=>'<sheet name="'+esc(s[0])+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+'</sheets></workbook>');
+ f["xl/_rels/workbook.xml.rels"]=strToU8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join("")+'</Relationships>');
+ sheets.forEach((s,i)=>{f["xl/worksheets/sheet"+(i+1)+".xml"]=strToU8(sheetXml(s[1]))});
+ return zipSync(f,{level:1})}
+
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -30,6 +49,10 @@ function serviceKey(): string {
 const kstDay = (d = new Date()) => new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10);
 
 Deno.serve(async (req) => {
+  try { return await handle(req); } catch (e) { return json({ error: "백업 중 오류: " + ((e as Error)?.message || String(e)) }, 500); }
+});
+
+async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const URL_ = Deno.env.get("SUPABASE_URL")!, KEY = serviceKey();
   if (!KEY) return json({ error: "함수에 관리용 키가 없습니다 (Supabase 설정 확인)" }, 500);
@@ -69,7 +92,6 @@ Deno.serve(async (req) => {
 
   // 백업 만들기
   const day = kstDay();
-  const wb = XLSX.utils.book_new();
   const sum: unknown[][] = [["하이클린 업무관리 전체 백업 (매일 자동)"], ["만든 시각", new Date().toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })], ["만든 사람", who], [], ["시트", "표 이름", "건수", "비고"]];
   const cell = (v: unknown) => { if (v == null) return ""; if (typeof v === "object") v = JSON.stringify(v); if (typeof v === "string" && v.length > 32000) v = v.slice(0, 32000) + "…(엑셀 칸 길이 제한으로 잘림)"; return v; };
   let total = 0; const sheets: [string, unknown[][]][] = [];
@@ -82,12 +104,9 @@ Deno.serve(async (req) => {
     sum.push([label, t, rows.length, err ? "일부만 읽음: " + err : ""]); total += rows.length;
   }
   sum.push([], ["합계", "", total], [], ["※ 사진·확인서 파일 자체는 들어 있지 않습니다 (설정 > 사진 백업으로 따로 받으세요)."]);
-  const ws0 = XLSX.utils.aoa_to_sheet(sum); ws0["!cols"] = [{ wch: 18 }, { wch: 18 }, { wch: 10 }, { wch: 50 }];
-  XLSX.utils.book_append_sheet(wb, ws0, "안내");
-  for (const [name, aoa] of sheets) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), name);
-  const buf = XLSX.write(wb, { type: "array", bookType: "xlsx", compression: true }) as ArrayBuffer;
+  const buf = buildXlsx([["안내", sum], ...sheets]);
   const name = `hiclean_backup_${day}.xlsx`;
-  const { error: upErr } = await db.storage.from("backups").upload("daily/" + name, new Uint8Array(buf), { contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", upsert: true });
+  const { error: upErr } = await db.storage.from("backups").upload("daily/" + name, buf, { contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", upsert: true });
   if (upErr) return json({ error: "저장하지 못했습니다: " + upErr.message }, 500);
 
   // 오래된 파일 지우기
@@ -97,4 +116,4 @@ Deno.serve(async (req) => {
   if (old.length) await db.storage.from("backups").remove(old.map((n) => "daily/" + n));
   await db.from("backup_cfg").update({ last_at: new Date().toISOString(), last_name: name, last_rows: total }).eq("id", 1);
   return json({ ok: true, name, rows: total, size: buf.byteLength, removed: old.length });
-});
+}

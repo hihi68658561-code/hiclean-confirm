@@ -5440,7 +5440,7 @@ async function autoBackupBox(box){if(!box)return;const {data:info,error}=await s
   box.querySelectorAll("[data-abf]").forEach(b=>b.onclick=async()=>{const {data,error}=await sb.storage.from("backups").createSignedUrl("daily/"+b.dataset.abf,120,{download:`하이클린_자동백업_${dOf(b.dataset.abf)}.xlsx`});if(error)return toast("내려받지 못했습니다: "+error.message);const a=document.createElement("a");a.href=data.signedUrl;document.body.appendChild(a);a.click();a.remove()});
   document.getElementById("abNow").onclick=async e=>{const b=e.currentTarget,st=document.getElementById("abSt");b.disabled=true;st.textContent="만드는 중… (1분 정도 걸릴 수 있습니다)";
     const {data,error}=await sb.functions.invoke("daily-backup",{body:{action:"run"}});b.disabled=false;
-    if(error){let m="";try{m=(await error.context.json()).error}catch(_){}st.textContent="";return toast("백업을 만들지 못했습니다: "+(m||error.message))}
+    if(error){let m="",c="";try{c=error.context.status||"";const tx=await error.context.text();try{const j=JSON.parse(tx);m=j.error||j.message||j.msg||tx}catch(_){m=tx}}catch(_){}const em="백업을 만들지 못했습니다"+(c?` (${c})`:"")+": "+((m||error.message)+"").slice(0,200);st.textContent=em;st.style.color="#c62828";return toast(em)}
     toast(`백업을 만들었습니다 (${Number(data.rows||0).toLocaleString()}건)`);autoBackupBox(box)};
   document.getElementById("abReset").onclick=async()=>{if(!(await askConfirm("연결 키를 새로 만들까요?\n이미 설치한 PC는 설치 파일을 새로 받아 다시 실행해야 합니다.")))return;const r=await sb.rpc("backup_info",{p_reset:true});if(r.error)return toast("바꾸지 못했습니다: "+r.error.message);toast("새 키를 만들었습니다");autoBackupBox(box)};
   document.getElementById("abPc").onclick=()=>{
