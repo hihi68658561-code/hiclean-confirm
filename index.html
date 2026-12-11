@@ -173,6 +173,8 @@ input.skwarn{border-color:#f59f00!important;background:#fff9db!important}
 .htbl{width:100%;border-collapse:collapse;font-size:14px}.htbl th,.htbl td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .htbl thead th{font-size:12.5px;font-weight:500;color:var(--mute);border-bottom:1px solid var(--line);padding-top:4px}.htbl th:first-child,.htbl td:first-child{text-align:left}
 .htbl tbody th{font-weight:600}.htbl tr.tot th,.htbl tr.tot td{border-bottom:0;background:#f8f9fb}.htbl tbody tr:not(.tot):hover th,.htbl tbody tr:not(.tot):hover td{background:#f5f8fc}
+.m-rv{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:2px 0;text-align:left;font:inherit;cursor:pointer}.m-rv>span:first-child{display:grid;gap:2px}.m-rv small{color:var(--mute);font-size:12.5px}.m-rv b.neg{font-size:20px}
+.m-rvs{display:grid;gap:4px;text-align:right}.m-rvs em{font-style:normal;font-size:13px;color:var(--mute)}.m-rvs em b{color:var(--ink,#222);margin-left:4px}.m-rvs em.r b{color:#c92a2a}
 .mobsw[hidden]{display:none}
 .mback{display:none}
 @media (max-width:760px){.body.mdet>aside{display:none}.body.mdet>.mback{display:flex;align-items:center;gap:10px;position:fixed;top:0;left:0;right:0;height:50px;padding:0 12px;z-index:61;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.06)}
@@ -893,6 +895,9 @@ function mobHome(){const td=today(),mine=mobMine(),tech=mobTechOnly();
     ${late.length?`<section class="m-card" id="mLate"><h4>지난 날짜 미완료 <span class="neg">${late.length}건</span></h4>${late.sort((a,b)=>String(b.visit_date).localeCompare(String(a.visit_date))).slice(0,10).map(j=>mobJobRow(Object.assign({},j,{visit_time:ymd2(String(j.visit_date))}),!tech)).join("")}</section>`:""}
     ${meHas("sales")&&!ui.noLeads?(()=>{const ymm=thisMonth();const [a0,a1]=monthRange(ymm);const my=leads.filter(l=>l.sales===me.id&&l.recv_date&&l.recv_date>=a0&&l.recv_date<a1);
       return `<section class="m-card"><h4>내 DB 지역별 (${+ymm.slice(5)}월)<a href="#" data-mgo="leads">DB관리 ›</a></h4><div style="overflow-x:auto">${leadAggTable(leadAgg(my,l=>regShort(l.address)),"지역",["n","o","m","e"],(a,b)=>regOrder(a[0])-regOrder(b[0]),"내 DB 지역별",null,"htbl")}</div></section>`})():""}
+    ${!tech&&!ui.noRecv?(()=>{let rv=[];try{rv=recvItems().filter(x=>x.open&&x.unpaid>0)}catch(e){}const sum=rv.reduce((a,x)=>a+Number(x.unpaid||0),0);
+      const brk=rv.filter(x=>x.cs&&x.cs.promise_date&&x.cs.promise_date<td).length,due=rv.filter(x=>x.cs&&x.cs.next_date&&x.cs.next_date<=td).length;
+      return `<section class="m-card"><h4>${meHas("sales")&&!isOffice()?"내 미수·채권":"미수·채권"}<a href="#" data-mgo="recv">전체 ›</a></h4><button type="button" class="m-rv" data-mgo="recv"><span><small>총 미수금 · ${rv.length}건</small><b class="neg">${won0(sum)}원</b></span><span class="m-rvs"><em class="${due?"r":""}">조치할 건 <b>${due}</b></em><em class="${brk?"r":""}">약속 지남 <b>${brk}</b></em></span></button></section>`})():""}
     <section class="m-card"><h4 class="hnth"><span class="nav" role="group"><button type="button" data-mnt="nt" class="${(ui.hnt||"nt")==="nt"?"on":""}">공지</button><button type="button" data-mnt="lib" class="${ui.hnt==="lib"?"on":""}">자료실</button></span><a href="#" id="mNtAll">전체 ›</a></h4><div id="mNt"><p class="mapt">불러오는 중…</p></div></section></div>`;
   mobBindJobs();view().querySelectorAll("[data-mgo]").forEach(a=>a.onclick=e=>{e.preventDefault();ui.view=a.dataset.mgo;ui._fresh=true;render()});
   const lb=view().querySelector("[data-mlate]");if(lb)lb.onclick=()=>{const el=document.getElementById("mLate");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})};
@@ -910,7 +915,8 @@ function mobHome(){const td=today(),mine=mobMine(),tech=mobTechOnly();
 function mobBindJobs(){view().querySelectorAll("[data-mj]").forEach(b=>b.onclick=()=>{const j=jobs.find(x=>x.id===b.dataset.mj);if(j)jobDlg(j)})}
 function mobUnpaidMap(){const m={};try{if(!ui.noRecv&&!mobTechOnly())recvItems().forEach(x=>{if(x.c&&x.open)m[x.c.id]=(m[x.c.id]||0)+Number(x.unpaid||0)})}catch(e){}return m}
 function mobCust(){const tech=mobTechOnly();if(!ui.mchip)ui.mchip="all";
-  const chips=[["all","전체"],["mine",tech?"내 작업":"내 담당"],...(tech?[]:[["unpaid","미수"]]),["recent","최근 본"]];
+  const salesOnly=!tech&&!isOffice()&&me.role==="sales";/* 영업은 원래 내 담당 고객만 보이므로 '내 담당' 칩은 뺌 */if(salesOnly&&ui.mchip==="mine")ui.mchip="all";
+  const chips=[["all","전체"],...(salesOnly?[]:[["mine",tech?"내 작업":"내 담당"]]),...(tech?[]:[["unpaid","미수"]]),["recent","최근 본"]];
   view().innerHTML=`<div class="m-body"><div class="m-sb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mQ" type="search" autocomplete="off" placeholder="업체명·전화번호·주소·시리얼" aria-label="고객 검색" value="${esc(ui.mq||"")}"></div>
     <div class="m-chips">${chips.map(([k,l])=>`<button type="button" class="${ui.mchip===k?"on":""}" data-mc="${k}">${l}</button>`).join("")}</div><div id="mCl"></div></div>`;
   const q=document.getElementById("mQ");const up=mobUnpaidMap();const mine=mobMine();
@@ -2332,7 +2338,7 @@ function mobSchedPc(){const td=today();if(!ui.mpd)ui.mpd=td;const d=ui.mpd;const
     ${days.map(x=>{const r=refOf(x);const hol=wd(x)===0||!!KHOL[x];return `<tr class="${x===d?"on":""} ${x===td?"td":""}"><th data-mpx="${x}" class="${hol?"sun":wd(x)===6?"sat":""}">${+x.slice(8)} ${W[wd(x)]}${r.length?`<i title="${esc(r.join(", "))}">•</i>`:""}</th>${groups.map(g=>{const c=cntOf(g,x);const lv=c.n.some(n=>LEAVE.test(n.n.note));return `<td data-mpx="${x}" data-mpg="${esc(g.id)}" class="${lv?"lv":""}">${c.j?`<b>${c.j}</b>`:lv?"휴":c.n.length?"📝":""}</td>`}).join("")}</tr>`}).join("")}</tbody></table></div>
     <p class="mapt" style="margin:6px 6px 0">숫자 = 작업 건수 · 휴 = 연차·휴무 · 📝 = 메모 · 날짜를 누르면 아래에 그날 일정</p></section>`;
   const r=refOf(d);
-  const daySec=groups.map(g=>{const es=entries(g,d);const nj=es.filter(z=>z.j).length;
+  const daySec=groups.filter(g=>entries(g,d).length).map(g=>{const es=entries(g,d);const nj=es.filter(z=>z.j).length;
     return `<section class="m-card" id="mpg-${esc(g.id)}"><h4>${esc(g.name)} <span class="mapt">${nj?nj+"건":"일정 없음"}</span>${off||canNewJob(null)?`<button type="button" class="btn sm" data-mpa="${esc(g.id)}" style="margin-left:auto">＋</button>`:""}</h4>
       ${es.map(e=>{if(e.n){const lv=LEAVE.test(e.n.note);return `<button type="button" class="m-it mpj mpn ${lv?"lv":""}" data-mpn="${e.n.id}"><span class="m-t">${esc(e.n.time_text||"")||"메모"}</span><b class="m-n" style="font-weight:500">📝 ${esc(e.n.note)}</b></button>`}
         const j=e.j;const c=custById(j.customer_id)||{};const sup=g.id!=="_out"&&S.gk(j)[0]!==g.id;const tm=[fmtTime(j.visit_time),fmtTime(j.end_time)].filter(Boolean).join("~");
@@ -2341,9 +2347,7 @@ function mobSchedPc(){const td=today();if(!ui.mpd)ui.mpd=td;const d=ui.mpd;const
     <div class="m-chips m-kc">${allGroups.map(g=>`<button type="button" class="${hid.has(g.id)?"":"on"}" data-mph="${esc(g.id)}">${esc(g.name)}</button>`).join("")}${d!==td?`<button type="button" data-mpx="${td}">오늘</button>`:""}</div>
     ${week}
     ${r.length||off?`<button type="button" class="m-ref" data-mpr="1">${r.length?"📌 "+esc(r.join(" · ")):"＋ 참조 메모(휴일근로·회사 휴무 등)"}</button>`:""}
-    ${daySec||`<p class="mapt m-more">보이는 기사가 없습니다. 위에서 기사를 켜 주세요.</p>`}
-    <button type="button" class="btn m-full" data-mpfull="1">표로 보기 (PC 버전)</button></div>`;
-  view().querySelector("[data-mpfull]").onclick=()=>{ui.schFull=true;ui.sm=d.slice(0,7);ui.schJump=true;ui._fresh=true;render()};
+    ${daySec||`<p class="mapt m-more">이날 잡힌 일정이 없습니다.</p>`}</div>`;
   mobBindJobs();
   view().querySelectorAll("[data-mpw]").forEach(b=>b.onclick=()=>{ui.mpd=addDays(ui.mpd,+b.dataset.mpw);mobSchedPc()});
   view().querySelectorAll("[data-mpx]").forEach(b=>b.onclick=()=>{ui.mpd=b.dataset.mpx;const gid=b.dataset.mpg;mobSchedPc();if(gid){const el=document.getElementById("mpg-"+gid);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}});
@@ -2909,32 +2913,36 @@ function recvReqDlg(x){openDlg("미수금 확인 요청 문자 · "+esc(x.c.name
     try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}
     toast("복사했습니다. 카톡에 붙여넣기 하세요");return true}]]);
   const ex=document.getElementById("rqEx"),out=document.getElementById("rqOut");const draw=()=>{out.textContent=recvReqText(x,ex.value)};ex.oninput=draw;draw();ex.focus()}
-function recvDlg(x){const cs=x.cs||{stage:"정상관리",transfer:{}};const off=isOffice(),adm=isAdmin();const tr=cs.transfer||{};const ext=hasRecvX();
+function recvDlg(x){const cs=x.cs||{stage:"정상관리",transfer:{}};const off=isOffice(),adm=isAdmin();const lite=!off;/* 영업: 고객정보는 간략히, 채권관리이력만 적기 */const tr=cs.transfer||{};const ext=hasRecvX();
   const canStage=s=>off&&(!RHARD.includes(s)||adm);
   const title=(x.t==="ctr"?"계약":x.t==="etc"?x.kind:kl(x.j)||"A/S")+" 채권 · "+(x.c.name||"");
   const L=recvLedgerRows(x);const lgKey=i=>(x.cs&&x.cs.id||"")+":"+i;
   /* 입금내역 수정: 계약은 입금 기록(아래 '입금 추가'에서 그 줄 수정), 직접 등록 채권은 그 자리에서 */
   const ledEd=(x.t==="ctr"&&x.k&&(()=>{const c0=custById(x.k.customer_id);return c0&&canEditCust(c0)})()&&!ui.noPay)||(x.t==="etc"&&off);
   openDlg(esc(title),`<div id="rf" style="display:grid;gap:10px">
+   ${lite?`<div class="tinfo">${[["업체명",`<b>${esc(x.c.name||"")}</b>${x.c.id?gradeBadge(x.c):""}`],["전화번호",[x.c.phone,x.c.phone2].filter(Boolean).map(v=>`<a href="tel:${esc(String(v).replace(/[^0-9+]/g,""))}">${esc(v)}</a>`).join(" · ")||'<span class="mapt">(없음)</span>'],
+      ["주소",x.c.address?`${esc(x.c.address)} <a class="btn sm" target="_blank" rel="noopener" href="https://map.naver.com/v5/search/${encodeURIComponent(x.c.address)}">지도</a>`:'<span class="mapt">(없음)</span>'],
+      ["매출 · 입금",`${won0(x.amount)} · ${won0(x.paid)}`],["미수금",`<b class="neg">${won0(x.unpaid)}원</b>${x.csum>x.unpaid?` <small class="mapt">(고객 전체 ${won0(x.csum)})</small>`:""}`],["채권연령",`${x.days==null?"-":x.days+"일"} <small class="mapt">(설치 ${esc(x.idate?ymd2(x.idate):"-")})</small>`],
+      ["관리단계",`<span class="tag rs-${esc(x.stage)}">${esc(x.stage)}</span>${cs.progress?" · "+esc(cs.progress):""}${cs.promise_date?` · 약속 ${esc(ymd2(cs.promise_date))}${cs.promise_amount?" "+won0(cs.promise_amount):""}`:""}`]].map(([l,v],i)=>`<div class="l"><b>${i+1}</b>${l}</div><div class="v">${v}</div>`).join("")}</div>`:`
    <p class="mapt dsum" style="margin:0"><b>${esc(x.c.name||"")}</b>${x.c.id?gradeBadge(x.c):""}${x.c.phone?" · "+esc(x.c.phone):""}${x.c.address?" · "+esc(x.c.address):""}</p>
    <h3 class="ksec">1. 채권금액</h3>
    <table class="stafft"><thead><tr><th class="num">매출액</th><th class="num">입금액</th><th class="num">미수금</th><th>채권연령</th><th class="num">고객 미수 합계</th></tr></thead><tbody><tr><td class="num">${won0(x.amount)}</td><td class="num">${won0(x.paid)}</td><td class="num neg"><b>${won0(x.unpaid)}</b></td><td>${x.days==null?"-":x.days+"일"} <small class="mapt">(설치 ${esc(x.idate||"-")})</small></td><td class="num">${won0(x.csum)}</td></tr></tbody></table>
    ${ext?`<div class="g3">${off&&x.t==="etc"?inp("owner_name","담당자",x.owner,"text",false,'list="rOwn"'):inp("_o","담당자 (3차/수금)",x.ownerFull||x.owner,"text",true)}${inp("progress","진행단계",cs.progress||"","text",!off,'list="rProg" placeholder="미수·추심·CMS-15일"')}${sel("kind","채권종류",RKINDS,x.kind,!off||x.t!=="etc")}</div>
-   <datalist id="rOwn">${staff.filter(s=>s.active&&(s.role!=="tech"||hasRole(s,"sales")||hasRole(s,"office"))).map(s=>`<option value="${esc(s.name)}">`).join("")}<option value="SCI"></datalist><datalist id="rProg">${RPROG.map(v=>`<option value="${v}">`).join("")}</datalist>`:""}
+   <datalist id="rOwn">${staff.filter(s=>s.active&&(s.role!=="tech"||hasRole(s,"sales")||hasRole(s,"office"))).map(s=>`<option value="${esc(s.name)}">`).join("")}<option value="SCI"></datalist><datalist id="rProg">${RPROG.map(v=>`<option value="${v}">`).join("")}</datalist>`:""}`}
    <h3 class="ksec">2. 입금내역</h3>
    <table class="stafft"><thead><tr><th>날짜</th><th>내역</th><th class="num">채권발생</th><th class="num">입금액</th><th class="num">미수금</th>${ledEd?"<th></th>":""}</tr></thead><tbody>
     ${L.map((r,i)=>ui.lgEdit===lgKey(i)&&x.t==="etc"&&off?`<tr class="pedit"><td><input type="date" id="leD" value="${esc(r.d||"")}"></td><td><input id="leT" value="${esc(r.t)}"></td><td><input type="text" inputmode="numeric" data-won id="leA" value="${r.add||""}" style="text-align:right"></td><td><input type="text" inputmode="numeric" data-won id="leP" value="${r.pay||""}" style="text-align:right"></td><td></td><td style="white-space:nowrap"><button type="button" class="btn sm pri" id="leSave">저장</button> <button type="button" class="btn sm" id="leNo">닫기</button></td></tr>`
       :`<tr><td>${esc(r.d||"")}</td><td>${esc(r.t)}</td><td class="num">${r.add?won0(r.add):""}</td><td class="num">${r.pay?won0(r.pay):""}</td><td class="num">${won0(r.bal)}</td>${ledEd?`<td style="white-space:nowrap">${x.t==="ctr"?(r.pid?`<button type="button" class="btn sm" data-lpe="${r.pid}">수정</button>`:""):`<button type="button" class="btn sm" data-lge="${i}">수정</button> <button type="button" class="btn sm danger" data-lgx="${i}">삭제</button>`}</td>`:""}</tr>`).join("")||`<tr><td colspan="5" class="mapt">내역이 없습니다.</td></tr>`}</tbody></table>
-   ${x.t==="ctr"?`<details id="payDet"><summary class="mapt" style="cursor:pointer">입금 추가</summary><div id="paySec"></div></details>`:x.t==="as"?`<p class="mapt" style="margin:0">입금은 A/S 창의 ‘입금 내역’에 넣으면 됩니다. 다 받으면 회수완료가 됩니다. <button type="button" class="btn sm" id="rOpenJob">A/S 창 열기</button></p>`
+   ${lite?"":x.t==="ctr"?`<details id="payDet"><summary class="mapt" style="cursor:pointer">입금 추가</summary><div id="paySec"></div></details>`:x.t==="as"?`<p class="mapt" style="margin:0">입금은 A/S 창의 ‘입금 내역’에 넣으면 됩니다. 다 받으면 회수완료가 됩니다. <button type="button" class="btn sm" id="rOpenJob">A/S 창 열기</button></p>`
      :off?`<div class="payadd"><input type="date" id="lgD" value="${today()}" aria-label="날짜"><input id="lgT" placeholder="내역 (예: 현금 입금)" aria-label="내역"><input type="text" inputmode="numeric" data-won id="lgA" placeholder="채권발생" aria-label="채권발생"><input type="text" inputmode="numeric" data-won id="lgP" placeholder="입금액" aria-label="입금액"><button type="button" class="btn" id="lgAdd">내역 추가</button></div>`:""}
    <h3 class="ksec">3. 채권관리이력</h3>
    <div class="rlrow"><label class="f">날짜<input type="date" id="rlD" value="${today()}"></label>
      <label class="f">담당자<input id="rlW" list="rlWL" value="${esc(me.name||"")}" placeholder="이름 입력·선택" autocomplete="off" onfocus="this.select()"><datalist id="rlWL">${[...new Set(staff.filter(s=>s.active&&(s.role!=="tech"||hasRole(s,"sales")||hasRole(s,"office"))).map(s=>s.name).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label>
      <label class="f rlc">내용<span class="rlcin"><select id="rlM" aria-label="방법">${RMETH.map(m=>`<option>${m}</option>`).join("")}</select><input id="rlC" placeholder="예: 7/20까지 카드결제 예정" aria-label="관리 내용"></span></label>
      <button type="button" class="btn pri" id="rlAdd">추가</button></div>
-   <p class="mapt" style="margin:0">추가하면 바로 저장됩니다. 다음 조치일은 아래 ‘채권관리단계’에서 정하세요.</p>
+   <p class="mapt" style="margin:0">추가하면 바로 저장됩니다.${lite?"":" 다음 조치일은 아래 ‘채권관리단계’에서 정하세요."}</p>
    <div id="rLogs"></div>
-   <h3 class="ksec">채권관리단계 <span class="tag rs-${esc(x.stage)}">${esc(x.stage)}</span>${x.auto?` <small class="mapt">(자동: ${esc(x.auto)})</small>`:""}</h3>
+   ${lite?"":`   <h3 class="ksec">채권관리단계 <span class="tag rs-${esc(x.stage)}">${esc(x.stage)}</span>${x.auto?` <small class="mapt">(자동: ${esc(x.auto)})</small>`:""}</h3>
    <div class="g3"><label class="f">채권관리단계 (직접 지정)<select name="stage" ${off?"":"disabled"}>${RSTAGES.map(s=>`<option ${s===x.mstage?"selected":""} ${canStage(s)||s===x.mstage?"":"disabled"}>${s}</option>`).join("")}</select></label>
      ${inp("next_date","다음 조치일",cs.next_date,"date")}<label class="f">입금 약속 (날짜 · 금액)<span style="display:flex;gap:6px"><input type="date" name="promise_date" value="${esc(cs.promise_date||"")}" aria-label="약속일"><input type="text" inputmode="numeric" data-won name="promise_amount" value="${cs.promise_amount||""}" placeholder="금액" aria-label="약속 금액"></span></label></div>
    ${adm?"":`<p class="mapt" style="margin:0">법적조치·추심이관 지정은 관리자만 할 수 있습니다.</p>`}
@@ -2942,10 +2950,10 @@ function recvDlg(x){const cs=x.cs||{stage:"정상관리",transfer:{}};const off=
      <div class="g3">${inp("t_date","이관일",tr.date,"date",!off)}${inp("t_to","이관처 (법무사·추심업체)",tr.to,"text",!off,'list="tTo"')}${inp("t_contact","이관처 담당자·연락처",tr.contact,"text",!off)}</div>
      <div class="g3">${inp("t_amount","이관금액",tr.amount||"","number",!off)}${inp("t_status","진행상황",tr.status,"text",!off,'list="tStat" placeholder="지급명령 신청 / 소송 진행 중"')}${inp("t_result","결과",tr.result,"text",!off)}</div>
      <datalist id="tStat">${["내용증명 발송","전자소송","지급명령 신청","지급명령 확정","소송 진행","강제집행","추심 진행","합의"].map(v=>`<option value="${v}">`).join("")}</datalist><datalist id="tTo"><option value="SCI"></datalist></fieldset>
-   ${ui.noFiles||!x.c.id?"":`<fieldset class="nfiles"><legend>채권 서류 (내용증명·지급명령 등)</legend><div class="toolbar" style="padding:0"><label class="btn"><input type="file" id="rfIn" accept="image/*,application/pdf" multiple hidden>서류 올리기</label><span class="mapt" id="rfSt"></span></div><div class="fgrid sm" id="rfGrid"></div></fieldset>`}
+   ${ui.noFiles||!x.c.id?"":`<fieldset class="nfiles"><legend>채권 서류 (내용증명·지급명령 등)</legend><div class="toolbar" style="padding:0"><label class="btn"><input type="file" id="rfIn" accept="image/*,application/pdf" multiple hidden>서류 올리기</label><span class="mapt" id="rfSt"></span></div><div class="fgrid sm" id="rfGrid"></div></fieldset>`}`}
    </div>`,
    [...(x.c.id?[["고객정보","gocust",()=>{openCustPopup(x.c,()=>{});return true}]]:[]),["확인요청 문자","gocust",()=>{recvReqDlg(x);return true}],["닫기"],...(x.c.id&&(x.c.phone||x.c.phone2)?[["문자","",()=>{smsDlg({c:x.c,vars:{미수금:won0(x.unpaid),금액:won0(x.amount)},ref_type:"recv",ref_id:x.cs&&x.cs.id||null,tpl:"미수 안내"});return true}]]:[]),...(x.t==="etc"&&adm?[["삭제","danger",async()=>{if(!(await askConfirm("이 직접 등록 채권과 관리이력을 삭제할까요?")))return true;const {error}=await sb.from("recv_cases").delete().eq("id",x.cs.id);if(error)return toast("삭제하지 못했습니다: "+error.message);toast("삭제했습니다");reload(["recv","rlogs"])}]]:[]),
-    ...(off||me.role==="sales"?[["저장","pri",async()=>{
+    ...(off?[["저장","pri",async()=>{
       const f=fdata("rf");const st=f.get("stage")||x.mstage;
       const p={next_date:f.get("next_date")||null,promise_date:f.get("promise_date")||null,promise_amount:Number(f.get("promise_amount")||0)||0};
       if(off&&canStage(st)&&st!==x.mstage)p.stage=st;
