@@ -1934,7 +1934,7 @@ function renderCtrView0(){
   applyColW(cols);bindColResize(cols);
   view().querySelectorAll(".wtbox").forEach(hbar);
   const re=()=>renderCtrView();
-  view().querySelectorAll(".sumt td.cl").forEach(td=>td.onclick=()=>{ui.crow=td.dataset.r;ui.cct=td.dataset.t;re()});
+  view().querySelectorAll(".sumt td.cl").forEach(td=>td.onclick=()=>{const same=ui.crow===td.dataset.r&&ui.cct===td.dataset.t;ui.crow=same?"":td.dataset.r;ui.cct=same?"":td.dataset.t;re()});
 
   const ca=document.getElementById("cAll");if(ca)ca.onclick=()=>{ui.crow="";ui.cct="";ui.ckpi="";re()};
   view().querySelectorAll("[data-kpi]").forEach(el=>{const go=()=>{ui.ckpi=ui.ckpi===el.dataset.kpi?"":el.dataset.kpi;ui.crow="";ui.cct="";re()};el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
@@ -2205,7 +2205,7 @@ function renderAsView0(){
   applyColW(cols,null,"as");bindColResize(cols,"as");
   view().querySelectorAll(".wtbox").forEach(hbar);
   const re=()=>renderAsView();
-  view().querySelectorAll(".sumt td.cl").forEach(td=>td.onclick=()=>{ui.arow=td.dataset.r;ui.apt=td.dataset.t==="*"?"":td.dataset.t;re()});
+  view().querySelectorAll(".sumt td.cl").forEach(td=>td.onclick=()=>{const t=td.dataset.t==="*"?"":td.dataset.t;const same=ui.arow===td.dataset.r&&ui.apt===t;ui.arow=same?"":td.dataset.r;ui.apt=same?"":t;re()});
   document.getElementById("aM").onchange=e=>{if(e.target.value){ui.am=e.target.value;re()}};
   const an=document.getElementById("aNow");if(an)an.onclick=()=>{ui.am=thisMonth();re()};
   const aa=document.getElementById("aAll");if(aa)aa.onclick=()=>{ui.arow="";ui.apt="";ui.akpi="";re()};
@@ -2558,7 +2558,8 @@ function renderLeadView0(){
   const salT=`<table class="sumt salt lsum2" aria-label="영업담당별 집계"><thead><tr><th>영업담당</th><th>배정</th><th>오더</th><th>전환율</th></tr></thead><tbody>
     ${salRows.map(([k,o])=>`<tr class="${ui.lsal===k?"on":""}"><th>${esc(k)}</th>${sc(k,false,o.n)}${sc(k,true,o.o)}<td>${pct(o.o,o.n)}</td></tr>`).join("")||`<tr><td colspan="4" class="mapt">접수 건이 없습니다.</td></tr>`}
     <tr><th>합계</th>${sc("",false,`<b>${mon.length}</b>`)}${sc("*",true,`<b>${ord.length}</b>`)}<td><b>${pct(ord.length,mon.length)}</b></td></tr></tbody></table>`;
-  let list=src.filter(l=>(!ui.lsal||ui.lsal==="*"||salOf(l)===ui.lsal)&&(!ui.lsalo||isOrd(l))&&(ui.lrow===""||ui.lrow==="*"||stOf(l)===(ui.lrow==="(미정)"?"":ui.lrow))&&(ui.lsrc===""||ui.lsrc==="*"||(l.source||"")===(ui.lsrc==="(없음)"?"":ui.lsrc))
+  const regOk=l=>{const g=ui.lreg;if(!g)return true;if(g.r!=="합계"&&regShort(l.address)!==g.r)return false;const c=g.c;return c==="n"?!leadNoSal(l):c==="o"?leadIsOrd(l):c==="e"?!leadIsOrd(l)&&l.status==="종결":c==="m"?!leadIsOrd(l)&&l.status==="관리":c==="u"?leadNoSal(l):true};
+  let list=src.filter(l=>regOk(l)&&(!ui.lsal||ui.lsal==="*"||salOf(l)===ui.lsal)&&(!ui.lsalo||isOrd(l))&&(ui.lrow===""||ui.lrow==="*"||stOf(l)===(ui.lrow==="(미정)"?"":ui.lrow))&&(ui.lsrc===""||ui.lsrc==="*"||(l.source||"")===(ui.lsrc==="(없음)"?"":ui.lsrc))
     &&(!qq||[l.biz_name,l.ceo,l.phone,l.contact_phone,l.contact_name,l.address,l.org,l.branch,l.receiver,l.sales_name,staffName(l.sales),l.note,...leadCons(l).map(c=>c.t)].join(" ").toLowerCase().replace(/-/g,"").includes(qq)));
   const S=leadGetSort();const cache=new Map();const v=(l)=>{if(!cache.has(l))cache.set(l,leadSortVal(S.c,l));return cache.get(l)};
   list.sort((a,b)=>{const A=v(a),B=v(b);const ea=A===""||A==null,eb=B===""||B==null;if(ea!==eb)return ea?1:-1;const r=typeof A==="number"&&typeof B==="number"?A-B:KO.compare(String(A),String(B));return r*S.d||regCmp(a,b)});
@@ -2569,7 +2570,7 @@ function renderLeadView0(){
   const sumT=`<table class="sumt lsum" aria-label="상담 집계"><thead><tr><th class="diag" aria-label="상태/구분"><span class="dg-t">구분</span><span class="dg-b">상태</span></th>${colsS.map(s=>{const t=String(s);return `<th class="${t.length>4?"lg":""}">${esc(t)}</th>`}).join("")}<th>합계</th></tr></thead><tbody>
     ${rowsS.map(r=>`<tr class="${r==="오더"?"open":""}"><th>${r==="(미정)"?"없음":esc(r)}</th>${[...colsS,"*"].map(s=>`<td class="cl ${ui.lrow===r&&(ui.lsrc||"*")===s?"on":""}" data-r="${esc(r)}" data-s="${esc(s)}">${cnt(r==="(미정)"?"":r,s==="*"?null:s==="(없음)"?"":s)}</td>`).join("")}</tr>`).join("")}
     <tr><th>합계</th>${[...colsS,"*"].map(s=>`<td class="cl ${ui.lrow==="*"&&(ui.lsrc||"*")===s?"on":""}" data-r="*" data-s="${esc(s)}"><b>${cnt(null,s==="*"?null:s==="(없음)"?"":s)}</b></td>`).join("")}</tr></tbody></table>`;
-  const label=[ui.lsal&&ui.lsal!=="*"?"영업담당 "+ui.lsal:"",ui.lsalo?"오더":"",ui.lkpi&&KPI[ui.lkpi]?KPI[ui.lkpi][0]:"",ui.lrow&&ui.lrow!=="*"?(ui.lrow==="(미정)"?"상태 없음":ui.lrow):"",ui.lsrc&&ui.lsrc!=="*"?ui.lsrc:""].filter(Boolean).join(" · ");
+  const label=[ui.lreg?`${ui.lreg.r==="합계"?"전 지역":ui.lreg.r} ${{n:"배정",o:"오더",e:"종결",m:"관리",u:"미배정"}[ui.lreg.c]||""}`:"",ui.lsal&&ui.lsal!=="*"?"영업담당 "+ui.lsal:"",ui.lsalo?"오더":"",ui.lkpi&&KPI[ui.lkpi]?KPI[ui.lkpi][0]:"",ui.lrow&&ui.lrow!=="*"?(ui.lrow==="(미정)"?"상태 없음":ui.lrow):"",ui.lsrc&&ui.lsrc!=="*"?ui.lsrc:""].filter(Boolean).join(" · ");
   const conv=mon.length?Math.round(ord.length*100/mon.length):0;
   view().innerHTML=`<div class="sumwrap"><div style="display:grid;gap:8px;align-content:start"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">DB관리</h2>
       <input id="lM" type="month" value="${esc(ui.lm)}" aria-label="기준 월" ${ui.lall?"disabled":""} style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.lm!==thisMonth()&&!ui.lall?`<button class="btn sm" type="button" id="lNow">이번 달</button>`:""}
@@ -2589,13 +2590,16 @@ function renderLeadView0(){
     ${list.length>shown.length?`<p style="text-align:center"><button class="btn" type="button" id="lMore">다음 500건 더 보기</button></p>`:""}</div>`;
   applyColW(cols,null,"lead");bindColResize(cols,"lead");view().querySelectorAll(".wtbox").forEach(hbar);
   const re=()=>renderLeadView();
-  view().querySelectorAll(".sumt td.cl").forEach(td=>td.onclick=()=>{ui.lrow=td.dataset.r;ui.lsrc=td.dataset.s;re()});
-  view().querySelectorAll(".salt td[data-sal]").forEach(tr=>{const go=()=>{const k=tr.dataset.sal,o=tr.dataset.so==="1";if(salOn(k,o)||(!k&&!o)){ui.lsal="";ui.lsalo=false}else{ui.lsal=k;ui.lsalo=o}re()};tr.onclick=go;tr.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
+  view().querySelectorAll(".sumt.lsum td.cl").forEach(td=>td.onclick=()=>{/* 숫자 하나 = 그 건만 (다른 표의 걸러보기는 풀림). 같은 칸을 다시 누르면 풀림 */const same=ui.lrow===td.dataset.r&&ui.lsrc===td.dataset.s&&!ui.lsal&&!ui.lreg;ui.lsal="";ui.lsalo=false;ui.lreg=null;if(same){ui.lrow="";ui.lsrc=""}else{ui.lrow=td.dataset.r;ui.lsrc=td.dataset.s}re()});
+  {const RC=["n","o","e","m","u"];view().querySelectorAll('table[aria-label="지역별 집계"] tbody tr').forEach(tr=>{const r=(tr.querySelector("th")||{}).textContent||"";
+    [...tr.querySelectorAll("td")].forEach((td,i)=>{const c=RC[i];if(!c)return;td.classList.add("cl");td.setAttribute("role","button");td.title="이 건만 보기";if(ui.lreg&&ui.lreg.r===r&&ui.lreg.c===c)td.classList.add("on");
+      td.onclick=()=>{const same=ui.lreg&&ui.lreg.r===r&&ui.lreg.c===c;ui.lrow="";ui.lsrc="";ui.lkpi="";ui.lsal="";ui.lsalo=false;ui.lreg=same?null:{r,c};re()}})})}
+  view().querySelectorAll(".salt td[data-sal]").forEach(tr=>{const go=()=>{const k=tr.dataset.sal,o=tr.dataset.so==="1";const same=salOn(k,o)&&!ui.lrow&&!ui.lsrc&&!ui.lreg&&!ui.lkpi;ui.lrow="";ui.lsrc="";ui.lkpi="";ui.lreg=null;if(same||(!k&&!o)){ui.lsal="";ui.lsalo=false}else{ui.lsal=k;ui.lsalo=o}re()};tr.onclick=go;tr.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
   document.getElementById("lM").onchange=e=>{if(e.target.value){ui.lm=e.target.value;re()}};
   const ln=document.getElementById("lNow");if(ln)ln.onclick=()=>{ui.lm=thisMonth();re()};
   document.getElementById("lAllP").onchange=e=>{ui.lall=e.target.checked;re()};
-  document.getElementById("lAll").onclick=()=>{ui.lrow="";ui.lsrc="";ui.lkpi="";ui.lsal="";ui.lsalo=false;if(ui.cf)ui.cf.lead={};re()};
-  view().querySelectorAll("[data-lkpi]").forEach(el=>{const go=()=>{ui.lkpi=ui.lkpi===el.dataset.lkpi?"":el.dataset.lkpi;ui.lrow="";ui.lsrc="";re()};el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
+  document.getElementById("lAll").onclick=()=>{ui.lrow="";ui.lsrc="";ui.lkpi="";ui.lsal="";ui.lsalo=false;ui.lreg=null;if(ui.cf)ui.cf.lead={};re()};
+  view().querySelectorAll("[data-lkpi]").forEach(el=>{const go=()=>{ui.lkpi=ui.lkpi===el.dataset.lkpi?"":el.dataset.lkpi;ui.lrow="";ui.lsrc="";ui.lsal="";ui.lsalo=false;ui.lreg=null;re()};el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
   document.getElementById("lCols").onclick=()=>colPicker(re,"lead");cfBind("lead",re);
   const im=document.getElementById("lImp");if(im)im.onclick=()=>document.getElementById("fileIn").click();
   document.getElementById("lNew").onclick=()=>leadDlg(null);
@@ -2856,9 +2860,9 @@ case"next":return (x.cs&&x.cs.next_date)||"";case"idate":case"ym":return x.idate
   applyColW(cols,null,"recv");bindColResize(cols,"recv");view().querySelectorAll(".wtbox").forEach(hbar);
   const re=()=>renderRecvView();
   view().querySelectorAll("[data-rkpi]").forEach(el=>{const go=()=>{const k=el.dataset.rkpi;const other=ui.rage||ui.rstage||ui.rown||ui.rkind;ui.rkpi=ui.rkpi===k&&!other?"":k;ui.rage="";ui.rstage="";ui.rown="";ui.rkind="";re()};el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
-  view().querySelectorAll("[data-age]").forEach(b=>b.onclick=()=>{ui.rage=ui.rage===b.dataset.age?"":b.dataset.age;re()});
-  view().querySelectorAll("[data-rst]").forEach(b=>b.onclick=()=>{ui.rstage=ui.rstage===b.dataset.rst?"":b.dataset.rst;if(ui.rstage==="대손처리")ui.rdone=true;re()});
-  view().querySelectorAll("[data-own]").forEach(b=>b.onclick=()=>{ui.rown=b.dataset.own;ui.rkind=b.dataset.kind;re()});
+  view().querySelectorAll("[data-age]").forEach(b=>b.onclick=()=>{ui.rage=ui.rage===b.dataset.age?"":b.dataset.age;ui.rstage="";ui.rown="";ui.rkind="";re()});
+  view().querySelectorAll("[data-rst]").forEach(b=>b.onclick=()=>{ui.rstage=ui.rstage===b.dataset.rst?"":b.dataset.rst;ui.rage="";ui.rown="";ui.rkind="";if(ui.rstage==="대손처리")ui.rdone=true;re()});
+  view().querySelectorAll("[data-own]").forEach(b=>b.onclick=()=>{const same=ui.rown===b.dataset.own&&ui.rkind===b.dataset.kind;ui.rown=same?"":b.dataset.own;ui.rkind=same?"":b.dataset.kind;ui.rage="";ui.rstage="";re()});
   document.getElementById("rAll").onclick=()=>{ui.rkpi="";ui.rage="";ui.rstage="";ui.rown="";ui.rkind="";re()};
   document.getElementById("rDone").onchange=e=>{ui.rdone=e.target.checked;re()};
   document.getElementById("rCols").onclick=()=>colPicker(re,"recv");cfBind("recv",re);
