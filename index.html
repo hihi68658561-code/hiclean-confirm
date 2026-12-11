@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261211070237">
+<meta name="hc-build" content="20261211071315">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -178,6 +178,7 @@ table[aria-label="내 DB 지역별"] tbody td{cursor:pointer}
 .m-rv{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:2px 0;text-align:left;font:inherit;cursor:pointer}.m-rv>span:first-child{display:grid;gap:2px}.m-rv small{color:var(--mute);font-size:12.5px}.m-rv b.neg{font-size:20px}
 .m-rvs{display:grid;gap:4px;text-align:right}.m-rvs em{font-style:normal;font-size:13px;color:var(--mute)}.m-rvs em b{color:var(--ink,#222);margin-left:4px}.m-rvs em.r b{color:#c92a2a}
 .abl{display:flex;flex-wrap:wrap;gap:6px}
+.jlite #jBody>*:not(.jl-keep),.jlite #jBody .g3>*:not(.jl-keep){display:none!important}
 .m-rf{margin-left:auto;width:36px;height:36px;flex:0 0 36px;border-radius:50%;border:1.5px solid #c9d8ee;background:#fff;color:#1f5fae;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}.m-rf svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.m-rf.spin svg{animation:mrfs .6s linear infinite}@keyframes mrfs{to{transform:rotate(360deg)}}.m-rf+.m-ver{margin-left:8px!important}
 .rled{width:100%}.rled th,.rled td{font-size:14px!important;padding:8px 4px!important;white-space:normal!important;word-break:keep-all}.rled .num{white-space:nowrap!important}.rled tfoot th{border-top:1px solid #d5dbe5;background:#f5f7fb}.rltot{display:flex;justify-content:space-between;align-items:baseline;padding:8px 4px;border-bottom:1px solid #d5dbe5;font-size:14px}.rltot b{font-size:16px}
 .mobsw[hidden]{display:none}
@@ -1035,6 +1036,12 @@ function mobAsm(){_instMap=null;if(!ui.am)ui.am=thisMonth();if(!ui.mak||!["open"
   const nb=document.getElementById("maNew");if(nb)nb.onclick=()=>jobDlg(null,null,"as")}
 /* 모바일 당월리스트: 계약 요약 카드 (A/S 작업 모바일 화면과 같은 틀) */
 /* 모바일 영업: 설치 작업을 눌렀을 때 간단 보기 (계약 간단 보기와 같은 틀) */
+/* 모바일 신규접수(사무실 외): 고객정보 표 + 접수일·접수 내용·사진만 */
+function jobLite(j,c,p){const jf=document.getElementById("jf");if(!jf)return;jf.classList.add("jlite");
+  const w=document.getElementById("jcWrap");if(w&&c){const btn=w.querySelector("#jcChange");const pr=[p.product,p.size,p.serial&&"SN "+p.serial].filter(Boolean).join(" · ");
+    w.innerHTML=custInfoBox(c,[["제품명",pr?esc(pr):`<span class="mapt">(없음)</span>`]]);if(btn){btn.style.justifySelf="start";w.querySelector(".dsum").appendChild(btn)}}
+  const keep=el=>{if(el)el.classList.add("jl-keep")};const L=n=>{const e=jf.querySelector(`[name="${n}"]`);return e&&(e.closest("label.f")||e.closest(".f"))};
+  const rd=L("request_date");keep(rd);if(rd)keep(rd.closest(".g3"));keep(L("symptom"));keep(jf.querySelector("#jBody fieldset.nfiles"))}
 function mobJobInfo(j,c){const E=v=>v?esc(v):`<span class="mapt">(없음)</span>`;const k=ctrById(j.contract_id)||(c?custContracts(c.id)[0]:null);
   const rows=[["진행 상태",`<b>${esc(j.status||"-")}</b>`],["담당 기사",E(whoOf(j))],["완료일",E(j.done_date?ymd2(j.done_date):"")]];
   openDlg(`${esc(kl(j)||"작업")} · ${esc(j.customer_name||(c&&c.name)||"")}`,`${techInfoHtml(j,c)}<h3 class="ksec" style="margin:6px 0 0">진행</h3><div class="tinfo">${rows.map(([l,v],i)=>`<div class="l"><b>${i+1}</b>${l}</div><div class="v">${v}</div>`).join("")}</div>`,
@@ -4527,9 +4534,9 @@ function openCustPopup(c,after){c=custById(c.id)||c;const d=document.getElementB
 function goCust(c){if(!c)return;const d=document.getElementById("dlg");if(d.open)d.close();ui.view="cust";ui.sel=c.id;ui.mdet=true;ui.ctab="info";ui._fresh=true;render();
   setTimeout(()=>{const it=document.querySelector(`.citem[data-id="${c.id}"]`);if(it&&it.scrollIntoView)it.scrollIntoView({block:"nearest"});const n=document.querySelector('#cf [name="name"]');if(n)n.focus()},50)}
 /* 계약 창 맨 위 고객정보 (번호 표, 기사 접수 정보와 같은 틀) */
-function custInfoBox(c){if(!c)return"";const E=v=>v?esc(v):`<span class="mapt">(없음)</span>`;const ph=[c.phone,c.phone2].filter(Boolean);const addr=c.address||"";
+function custInfoBox(c,extra){if(!c)return"";const E=v=>v?esc(v):`<span class="mapt">(없음)</span>`;const ph=[c.phone,c.phone2].filter(Boolean);const addr=c.address||"";
   const rows=[["업체명",`<b>${esc(c.name||"")}</b>${gradeBadge(c)}`],["전화번호",ph.map(x=>`<a href="tel:${esc(x.replace(/[^0-9+]/g,""))}">${esc(x)}</a>`).join(" · ")||E("")],
-    ["주소",addr?`<span style="display:block">${esc(addr)}</span><a class="btn sm" style="margin-top:4px" target="_blank" rel="noopener" href="https://map.naver.com/v5/search/${encodeURIComponent(addr)}">지도</a>`:E("")]];
+    ["주소",addr?`<span style="display:block">${esc(addr)}</span><a class="btn sm" style="margin-top:4px" target="_blank" rel="noopener" href="https://map.naver.com/v5/search/${encodeURIComponent(addr)}">지도</a>`:E("")],...(extra||[])];
   return `<div class="dsum" style="display:grid;gap:8px"><h3 class="ksec" style="margin:0">고객정보</h3><div class="tinfo">${rows.map(([l,v],i)=>`<div class="l"><b>${i+1}</b>${l}</div><div class="v">${v}</div>`).join("")}</div>${gradeWarn(c)}</div>`}
 function custSummary(c,k){if(!c)return"";const pr=k?[k.product,k.size,k.serial&&"SN "+k.serial].filter(Boolean).join(" "):"";
   const g=gradeOf(c);return `<p class="mapt dsum"><b>${esc(c.name)}</b>${gradeBadge(c)}${c.address?" · "+esc(c.address):""}${c.phone||c.phone2?" · "+esc(c.phone||c.phone2):""}${pr?" · 제품: "+esc(pr):""}</p>${g?`<p class="gwarn ${g.g==="블랙"?"g-black":"g-red"}">⚠ ${g.g} 고객${g.reason?" — "+esc(g.reason):""}</p>`:""}`}
@@ -5226,6 +5233,7 @@ function jobDlg(j,c,kind,tpl,preset){
   {const jf0=document.getElementById("jf");const pT=jf0&&jf0.querySelector('[name="paid_type"]');if(pT&&!pT.disabled)pT.addEventListener("change",()=>{if(pT.value!=="무상")return;["trip_fee","part_fee","cost"].forEach(n=>{const e=jf0.querySelector(`[name="${n}"]`);if(e&&e.value){e.value="";e.dispatchEvent(new Event("input",{bubbles:true}))}})})}
   const jpS=ui.noJPay?null:(tm&&can&&asLike(j)&&!jpaysOf(j).length&&!asLegacyRow(j)?techPaySec(j):jpSec(j,can,isNew));
   if(tm)techLayout(j,c);
+  if(isNew&&!tpl&&isMob()&&!isOffice())jobLite(j,c,p);
   /* 중고구매 체크하면 설치일 비움 */
   (()=>{const jf=document.getElementById("jf");const u=jf&&jf.querySelector('[name="as_used"]'),d=jf&&jf.querySelector('[name="as_idate"]');if(!u||!d||u.disabled)return;
     u.addEventListener("change",()=>{if(u.checked){d.dataset.prev=d.value;d.value="";d.readOnly=true}else{d.readOnly=false;if(d.dataset.prev)d.value=d.dataset.prev}})})();
