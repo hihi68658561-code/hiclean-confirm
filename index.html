@@ -821,7 +821,7 @@ async function reload(tables,quiet){
   if(seq!==reloadSeq&&quiet)return false;
   let changed=chg.some(Boolean);
   tables.forEach((t,i)=>{const d=res[i];
-    if(t==="customers")customers=d;if(t==="contracts")contracts=d;if(t==="jobs")jobs=d;if(t==="staff")staff=d;if(t==="payments")payments=d;if(t==="jpays")jpays=d;if(t==="files")files=d;if(t==="grades")grades=d;if(t==="notes")notes=d;if(t==="leads")leads=d;if(t==="recv")rcases=d;if(t==="rlogs")rlogs=d});
+    if(t==="customers")customers=d;if(t==="contracts")contracts=d;if(t==="jobs")jobs=noAsForMe()?d.filter(j=>!asLike(j)):d;if(t==="staff")staff=d;if(t==="payments")payments=d;if(t==="jpays")jpays=d;if(t==="files")files=d;if(t==="grades")grades=d;if(t==="notes")notes=d;if(t==="leads")leads=d;if(t==="recv")rcases=d;if(t==="rlogs")rlogs=d});
   if(tables.includes("staff")&&me){const s=staff.find(x=>x.user_id===me.id);if(s){me.name=s.name;me.role=s.role;document.getElementById("modeLabel").textContent=`${me.name||me.email} · ${ROLE[me.role]}`}}
   if(ui.sel&&!custById(ui.sel))ui.sel=null;
   buildIdx();if(!quiet||changed)render();return true;
@@ -1029,6 +1029,12 @@ function mobAsm(){_instMap=null;if(!ui.am)ui.am=thisMonth();if(!ui.mak||!["open"
   view().querySelectorAll("[data-mam]").forEach(b=>b.onclick=()=>{const dd=new Date(y,m-1+Number(b.dataset.mam),1);ui.am=dd.getFullYear()+"-"+String(dd.getMonth()+1).padStart(2,"0");mobAsm()});
   const nb=document.getElementById("maNew");if(nb)nb.onclick=()=>jobDlg(null,null,"as")}
 /* 모바일 당월리스트: 계약 요약 카드 (A/S 작업 모바일 화면과 같은 틀) */
+/* 모바일 영업: 설치 작업을 눌렀을 때 간단 보기 (계약 간단 보기와 같은 틀) */
+function mobJobInfo(j,c){const E=v=>v?esc(v):`<span class="mapt">(없음)</span>`;const k=ctrById(j.contract_id)||(c?custContracts(c.id)[0]:null);
+  const rows=[["진행 상태",`<b>${esc(j.status||"-")}</b>`],["담당 기사",E(whoOf(j))],["완료일",E(j.done_date?ymd2(j.done_date):"")]];
+  openDlg(`${esc(kl(j)||"작업")} · ${esc(j.customer_name||(c&&c.name)||"")}`,`${techInfoHtml(j,c)}<h3 class="ksec" style="margin:6px 0 0">진행</h3><div class="tinfo">${rows.map(([l,v],i)=>`<div class="l"><b>${i+1}</b>${l}</div><div class="v">${v}</div>`).join("")}</div>`,
+    [...(c?[["고객정보","gocust",()=>{openCustPopup(c,()=>{});return true}]]:[]),...(k?[["계약정보","",()=>{setTimeout(()=>mobCtrInfo(k),0)}]]:[]),
+     ...(c&&(c.phone||c.phone2)?[["문자","",()=>{smsDlg({c,vars:{방문일:smsDate(j.visit_date),시간:j.visit_time||"",기사:whoOf(j).replace(/\s*·\s*/g,", "),연락처:((j.techs||[]).map(id=>staff.find(x=>x.user_id===id)).find(x=>x&&String(x.phone||"").trim())||{}).phone||"",제품:[(j.product||{}).product,(j.product||{}).size].filter(Boolean).join(" ")},ref_type:"job",ref_id:j.id,tpl:j.visit_date&&j.status!=="완료"?"방문 안내":j.status==="완료"&&j.kind==="install"?"설치 완료":""});return true}]]:[]),["닫기"]])}
 function mobCtrInfo(k){const c=custById(k.customer_id);if(!c)return;const E=v=>v?esc(v):`<span class="mapt">(없음)</span>`;const s=payStat(k);
   const ph=[c.phone,c.phone2].filter(Boolean);const addr=c.address||"";const ij=installOf(k);const idt=ij&&(ij.done_date||ij.visit_date);
   const prod=[[k.product,k.size].filter(Boolean).join(" "),k.serial&&"SN "+k.serial,k.wash_added&&"수압식 추가"].filter(Boolean).join(" · ");
@@ -2078,6 +2084,8 @@ function renderPaySec(k){
 }
 
 /* ================= A/S관리 (엑셀 A/S 관리대장 양식 · 계약관리와 같은 틀) ================= */
+/* 영업 전용 계정은 A/S 접수·일정을 보지 않음 */
+function noAsForMe(){return !!me&&me.role==="sales"&&!isOffice()&&!meHas("tech")}
 function asLike(j){return j.kind==="as"||j.kind==="move"||j.kind==="etc"}
 function hasAsx(){return jobs.some(j=>"trip_fee" in j)}
 function hasDet(){return jobs.some(j=>"det_qty" in j)}
@@ -5057,6 +5065,7 @@ function techPaySec(j){const box=document.getElementById("jpSec");if(!box)return
   const up=()=>{const v=m.value;l.textContent=v==="카드"?"카드사명":v==="현금"?"입금자명":"카드사명 / 입금자명";n.placeholder=v==="카드"?"예: 삼성카드":v==="현금"?"예: 홍길동":v==="미수"?"":"결제방법을 먼저 고르세요";n.disabled=v==="미수";if(v==="카드")n.setAttribute("list","cardList");else n.removeAttribute("list")};m.onchange=up;up();m.addEventListener("change",()=>m.classList.toggle("tfill",!!m.value));m.classList.toggle("tfill",!!m.value);
   return{tech:true,pend:[],rows:()=>[],get:()=>({method:m.value,name:n.value.trim(),memo:document.getElementById("tpMemo").value.trim(),rowId:one?one.id:null,multi:lock})}}
 function jobDlg(j,c,kind,tpl,preset){
+  if(j&&!tpl&&isMob()&&noAsForMe())return mobJobInfo(j,c||custById(j.customer_id));
   let wantCtr=false;if(kind==="ctr"){wantCtr=true;kind="as"}
   /* 신규접수에는 '설치'가 없음 (설치는 계약으로 접수) */
   if(!j&&!tpl&&kind==="install"){wantCtr=true;kind="as"}
