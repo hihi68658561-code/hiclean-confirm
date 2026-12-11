@@ -170,6 +170,7 @@ input.skwarn{border-color:#f59f00!important;background:#fff9db!important}
 .liblist{display:grid;gap:8px;padding:12px 20px 20px;max-width:1100px}.libit{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .libic{font-size:26px;flex:none}.libb{flex:1;min-width:0;display:grid;gap:3px}.libt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.libm{margin:0;font-size:13px;white-space:pre-wrap;color:#444}.liba{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:760px){.libit{flex-wrap:wrap}.liba{width:100%;justify-content:flex-start}.liblist{padding:10px 12px}}
+table[aria-label="내 DB 지역별"] tbody td{cursor:pointer}
 .htbl{width:100%;border-collapse:collapse;font-size:14px}.htbl th,.htbl td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .htbl thead th{font-size:12.5px;font-weight:500;color:var(--mute);border-bottom:1px solid var(--line);padding-top:4px}.htbl th:first-child,.htbl td:first-child{text-align:left}
 .htbl tbody th{font-weight:600}.htbl tr.tot th,.htbl tr.tot td{border-bottom:0;background:#f8f9fb}.htbl tbody tr:not(.tot):hover th,.htbl tbody tr:not(.tot):hover td{background:#f5f8fc}
@@ -1151,14 +1152,15 @@ function mobLeads(){const td=today();if(!ui.mlm)ui.mlm=thisMonth();if(!ui.mlk||!
   const M=all.filter(l=>l.recv_date&&l.recv_date>=m0&&l.recv_date<m1);const isOrd=l=>l.status==="오더"||!!l.customer_id;
   /* 미배정 = 영업담당이 정해지지 않은 상담 (월과 상관없이 전부) */
   const noSal=l=>!l.sales&&!String(l.sales_name||"").trim();const sets={unasg:all.filter(l=>noSal(l)&&l.status!=="종결"&&!isOrd(l)),open:M.filter(l=>leadOpen(l)&&!noSal(l)),ord:M.filter(isOrd),all:M};
-  const LT={오더:"s2",종결:"s4",방문:"s1",관리:"s1",미수:"neg"};const srcs=[...new Set(sets[ui.mlk].map(l=>l.source||"").filter(Boolean))];if(ui.mls&&!srcs.includes(ui.mls))ui.mls="";
+  const RG=ui.mlreg;const RGL={n:"배정",o:"오더",m:"관리",e:"종결"};if(RG)sets.reg=M.filter(l=>l.sales===me.id&&leadRegOk(l,RG));const KK=RG?"reg":ui.mlk;
+  const LT={오더:"s2",종결:"s4",방문:"s1",관리:"s1",미수:"neg"};const srcs=[...new Set(sets[KK].map(l=>l.source||"").filter(Boolean))];if(ui.mls&&!srcs.includes(ui.mls))ui.mls="";
   view().innerHTML=`<div class="m-body"><div class="m-sb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mlQ" type="search" autocomplete="off" placeholder="업장명·대표자·연락처 찾기" aria-label="상담 검색" value="${esc(ui.mlq||"")}"></div>
     <div class="m-mon"><button type="button" data-mlm="-1" aria-label="지난달">‹</button><b>${y}년 ${m}월</b><button type="button" data-mlm="1" aria-label="다음 달">›</button></div>
-    <div class="m-sum">${[["unasg","미배정","r"],["open","진행중",""],["ord","오더",""],["all","전체",""]].map(([k,l,c])=>`<button type="button" class="${ui.mlk===k?"on":""} ${c}" data-mlk="${k}"><b>${sets[k].length}</b>${l}</button>`).join("")}</div>
-    <div class="m-chips m-kc"><button type="button" class="${!ui.mls?"on":""}" data-mls="">전체 ${sets[ui.mlk].length}</button>${srcs.map(x=>`<button type="button" class="${ui.mls===x?"on":""}" data-mls="${esc(x)}">${esc(x)} ${sets[ui.mlk].filter(l=>l.source===x).length}</button>`).join("")}</div>
-    <p class="mapt" style="margin:-2px 2px 8px">${ui.mlk==="unasg"?"영업담당이 없는 상담 (월과 상관없이 전부)":`${m}월 전환율 ${M.length?Math.round(sets.ord.length*100/M.length):0}% (${sets.ord.length}/${M.length})`}</p><div id="mlL"></div></div><button type="button" class="m-fab" id="mlNew">＋ 상담 등록</button>`;
+    <div class="m-sum">${[["unasg","미배정","r"],["open","진행중",""],["ord","오더",""],["all","전체",""]].map(([k,l,c])=>`<button type="button" class="${!RG&&ui.mlk===k?"on":""} ${c}" data-mlk="${k}"><b>${sets[k].length}</b>${l}</button>`).join("")}</div>
+    <div class="m-chips m-kc">${RG?`<button type="button" class="on" id="mlRgX">내 DB · ${esc(RG.r==="합계"?"전 지역":RG.r)} ${RGL[RG.c]||""} ${sets.reg.length} ✕</button>`:""}<button type="button" class="${!RG&&!ui.mls?"on":""}" data-mls="">전체 ${sets[KK].length}</button>${srcs.map(x=>`<button type="button" class="${ui.mls===x?"on":""}" data-mls="${esc(x)}">${esc(x)} ${sets[KK].filter(l=>l.source===x).length}</button>`).join("")}</div>
+    <p class="mapt" style="margin:-2px 2px 8px">${RG?`${m}월 내 DB 중 ${esc(RG.r==="합계"?"전 지역":RG.r)} ${RGL[RG.c]||""} 건 (✕를 누르면 해제)`:ui.mlk==="unasg"?"영업담당이 없는 상담 (월과 상관없이 전부)":`${m}월 전환율 ${M.length?Math.round(sets.ord.length*100/M.length):0}% (${sets.ord.length}/${M.length})`}</p><div id="mlL"></div></div><button type="button" class="m-fab" id="mlNew">＋ 상담 등록</button>`;
   const q=document.getElementById("mlQ");
-  const draw=()=>{ui.mlq=q.value;const qq=csN(q.value.trim());let list=qq?all:sets[ui.mlk].filter(l=>!ui.mls||l.source===ui.mls);
+  const draw=()=>{ui.mlq=q.value;const qq=csN(q.value.trim());let list=qq?all:sets[KK].filter(l=>!ui.mls||l.source===ui.mls);
     if(qq)list=list.filter(l=>csN([l.biz_name,l.ceo,l.phone,l.contact_phone,l.contact_name,l.address,l.org,l.branch].join(" ")).includes(qq));
     list=list.slice().sort((a,b)=>String(b.recv_date||"").localeCompare(String(a.recv_date||"")));const n=list.length;list=list.slice(0,150);
     document.getElementById("mlL").innerHTML=(qq?`<p class="mapt" style="margin:0 2px 8px">검색 결과 ${n}건 (전체 기간)</p>`:"")+list.map((l,i)=>{const ph=l.phone||l.contact_phone||"";const st=l.status||"없음";const dueL=leadOpen(l)&&l.next_date&&l.next_date<=td;
@@ -1171,9 +1173,10 @@ function mobLeads(){const td=today();if(!ui.mlm)ui.mlm=thisMonth();if(!ui.mlk||!
     document.querySelectorAll("#mlL [data-ml]").forEach(b=>b.onclick=()=>{const l=all.find(x=>x.id===b.dataset.ml);if(l)leadDlg(l)});
     document.querySelectorAll("#mlL [data-mlsms]").forEach(b=>b.onclick=()=>{const l=list[+b.dataset.mlsms];const c=l.customer_id&&custById(l.customer_id);smsDlg({c:c||{name:l.biz_name||"",ceo:l.ceo||"",phone:l.phone||l.contact_phone||""}})})};
   q.addEventListener("input",draw);draw();
-  view().querySelectorAll("[data-mlk]").forEach(b=>b.onclick=()=>{ui.mlk=b.dataset.mlk;ui.mls="";q.value="";ui.mlq="";mobLeads()});
-  view().querySelectorAll("[data-mls]").forEach(b=>b.onclick=()=>{ui.mls=b.dataset.mls;mobLeads()});
-  view().querySelectorAll("[data-mlm]").forEach(b=>b.onclick=()=>{const [yy,mm]=ui.mlm.split("-").map(Number);const d=new Date(yy,mm-1+Number(b.dataset.mlm),1);ui.mlm=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");mobLeads()});
+  {const x=document.getElementById("mlRgX");if(x)x.onclick=()=>{ui.mlreg=null;mobLeads()}}
+  view().querySelectorAll("[data-mlk]").forEach(b=>b.onclick=()=>{ui.mlreg=null;ui.mlk=b.dataset.mlk;ui.mls="";q.value="";ui.mlq="";mobLeads()});
+  view().querySelectorAll("[data-mls]").forEach(b=>b.onclick=()=>{if(b.dataset.mls==="")ui.mlreg=null;ui.mls=b.dataset.mls;mobLeads()});
+  view().querySelectorAll("[data-mlm]").forEach(b=>b.onclick=()=>{const [yy,mm]=ui.mlm.split("-").map(Number);const d=new Date(yy,mm-1+Number(b.dataset.mlm),1);ui.mlm=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");ui.mlreg=null;mobLeads()});
   document.getElementById("mlNew").onclick=()=>leadDlg(null)}
 /* ----- 모바일: 문자 ----- */
 async function mobSms(){if(ui.msp===undefined)ui.msp=1;if(!ui.msm2)ui.msm2=thisMonth();if(!ui.msk2)ui.msk2="all";if(ui.mst2===undefined)ui.mst2="";
@@ -2541,6 +2544,12 @@ const regOrder=r=>{const i=(typeof AS_REG!=="undefined"?AS_REG:[]).findIndex(x=>
 /* l 목록 → {key:{n(배정),o(오더),m(관리),e(종결),u(미배정),t(합계)}} */
 function leadAgg(list,keyFn){const M=new Map();list.forEach(l=>{const k=keyFn(l);const o=M.get(k)||{n:0,o:0,m:0,e:0,u:0,t:0};o.t++;
   if(leadNoSal(l))o.u++;else o.n++;if(leadIsOrd(l))o.o++;else if(l.status==="종결")o.e++;else if(l.status==="관리")o.m++;M.set(k,o)});return M}
+function leadRegOk(l,g){if(!g)return true;if(g.r!=="합계"&&regShort(l.address)!==g.r)return false;const c=g.c;return c==="n"?!leadNoSal(l):c==="o"?leadIsOrd(l):c==="e"?!leadIsOrd(l)&&l.status==="종결":c==="m"?!leadIsOrd(l)&&l.status==="관리":c==="u"?leadNoSal(l):true}
+/* 홈의 ‘내 DB 지역별’ 숫자를 누르면 DB관리에서 그 지역·그 칸 건만 (PC·모바일 공통) */
+document.addEventListener("click",e=>{const td=e.target.closest('table[aria-label="내 DB 지역별"] tbody td');if(!td)return;const tr=td.parentElement;const r=((tr.querySelector("th")||{}).textContent||"").trim();if(!r)return;
+  const c=["n","o","m","e"][[...tr.querySelectorAll("td")].indexOf(td)];if(!c)return;e.preventDefault();
+  if(isMob()){Object.assign(ui,{mlm:thisMonth(),mlreg:{r,c},mls:"",mlq:"",view:"leads",_fresh:true});return render()}
+  Object.assign(ui,{lm:thisMonth(),lall:false,lkpi:"",lrow:"",lsrc:"",lq:"",lsal:staffName(me.id)||me.name||"",lsalo:false,lreg:{r,c},view:"leads",_fresh:true});render()});
 function leadAggTable(M,title,cols,sortFn,cap,lab,cls){const rows=[...M.entries()].sort(sortFn);const tot={n:0,o:0,m:0,e:0,u:0,t:0};rows.forEach(([,o])=>Object.keys(tot).forEach(k=>tot[k]+=o[k]));
   const L=Object.assign({n:"배정",o:"오더",m:"관리",e:"종결",u:"미배정",t:"합계"},lab||{});const v=x=>x?x:`<span class="mapt">0</span>`;
   return `<table class="${cls||"sumt salt lsum2 lagg"}" aria-label="${esc(cap||title)}"><thead><tr><th>${esc(title)}</th>${cols.map(c=>`<th>${L[c]}</th>`).join("")}</tr></thead><tbody>
@@ -2571,7 +2580,7 @@ function renderLeadView0(){
   const salT=`<table class="sumt salt lsum2" aria-label="영업담당별 집계"><thead><tr><th>영업담당</th><th>배정</th><th>오더</th><th>전환율</th></tr></thead><tbody>
     ${salRows.map(([k,o])=>`<tr class="${ui.lsal===k?"on":""}"><th>${esc(k)}</th>${sc(k,false,o.n)}${sc(k,true,o.o)}<td>${pct(o.o,o.n)}</td></tr>`).join("")||`<tr><td colspan="4" class="mapt">접수 건이 없습니다.</td></tr>`}
     <tr><th>합계</th>${sc("",false,`<b>${mon.length}</b>`)}${sc("*",true,`<b>${ord.length}</b>`)}<td><b>${pct(ord.length,mon.length)}</b></td></tr></tbody></table>`;
-  const regOk=l=>{const g=ui.lreg;if(!g)return true;if(g.r!=="합계"&&regShort(l.address)!==g.r)return false;const c=g.c;return c==="n"?!leadNoSal(l):c==="o"?leadIsOrd(l):c==="e"?!leadIsOrd(l)&&l.status==="종결":c==="m"?!leadIsOrd(l)&&l.status==="관리":c==="u"?leadNoSal(l):true};
+  const regOk=l=>leadRegOk(l,ui.lreg);
   let list=src.filter(l=>regOk(l)&&(!ui.lsal||ui.lsal==="*"||salOf(l)===ui.lsal)&&(!ui.lsalo||isOrd(l))&&(ui.lrow===""||ui.lrow==="*"||stOf(l)===(ui.lrow==="(미정)"?"":ui.lrow))&&(ui.lsrc===""||ui.lsrc==="*"||(l.source||"")===(ui.lsrc==="(없음)"?"":ui.lsrc))
     &&(!qq||[l.biz_name,l.ceo,l.phone,l.contact_phone,l.contact_name,l.address,l.org,l.branch,l.receiver,l.sales_name,staffName(l.sales),l.note,...leadCons(l).map(c=>c.t)].join(" ").toLowerCase().replace(/-/g,"").includes(qq)));
   const S=leadGetSort();const cache=new Map();const v=(l)=>{if(!cache.has(l))cache.set(l,leadSortVal(S.c,l));return cache.get(l)};
