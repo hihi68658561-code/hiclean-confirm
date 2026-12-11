@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261211071644">
+<meta name="hc-build" content="20261211071750">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1036,7 +1036,7 @@ function mobAsm(){_instMap=null;if(!ui.am)ui.am=thisMonth();if(!ui.mak||!["open"
   const nb=document.getElementById("maNew");if(nb)nb.onclick=()=>jobDlg(null,null,"as")}
 /* 모바일 당월리스트: 계약 요약 카드 (A/S 작업 모바일 화면과 같은 틀) */
 /* 모바일 영업: 설치 작업을 눌렀을 때 간단 보기 (계약 간단 보기와 같은 틀) */
-/* 모바일 신규접수(사무실 외): 고객정보 표 + 접수일·접수 내용·사진만 */
+/* 신규접수(사무실 외, PC·모바일): 고객정보 표 + 접수일·접수 내용·사진만 */
 function jobLite(j,c,p){const jf=document.getElementById("jf");if(!jf)return;jf.classList.add("jlite");
   const w=document.getElementById("jcWrap");if(w&&c){const btn=w.querySelector("#jcChange");const pr=[p.product,p.size,p.serial&&"SN "+p.serial].filter(Boolean).join(" · ");
     w.innerHTML=custInfoBox(c,[["제품명",pr?esc(pr):`<span class="mapt">(없음)</span>`]]);if(btn){btn.style.justifySelf="start";w.querySelector(".dsum").appendChild(btn)}}
@@ -5233,7 +5233,7 @@ function jobDlg(j,c,kind,tpl,preset){
   {const jf0=document.getElementById("jf");const pT=jf0&&jf0.querySelector('[name="paid_type"]');if(pT&&!pT.disabled)pT.addEventListener("change",()=>{if(pT.value!=="무상")return;["trip_fee","part_fee","cost"].forEach(n=>{const e=jf0.querySelector(`[name="${n}"]`);if(e&&e.value){e.value="";e.dispatchEvent(new Event("input",{bubbles:true}))}})})}
   const jpS=ui.noJPay?null:(tm&&can&&asLike(j)&&!jpaysOf(j).length&&!asLegacyRow(j)?techPaySec(j):jpSec(j,can,isNew));
   if(tm)techLayout(j,c);
-  if(isNew&&!tpl&&isMob()&&!isOffice())jobLite(j,c,p);
+  if(isNew&&!tpl&&!isOffice())jobLite(j,c,p);
   /* 중고구매 체크하면 설치일 비움 */
   (()=>{const jf=document.getElementById("jf");const u=jf&&jf.querySelector('[name="as_used"]'),d=jf&&jf.querySelector('[name="as_idate"]');if(!u||!d||u.disabled)return;
     u.addEventListener("change",()=>{if(u.checked){d.dataset.prev=d.value;d.value="";d.readOnly=true}else{d.readOnly=false;if(d.dataset.prev)d.value=d.dataset.prev}})})();
