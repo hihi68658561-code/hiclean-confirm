@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261211055438">
+<meta name="hc-build" content="20261211055539">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -178,6 +178,7 @@ table[aria-label="내 DB 지역별"] tbody td{cursor:pointer}
 .m-rv{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:2px 0;text-align:left;font:inherit;cursor:pointer}.m-rv>span:first-child{display:grid;gap:2px}.m-rv small{color:var(--mute);font-size:12.5px}.m-rv b.neg{font-size:20px}
 .m-rvs{display:grid;gap:4px;text-align:right}.m-rvs em{font-style:normal;font-size:13px;color:var(--mute)}.m-rvs em b{color:var(--ink,#222);margin-left:4px}.m-rvs em.r b{color:#c92a2a}
 .abl{display:flex;flex-wrap:wrap;gap:6px}
+.m-rf{margin-left:auto;width:36px;height:36px;flex:0 0 36px;border-radius:50%;border:1.5px solid #c9d8ee;background:#fff;color:#1f5fae;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}.m-rf svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.m-rf.spin svg{animation:mrfs .6s linear infinite}@keyframes mrfs{to{transform:rotate(360deg)}}.m-rf+.m-ver{margin-left:8px!important}
 .rled{width:100%}.rled th,.rled td{font-size:14px!important;padding:8px 4px!important;white-space:normal!important;word-break:keep-all}.rled .num{white-space:nowrap!important}.rled tfoot th{border-top:1px solid #d5dbe5;background:#f5f7fb}.rltot{display:flex;justify-content:space-between;align-items:baseline;padding:8px 4px;border-bottom:1px solid #d5dbe5;font-size:14px}.rltot b{font-size:16px}
 .mobsw[hidden]{display:none}
 .mback{display:none}
@@ -865,7 +866,8 @@ function mobChrome(tabs,NS){
   if(!tab){tab=document.createElement("nav");tab.id="mtab";tab.className="m-tab";tab.setAttribute("aria-label","아래 메뉴");document.body.appendChild(tab)}
   const logo=(document.querySelector(".top .logo")||{}).src||"";
   const ttl=["home","cust","sched","mmore"].includes(ui.view)?"업무관리":String((NS&&NS[ui.view==="schedpc"?"sched":ui.view])||"업무관리").replace("<br>"," ");
-  top.innerHTML=`<img src="${logo}" alt="하이클린"><b>${ttl}</b><div class="m-ver" role="group" aria-label="화면 보기"><button type="button" data-ver="pc">PC</button><button type="button" class="on" aria-pressed="true">모바일</button></div>`;
+  top.innerHTML=`<img src="${logo}" alt="하이클린"><b>${ttl}</b><button type="button" class="m-rf" id="mRf" aria-label="새로고침" title="새로고침"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><div class="m-ver" role="group" aria-label="화면 보기"><button type="button" data-ver="pc">PC</button><button type="button" class="on" aria-pressed="true">모바일</button></div>`;
+  top.querySelector("#mRf").onclick=e=>{const b=e.currentTarget;b.classList.add("spin");b.disabled=true;setTimeout(()=>location.reload(),150)};
   top.querySelector("[data-ver=pc]").onclick=()=>setVer("pc");
   const cur=["home","cust","sched"].includes(ui.view)?ui.view:"mmore";
   const T=[["home","홈"],["cust","고객"],["sched","일정"],["mmore","더보기"]];
