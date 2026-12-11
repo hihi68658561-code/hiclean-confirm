@@ -1905,7 +1905,7 @@ function renderCtrView0(){
   const TY=me.role==="sales"?["구매","무료체험","추가설치"]:[...CTYPES.filter(t=>t!=="양도"),"추가설치"];/* 양도는 집계에서 뺌 */
   const sumT=`<table class="sumt" aria-label="${esc(ui.cm)} 계약 집계"><thead><tr><th></th>${TY.map(t=>`<th>${t}</th>`).join("")}<th>합계</th></tr></thead><tbody>
     ${CROWS.map(([r,l])=>`<tr class="${r==="unpaid"?"open":""}"><th>${l}</th>${[...TY,""].map(t=>`<td class="cl ${ui.crow===r&&ui.cct===t?"on":""}" data-r="${r}" data-t="${t}">${cnt(r,t)}</td>`).join("")}</tr>`).join("")}
-    <tr><th>합계</th>${[...TY,""].map(t=>`<td class="cl ${ui.crow===""&&ui.cct===t?"on":""}" data-r="" data-t="${t}"><b>${cnt("",t)}</b></td>`).join("")}</tr></tbody></table>`;
+    <tr><th>합계</th>${[...TY,""].map(t=>`<td class="cl ${ui.crow===""&&ui.cct===t&&t!==""?"on":""}" data-r="" data-t="${t}"><b>${cnt("",t)}</b></td>`).join("")}</tr></tbody></table>`;
   const cols=xSplitCols(getCols());const lab=Object.fromEntries(CCOLS.map(c=>[c[0],c[1]]));
   const shown=list.slice(0,ui.xAll?1e9:500);
   /* 묶음별 소계 줄 (진한 초록) */
@@ -2181,7 +2181,7 @@ function renderAsView0(){
   const ptKey=t=>t===""?"미정":t;
   const sumT=`<table class="sumt" aria-label="${esc(ui.am)} A/S 집계"><thead><tr><th></th>${APT.map(t=>`<th>${aptLab(t)}</th>`).join("")}<th>합계</th></tr></thead><tbody>
     ${ASTAT.map(([r,l])=>`<tr class="${r==="unpaid"?"open":""}"><th>${l}</th>${[...APT.map(ptKey),"*"].map(t=>`<td class="cl ${ui.arow===r&&(ui.apt||"*")===t?"on":""}" data-r="${r}" data-t="${t}">${cnt(r,t==="*"?null:t==="미정"?"":t)}</td>`).join("")}</tr>`).join("")}
-    <tr><th>합계</th>${[...APT.map(ptKey),"*"].map(t=>`<td class="cl ${ui.arow===""&&(ui.apt||"*")===t?"on":""}" data-r="" data-t="${t}"><b>${cnt("",t==="*"?null:t==="미정"?"":t)}</b></td>`).join("")}</tr></tbody></table>`;
+    <tr><th>합계</th>${[...APT.map(ptKey),"*"].map(t=>`<td class="cl ${ui.arow===""&&(ui.apt||"*")===t&&t!=="*"?"on":""}" data-r="" data-t="${t}"><b>${cnt("",t==="*"?null:t==="미정"?"":t)}</b></td>`).join("")}</tr></tbody></table>`;
   const cols=getCols("as");const shown=list.slice(0,ui.xAll?1e9:500);
   const tot={cost:0,trip:0,pfee:0,unpaid:0,card:0,cash:0};shown.forEach(x=>{tot.cost+=x.m.cost;tot.trip+=Number(x.j.trip_fee||0);tot.pfee+=Number(x.j.part_fee||0);tot.unpaid+=x.m.unpaid;tot.card+=x.m.card;tot.cash+=x.m.cash});
   const label=[ui.akpi&&KPI[ui.akpi]?KPI[ui.akpi][0]:"",ui.arow?ASTAT.find(y=>y[0]===ui.arow)[1]:"",ui.apt].filter(Boolean).join(" · ");
@@ -2553,7 +2553,7 @@ function renderLeadView0(){
   const salRows=[...salM.entries()].sort((a,b)=>(a[0]==="(미배정)")-(b[0]==="(미배정)")||b[1].n-a[1].n||KO.compare(a[0],b[0]));if(ui.lsal&&ui.lsal!=="*"&&!salM.has(ui.lsal))ui.lsal="";if(!ui.lsal)ui.lsalo=false;
   /* 칸을 누르면: 배정 = 그 담당자 전체, 오더 = 그 담당자의 오더 건만. 같은 칸을 한 번 더 누르면 풀림 */
   const salOn=(k,o)=>ui.lsal===k&&!!ui.lsalo===o;
-  const sc=(k,o,v)=>`<td class="cl ${salOn(k,o)?"on":""}" data-sal="${esc(k)}" data-so="${o?1:0}" role="button" tabindex="0" title="${o?"오더 건만 보기":"배정 건 모두 보기"}">${v}</td>`;
+  const sc=(k,o,v)=>`<td class="cl ${salOn(k,o)&&(k||o)?"on":""}" data-sal="${esc(k)}" data-so="${o?1:0}" role="button" tabindex="0" title="${o?"오더 건만 보기":"배정 건 모두 보기"}">${v}</td>`;
   const pct=(o,n)=>n?Math.round(o*100/n)+"%":"-";
   const salT=`<table class="sumt salt lsum2" aria-label="영업담당별 집계"><thead><tr><th>영업담당</th><th>배정</th><th>오더</th><th>전환율</th></tr></thead><tbody>
     ${salRows.map(([k,o])=>`<tr class="${ui.lsal===k?"on":""}"><th>${esc(k)}</th>${sc(k,false,o.n)}${sc(k,true,o.o)}<td>${pct(o.o,o.n)}</td></tr>`).join("")||`<tr><td colspan="4" class="mapt">접수 건이 없습니다.</td></tr>`}
