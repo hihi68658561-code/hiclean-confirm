@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261211071750">
+<meta name="hc-build" content="20261211072411">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1035,7 +1035,7 @@ function mobAsm(){_instMap=null;if(!ui.am)ui.am=thisMonth();if(!ui.mak||!["open"
   view().querySelectorAll("[data-mam]").forEach(b=>b.onclick=()=>{const dd=new Date(y,m-1+Number(b.dataset.mam),1);ui.am=dd.getFullYear()+"-"+String(dd.getMonth()+1).padStart(2,"0");mobAsm()});
   const nb=document.getElementById("maNew");if(nb)nb.onclick=()=>jobDlg(null,null,"as")}
 /* 모바일 당월리스트: 계약 요약 카드 (A/S 작업 모바일 화면과 같은 틀) */
-/* 모바일 영업: 설치 작업을 눌렀을 때 간단 보기 (계약 간단 보기와 같은 틀) */
+/* 영업(PC·모바일): 설치 작업을 눌렀을 때 간단 보기 (계약 간단 보기와 같은 틀) */
 /* 신규접수(사무실 외, PC·모바일): 고객정보 표 + 접수일·접수 내용·사진만 */
 function jobLite(j,c,p){const jf=document.getElementById("jf");if(!jf)return;jf.classList.add("jlite");
   const w=document.getElementById("jcWrap");if(w&&c){const btn=w.querySelector("#jcChange");const pr=[p.product,p.size,p.serial&&"SN "+p.serial].filter(Boolean).join(" · ");
@@ -5098,7 +5098,7 @@ function techPaySec(j){const box=document.getElementById("jpSec");if(!box)return
   const up=()=>{const v=m.value;l.textContent=v==="카드"?"카드사명":v==="현금"?"입금자명":"카드사명 / 입금자명";n.placeholder=v==="카드"?"예: 삼성카드":v==="현금"?"예: 홍길동":v==="미수"?"":"결제방법을 먼저 고르세요";n.disabled=v==="미수";if(v==="카드")n.setAttribute("list","cardList");else n.removeAttribute("list")};m.onchange=up;up();m.addEventListener("change",()=>m.classList.toggle("tfill",!!m.value));m.classList.toggle("tfill",!!m.value);
   return{tech:true,pend:[],rows:()=>[],get:()=>({method:m.value,name:n.value.trim(),memo:document.getElementById("tpMemo").value.trim(),rowId:one?one.id:null,multi:lock})}}
 function jobDlg(j,c,kind,tpl,preset){
-  if(j&&!tpl&&isMob()&&noAsForMe())return mobJobInfo(j,c||custById(j.customer_id));
+  if(j&&!tpl&&noAsForMe())return mobJobInfo(j,c||custById(j.customer_id));
   let wantCtr=false;if(kind==="ctr"){wantCtr=true;kind="as"}
   /* 신규접수에는 '설치'가 없음 (설치는 계약으로 접수) */
   if(!j&&!tpl&&kind==="install"){wantCtr=true;kind="as"}
