@@ -175,6 +175,7 @@ input.skwarn{border-color:#f59f00!important;background:#fff9db!important}
 .htbl tbody th{font-weight:600}.htbl tr.tot th,.htbl tr.tot td{border-bottom:0;background:#f8f9fb}.htbl tbody tr:not(.tot):hover th,.htbl tbody tr:not(.tot):hover td{background:#f5f8fc}
 .m-rv{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:2px 0;text-align:left;font:inherit;cursor:pointer}.m-rv>span:first-child{display:grid;gap:2px}.m-rv small{color:var(--mute);font-size:12.5px}.m-rv b.neg{font-size:20px}
 .m-rvs{display:grid;gap:4px;text-align:right}.m-rvs em{font-style:normal;font-size:13px;color:var(--mute)}.m-rvs em b{color:var(--ink,#222);margin-left:4px}.m-rvs em.r b{color:#c92a2a}
+.abl{display:flex;flex-wrap:wrap;gap:6px}
 .mobsw[hidden]{display:none}
 .mback{display:none}
 @media (max-width:760px){.body.mdet>aside{display:none}.body.mdet>.mback{display:flex;align-items:center;gap:10px;position:fixed;top:0;left:0;right:0;height:50px;padding:0 12px;z-index:61;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.06)}
@@ -5422,6 +5423,41 @@ function renderDeleteView(){
 const BACKUP_TABLES=[["customers","고객"],["contracts","계약"],["payments","계약 입금"],["jobs","작업(설치·AS)"],["job_payments","AS 입금"],["leads","상담(DB)"],["customer_files","고객 파일 목록"],["customer_grades","고객 등급"],
   ["sink_orders","싱크대 발주"],["sink_prices","싱크대 발주 금액"],["sink_price_list","싱크대 단가표"],["stock_units","제품 재고"],["stock_targets","재고 목표"],["stock_settings","재고 설정"],["wash_moves","수압식 이동"],
   ["schedule_notes","일정 메모"],["notices","공지"],["sms_logs","문자 기록"],["sms_templates","문자 문구"],["recv_cases","채권"],["recv_logs","채권 기록"],["staff","직원"],["settings","설정"]];
+/* 설정 > 매일 자동 백업 (관리자) */
+async function autoBackupBox(box){if(!box)return;const {data:info,error}=await sb.rpc("backup_info",{p_reset:false});
+  if(error){box.innerHTML=`<p class="mapt">매일 자동 백업을 쓰려면 ① Edge Function <b>daily-backup</b> 배포 ② Supabase SQL Editor에서 <b>phase1zz8.sql</b> 실행이 필요합니다.</p>`;return}
+  if(!info||!info.token){box.innerHTML=`<p class="mapt">자동 백업 설정을 읽지 못했습니다. phase1zz8.sql 실행 여부를 확인하세요.</p>`;return}
+  const fnUrl=`${SB_URL}/functions/v1/daily-backup`;
+  const {data:ls}=await sb.storage.from("backups").list("daily",{limit:100,sortBy:{column:"name",order:"desc"}});
+  const files=(ls||[]).filter(f=>f.name.endsWith(".xlsx")).sort((a,b)=>b.name.localeCompare(a.name));
+  const dOf=n=>(n.match(/(\d{4}-\d{2}-\d{2})/)||[])[1]||"";
+  box.innerHTML=`<p class="mapt" style="margin:0 0 8px">매일 새벽 3시에 전체 자료(사진 제외)를 엑셀로 만들어 <b>30일치</b>를 보관합니다. 마지막 백업: <b>${info.last_at?esc(fmtDT(info.last_at)):"아직 없음"}</b>${info.last_rows?` · ${Number(info.last_rows).toLocaleString()}건`:""}</p>
+    <div class="actions" style="justify-content:flex-start;margin-bottom:8px"><button type="button" class="btn" id="abNow">지금 백업 만들기</button><span class="mapt" id="abSt"></span></div>
+    <div class="abl">${files.slice(0,30).map(f=>`<button type="button" class="chip" data-abf="${esc(f.name)}" title="내려받기">⬇ ${esc(ymd2(dOf(f.name))||f.name)}${f.metadata&&f.metadata.size?` · ${(f.metadata.size/1048576).toFixed(1)}MB`:""}</button>`).join("")||'<span class="mapt">아직 만들어진 백업이 없습니다. 내일 새벽부터 쌓이며, 지금 만들어 볼 수도 있습니다.</span>'}</div>
+    <h4 style="margin:14px 0 6px;font-size:14px">사무실 PC에 매일 자동 저장</h4>
+    <p class="mapt" style="margin:0 0 8px">사무실 PC에서 아래 설치 파일을 한 번 실행하면, 평일 오전 10시마다(그때 꺼져 있었으면 켜지는 대로) 최신 백업을 <b>C:\\HicleanBackup</b> 폴더에 저장합니다. 1년 지난 파일은 PC에서 자동으로 지웁니다. 설치 파일에는 연결 키가 들어 있으니 다른 사람에게 보내지 마세요.</p>
+    <div class="actions" style="justify-content:flex-start"><button type="button" class="btn pri" id="abPc">PC 설치 파일 받기</button><button type="button" class="btn danger" id="abReset">연결 키 새로 만들기</button></div>`;
+  box.querySelectorAll("[data-abf]").forEach(b=>b.onclick=async()=>{const {data,error}=await sb.storage.from("backups").createSignedUrl("daily/"+b.dataset.abf,120,{download:`하이클린_자동백업_${dOf(b.dataset.abf)}.xlsx`});if(error)return toast("내려받지 못했습니다: "+error.message);const a=document.createElement("a");a.href=data.signedUrl;document.body.appendChild(a);a.click();a.remove()});
+  document.getElementById("abNow").onclick=async e=>{const b=e.currentTarget,st=document.getElementById("abSt");b.disabled=true;st.textContent="만드는 중… (1분 정도 걸릴 수 있습니다)";
+    const {data,error}=await sb.functions.invoke("daily-backup",{body:{action:"run"}});b.disabled=false;
+    if(error){let m="";try{m=(await error.context.json()).error}catch(_){}st.textContent="";return toast("백업을 만들지 못했습니다: "+(m||error.message))}
+    toast(`백업을 만들었습니다 (${Number(data.rows||0).toLocaleString()}건)`);autoBackupBox(box)};
+  document.getElementById("abReset").onclick=async()=>{if(!(await askConfirm("연결 키를 새로 만들까요?\n이미 설치한 PC는 설치 파일을 새로 받아 다시 실행해야 합니다.")))return;const r=await sb.rpc("backup_info",{p_reset:true});if(r.error)return toast("바꾸지 못했습니다: "+r.error.message);toast("새 키를 만들었습니다");autoBackupBox(box)};
+  document.getElementById("abPc").onclick=()=>{
+    const ps=["$ErrorActionPreference='Stop'","$dir='C:\\HicleanBackup'","New-Item -ItemType Directory -Force -Path $dir | Out-Null","$log=Join-Path $dir 'backup_log.txt'",
+      "$name='hiclean_backup_'+(Get-Date -Format 'yyyy-MM-dd')+'.xlsx'","$out=Join-Path $dir $name",
+      "try { [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12",
+      `  Invoke-WebRequest -UseBasicParsing -Uri '${fnUrl}?action=latest' -Headers @{'x-backup-token'='${info.token}'} -OutFile $out`,
+      "  Add-Content $log ((Get-Date -Format 'yyyy-MM-dd HH:mm')+' OK '+$name) } catch { Add-Content $log ((Get-Date -Format 'yyyy-MM-dd HH:mm')+' FAIL '+$_.Exception.Message) }",
+      "Get-ChildItem $dir -Filter 'hiclean_backup_*.xlsx' | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-365) } | Remove-Item -ErrorAction SilentlyContinue"].join("\r\n");
+    const b64=btoa(ps);
+    const bat=["@echo off","chcp 65001 >nul","echo 하이클린 백업 자동 저장을 설치합니다...","if not exist C:\\HicleanBackup mkdir C:\\HicleanBackup",
+      `powershell -NoProfile -ExecutionPolicy Bypass -Command "[IO.File]::WriteAllText('C:\\HicleanBackup\\backup.ps1',[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${b64}')))"`,
+      `powershell -NoProfile -ExecutionPolicy Bypass -Command "$a=New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\\HicleanBackup\\backup.ps1';$t=New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At 10:00;$s=New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries;Register-ScheduledTask -TaskName 'HicleanBackup' -Action $a -Trigger $t -Settings $s -Force | Out-Null"`,
+      "echo 지금 한 번 받아 봅니다...","powershell -NoProfile -ExecutionPolicy Bypass -File C:\\HicleanBackup\\backup.ps1","echo.","type C:\\HicleanBackup\\backup_log.txt","echo.",
+      "echo 설치가 끝났습니다. C:\\HicleanBackup 폴더를 확인하세요. (평일 오전 10시마다 자동 저장)","start \"\" C:\\HicleanBackup","pause"].join("\r\n");
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([bat],{type:"application/octet-stream"}));a.download="하이클린_백업_PC설치.bat";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+    toast("설치 파일을 내려받았습니다. 사무실 PC에서 실행하세요")}}
 async function fullBackup(btn){if(!isAdmin())return toast("관리자만 내려받을 수 있습니다");
   const old=btn.textContent;btn.disabled=true;const info=document.getElementById("bkInfo");const say=t=>{btn.textContent=t};
   try{const wb=XLSX.utils.book_new();const sum=[["하이클린 업무관리 전체 백업"],["내려받은 시각",new Date().toLocaleString("ko-KR")],["내려받은 사람",me.name||""],[],["시트","표 이름","건수","비고"]];let total=0;
@@ -5653,13 +5689,14 @@ function renderAsAnaView(){if(!isOffice()){view().innerHTML=`<div class="empty">
 function renderSettings(){
   view().innerHTML=`<div class="sec"><fieldset><legend>확인서 설정</legend><label class="f">입금계좌 안내 문구<input id="sBank" value="${esc(S.bank)}"></label><div class="actions"><button class="btn pri" id="bSaveSet" type="button">저장</button></div></fieldset><fieldset><legend>빈 확인서</legend><p class="mapt" style="margin:0 0 8px">손으로 적을 빈 설치확인서 · A/S 확인서 양식을 인쇄합니다.</p><div class="actions" style="justify-content:flex-start"><button class="btn" type="button" id="bBlankIS">설치확인서 인쇄</button><button class="btn" type="button" id="bBlankAS">A/S 확인서 인쇄</button></div></fieldset>
     ${me.role==="admin"?`<fieldset><legend>입금 문자 연결 (기업은행)</legend><div id="depCfg"><p class="mapt">불러오는 중…</p></div></fieldset>`:""}
-     ${isOffice()?`<fieldset><legend>전체 백업 다운로드</legend><p class="mapt" style="margin:0 0 8px">고객·계약·A/S·입금·상담·싱크대·재고·문자 기록 등 프로그램의 모든 자료를 엑셀 파일 하나로 내려받습니다 (표마다 시트 하나).<br>한 달에 한 번 내려받아 회사 PC나 외장 저장장치에 보관해 두세요. 사진·확인서 파일 자체는 들어가지 않고 파일 목록만 들어갑니다.</p>
+     ${isOffice()?`<fieldset><legend>매일 자동 백업</legend><div id="abBox"><p class="mapt">불러오는 중…</p></div></fieldset>
+     <fieldset><legend>전체 백업 다운로드</legend><p class="mapt" style="margin:0 0 8px">고객·계약·A/S·입금·상담·싱크대·재고·문자 기록 등 프로그램의 모든 자료를 엑셀 파일 하나로 내려받습니다 (표마다 시트 하나).<br>한 달에 한 번 내려받아 회사 PC나 외장 저장장치에 보관해 두세요. 사진·확인서 파일 자체는 들어가지 않고 파일 목록만 들어갑니다.</p>
       <div class="actions" style="justify-content:flex-start;align-items:center"><button class="btn pri" type="button" id="bBackup">전체 백업 내려받기</button><span class="mapt" id="bkInfo">${(()=>{try{const d=localStorage.getItem("hc_last_backup");return d?"이 PC에서 마지막으로 내려받은 날: "+esc(d):""}catch(_){return""}})()}</span></div></fieldset>
     <fieldset><legend>사진·확인서 백업</legend><p class="mapt" style="margin:0 0 8px">고르신 달에 올린 사진·확인서·계약서·사업자등록증(과 공지 이미지)을 ZIP 파일 하나로 내려받습니다. 고객별 폴더로 정리됩니다.<br>용량이 커서 한 달씩 받습니다. 매달 초에 지난달 것을 받아 두세요.</p>
       <div class="actions" style="justify-content:flex-start;align-items:center;flex-wrap:wrap"><input id="pbM" type="month" value="${(()=>{const t=today();const y=+t.slice(0,4),m=+t.slice(5,7);return m===1?(y-1)+"-12":y+"-"+String(m-1).padStart(2,"0")})()}" aria-label="백업할 달" style="padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">
         <label class="chip"><input type="checkbox" id="pbN" checked>공지 이미지 포함</label><button class="btn pri" type="button" id="bPhotoBk">사진 백업 내려받기</button><span class="mapt" id="pbInfo"></span></div></fieldset>`:""}</div>`;
   document.getElementById("bBlankIS").onclick=()=>doPrint(sheetIS({},{}));document.getElementById("bBlankAS").onclick=()=>doPrint(sheetAS({},{}));
-  {const bb=document.getElementById("bBackup");if(bb)bb.onclick=e=>fullBackup(e.currentTarget)}{const dc=document.getElementById("depCfg");if(dc)depCfgBox(dc)}
+  {const bb=document.getElementById("bBackup");if(bb)bb.onclick=e=>fullBackup(e.currentTarget)}{const dc=document.getElementById("depCfg");if(dc)depCfgBox(dc)}{const ab=document.getElementById("abBox");if(ab&&isAdmin())autoBackupBox(ab)}
   const pbk=document.getElementById("bPhotoBk");if(pbk)pbk.onclick=e=>photoBackup(e.currentTarget,val("pbM"),document.getElementById("pbN").checked);
   document.getElementById("bSaveSet").onclick=async()=>{const b=val("sBank").trim();if(!b)return;const {error}=await sb.from("settings").update({bank:b}).eq("id",1);if(error)return toast("저장하지 못했습니다");S.bank=b;toast("저장했습니다")};
 }
