@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261214053312">
+<meta name="hc-build" content="20261214053607">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2990,7 +2990,7 @@ function recvDlg(x){const cs=x.cs||{stage:"정상관리",transfer:{}};const off=
       ["주소",x.c.address?`<span style="display:block">${esc(x.c.address)}</span><a class="btn sm" style="margin-top:4px" target="_blank" rel="noopener" href="https://map.naver.com/v5/search/${encodeURIComponent(x.c.address)}">지도</a>`:'<span class="mapt">(없음)</span>'],
       ["매출 · 입금",`${won0(x.amount)} · ${won0(x.paid)}`],["미수금",`<b class="neg">${won0(x.unpaid)}원</b>${x.csum>x.unpaid?` <small class="mapt">(고객 전체 ${won0(x.csum)})</small>`:""}`],["채권연령",`${x.days==null?"-":x.days+"일"} <small class="mapt">(설치 ${esc(x.idate?ymd2(x.idate):"-")})</small>`],
       ["관리단계",`<span class="tag rs-${esc(x.stage)}">${esc(x.stage)}</span>${cs.progress?" · "+esc(cs.progress):""}${cs.promise_date?` · 약속 ${esc(ymd2(cs.promise_date))}${cs.promise_amount?" "+won0(cs.promise_amount):""}`:""}`]].map(([l,v],i)=>`<div class="l"><b>${i+1}</b>${l}</div><div class="v">${v}</div>`).join("")}</div>`:`
-   <p class="mapt dsum" style="margin:0"><b>${esc(x.c.name||"")}</b>${x.c.id?gradeBadge(x.c):""}${x.c.phone?" · "+esc(x.c.phone):""}${x.c.address?" · "+esc(x.c.address):""}</p>
+   ${custInfoBox(x.c.id?x.c:Object.assign({name:"",address:"",phone:""},x.c))}
    <h3 class="ksec">1. 채권금액</h3>
    <table class="stafft"><thead><tr><th class="num">매출액</th><th class="num">입금액</th><th class="num">미수금</th><th>채권연령</th><th class="num">고객 미수 합계</th></tr></thead><tbody><tr><td class="num">${won0(x.amount)}</td><td class="num">${won0(x.paid)}</td><td class="num neg"><b>${won0(x.unpaid)}</b></td><td>${x.days==null?"-":x.days+"일"} <small class="mapt">(설치 ${esc(x.idate||"-")})</small></td><td class="num">${won0(x.csum)}</td></tr></tbody></table>
    ${ext?`<div class="g3">${off&&x.t==="etc"?inp("owner_name","담당자",x.owner,"text",false,'list="rOwn"'):inp("_o","담당자 (3차/수금)",x.ownerFull||x.owner,"text",true)}${inp("progress","진행단계",cs.progress||"","text",!off,'list="rProg" placeholder="미수·추심·CMS-15일"')}${sel("kind","채권종류",RKINDS,x.kind,!off||x.t!=="etc")}</div>
@@ -4579,6 +4579,10 @@ function custInfoBox(c,extra){if(!c)return"";const E=v=>v?esc(v):`<span class="m
   const rows=[["업체명",`<b>${esc(c.name||"")}</b>${gradeBadge(c)}`],["전화번호",ph.map(x=>`<a href="tel:${esc(x.replace(/[^0-9+]/g,""))}">${esc(x)}</a>`).join(" · ")||E("")],
     ["주소",addr?`<span style="display:block">${esc(addr)}</span><a class="btn sm" style="margin-top:4px" target="_blank" rel="noopener" href="https://map.naver.com/v5/search/${encodeURIComponent(addr)}">지도</a>`:E("")],...(extra||[])];
   return `<div class="dsum" style="display:grid;gap:8px"><h3 class="ksec" style="margin:0">고객정보</h3><div class="tinfo">${rows.map(([l,v],i)=>`<div class="l"><b>${i+1}</b>${l}</div><div class="v">${v}</div>`).join("")}</div>${gradeWarn(c)}</div>`}
+/* 작업 창 맨 위 고객정보 (번호 표) */
+function jobCustBox(j,c,p,chg){const cc=c||{name:j.customer_name,address:j.address,phone:""};const pr=[p.product,p.size,p.options&&"("+p.options+")",p.serial&&"SN "+p.serial].filter(Boolean).join(" ");
+  const kk=ctrById(j.contract_id);const ex=[["제품명",pr?esc(pr):`<span class="mapt">(없음)</span>`],...(kk?[["연결 계약",esc([ymd2(kk.contract_date)||"",kk.contract_type&&kk.contract_type!=="구매"?kk.contract_type:"",kk.stage].filter(Boolean).join(" · "))]]:[])];
+  let h=custInfoBox(cc,ex);if(chg)h=h.replace(/<\/div>$/,`<button type="button" class="btn sm" id="jcChange" style="justify-self:start">고객 변경</button></div>`);return h}
 function custSummary(c,k){if(!c)return"";const pr=k?[k.product,k.size,k.serial&&"SN "+k.serial].filter(Boolean).join(" "):"";
   const g=gradeOf(c);return `<p class="mapt dsum"><b>${esc(c.name)}</b>${gradeBadge(c)}${c.address?" · "+esc(c.address):""}${c.phone||c.phone2?" · "+esc(c.phone||c.phone2):""}${pr?" · 제품: "+esc(pr):""}</p>${g?`<p class="gwarn ${g.g==="블랙"?"g-black":"g-red"}">⚠ ${g.g} 고객${g.reason?" — "+esc(g.reason):""}</p>`:""}`}
 /* 계약관리에서 신규계약: 고객을 검색해 고른 뒤 계약 창 */
@@ -5158,7 +5162,7 @@ function jobDlg(j,c,kind,tpl,preset){
   const pick=isNew&&!c?`<label class="f">고객 검색<input id="jcQ" type="search" autocomplete="off" placeholder="업체명(상호)·대표자·전화번호·주소·시리얼"></label>
      <input type="hidden" name="custId" id="jcId"><div id="jcSel"></div><div id="jcRes" class="pickres"></div>
      <p class="mapt" id="jcHint">두 글자 이상 입력하면 고객 목록이 나옵니다. 없는 고객은 아래 ‘새 고객 등록’으로 먼저 등록하세요.</p>`
-    :`<div id="jcWrap"><p class="mapt dsum"><b>${esc(j.customer_name)}</b> · ${esc(j.address||"")}${c&&c.phone?" · "+esc(c.phone):""} · 제품: ${esc([p.product,p.size,p.options&&"("+p.options+")",p.serial&&"SN "+p.serial].filter(Boolean).join(" ")||"-")}${(()=>{const kk=ctrById(j.contract_id);return kk?` · <b>연결 계약</b> ${esc([kk.contract_date,kk.contract_type&&kk.contract_type!=="구매"?kk.contract_type:"",kk.stage].filter(Boolean).join(" · "))}`:""})()}${isNew||isOffice()?` <button type="button" class="btn sm" id="jcChange">고객 변경</button>`:""}</p>${c?gradeWarn(c):""}</div>`;
+    :`<div id="jcWrap">${jobCustBox(j,c,p,isNew||isOffice())}</div>`;
   openDlg(`${nTitle?"신규접수":kl(j)+" "+(isNew?(tpl?"접수 (복사)":"접수"):"작업")}${j.customer_name?" · "+esc(j.customer_name):""}`,`<div id="jf" style="display:grid;gap:10px">${tpl?`<p class="warnbox" style="margin:0">복사한 접수입니다. 방문일·상태·처리 내용은 새로 입력하세요. 사진은 복사되지 않습니다.</p>`:""}
    ${pick}
    ${isNew||off?`<div class="kpick chk" role="radiogroup" aria-label="구분">${canCtr?`<label><input type="radio" name="kind" value="ctr" ${wantCtr?"checked":""}>계약</label>`:""}${KINDS.filter(k=>!(nTitle&&k==="install")&&(k!=="etc"||j.kind==="etc")).map(k=>`<label><input type="radio" name="kind" value="${k}" ${!wantCtr&&j.kind===k?"checked":""}>${KLABEL[k]}</label>`).join("")}<input name="kind_label" id="jKL" value="${esc(j.kind_label||"")}" placeholder="기타 구분 직접 입력 (예: 점검)" aria-label="기타 구분" style="display:${!wantCtr&&j.kind==="etc"?"inline-block":"none"};min-width:200px"></div>`:""}
@@ -5195,7 +5199,7 @@ function jobDlg(j,c,kind,tpl,preset){
    <div class="g3" id="sinkBox" ${asLike(j)?"hidden":""}>${sel("sink_status","싱크대 발주",["",...SINKS],j.sink_status,!can)}${inp("sink_memo","싱크대 품명 및 규격",j.sink_memo,"text",!can)}${inp("parts","제공 부자재",j.parts,"text",!can)}</div>
    ${ui.noFiles?"":isNew?newCustFilesBox("jp",JOBPHOTO[j.kind]||"기타","사진 (선택)"):`<div id="jobFiles"></div>`}
    </div></div>`,
-   [...(c?[["고객정보","gocust",()=>{openCustPopup(c,c2=>{const el=document.querySelector("#jf .dsum");if(el){const pp=j.product||{};el.outerHTML=custSummary(c2,j.kind==="addon"?null:{product:pp.product,size:pp.size,serial:pp.serial})}j.customer_name=c2.name;j.address=c2.address||j.address;
+   [...(c?[["고객정보","gocust",()=>{openCustPopup(c,c2=>{const el=document.querySelector("#jf .dsum");if(el&&!document.querySelector("#jf.tmode")){const btn=document.getElementById("jcChange");el.outerHTML=jobCustBox(Object.assign({},j,{customer_name:c2.name,address:c2.address}),c2,j.product||{},false);if(btn){const d=document.querySelector("#jf .dsum");if(d)d.appendChild(btn)}}j.customer_name=c2.name;j.address=c2.address||j.address;
        document.getElementById("dlgH").textContent=`${nTitle?"신규접수":kl(j)+" "+(isNew?"접수":"작업")} · ${c2.name}`});return true}]]:[]),
     ...(!isNew&&c&&me.role!=="tech"&&(ctrById(j.contract_id)||custContracts(c.id)[0])?[["계약정보","gocust",()=>{contractDlg(c,ctrById(j.contract_id)||custContracts(c.id)[0]);return true}]]:[]),
     ...(isNew&&!c&&!tpl?[["새 고객 등록","gocust",()=>{const kv=(document.querySelector('#jf input[name=kind]:checked')||{}).value||j.kind;newCustomer(null,nc=>kv==="ctr"?contractDlg(nc,null):jobDlg(null,nc,kv));return true}]]:[]),...(asLike(j)&&me.role!=="tech"?[["확인요청 문자","gocust",()=>{asReqToggle(j,c);return true}]]:[]),["닫기"],...(!isNew&&j.kind==="install"&&j.contract_id&&me.role!=="tech"?[["싱크대 발주","",async()=>{if(!skOrders)await fetchSink();const ex=(skOrders||[]).find(o=>o.contract_id===j.contract_id&&o.status!=="취소");sinkDlg(ex||null,ex?null:{c,k:ctrById(j.contract_id)});return true}]]:[]),...(!isNew&&c&&(c.phone||c.phone2)?[["문자","",()=>{smsDlg({c,vars:{방문일:smsDate(j.visit_date),시간:j.visit_time||"",기사:whoOf(j).replace(/\s*·\s*/g,", "),연락처:((j.techs||[]).map(id=>staff.find(x=>x.user_id===id)).find(x=>x&&String(x.phone||"").trim())||{}).phone||"",제품:[(j.product||{}).product,(j.product||{}).size].filter(Boolean).join(" "),금액:j.cost?won0(j.cost):"",...(asLike(j)&&asPay(j).unpaid>0?{미수금:won0(asPay(j).unpaid)}:{})},ref_type:"job",ref_id:j.id,tpl:j.visit_date&&j.status!=="완료"?"방문 안내":j.status==="완료"&&j.kind==="install"?"설치 완료":j.kind==="as"?"A/S 접수":""});return true}]]:[]),...(!isNew&&c&&(j.kind==="as"||j.kind==="install")&&!ui.noFiles&&(isOffice()||canEditJob(j))?[["확인서 작성","",()=>{confDlg(j,c);return true}]]:[]),...(!isNew&&canNewJob(c)?[["복사","",()=>{jobDlg(null,c,j.kind,j);return true}]]:[]),...(!isNew&&isAdmin()?[["삭제","danger",()=>{delJobs([j.id]);return true}]]:[]),...(can?[["저장","pri",async()=>{
