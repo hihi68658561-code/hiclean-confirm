@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261214015649">
+<meta name="hc-build" content="20261214020154">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -178,6 +178,7 @@ table[aria-label="내 DB 지역별"] tbody td{cursor:pointer}
 .m-rv{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:2px 0;text-align:left;font:inherit;cursor:pointer}.m-rv>span:first-child{display:grid;gap:2px}.m-rv small{color:var(--mute);font-size:12.5px}.m-rv b.neg{font-size:20px}
 .m-rvs{display:grid;gap:4px;text-align:right}.m-rvs em{font-style:normal;font-size:13px;color:var(--mute)}.m-rvs em b{color:var(--ink,#222);margin-left:4px}.m-rvs em.r b{color:#c92a2a}
 .abl{display:flex;flex-wrap:wrap;gap:6px}
+.htbl th small.hbd{font-weight:400;font-size:12px;margin-left:4px}
 .jlite #jBody>*:not(.jl-keep),.jlite #jBody .g3>*:not(.jl-keep){display:none!important}
 .m-rf{margin-left:auto;width:36px;height:36px;flex:0 0 36px;border-radius:50%;border:1.5px solid #c9d8ee;background:#fff;color:#1f5fae;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}.m-rf svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.m-rf.spin svg{animation:mrfs .6s linear infinite}@keyframes mrfs{to{transform:rotate(360deg)}}.m-rf+.m-ver{margin-left:8px!important}
 .rled{width:100%}.rled th,.rled td{font-size:14px!important;padding:8px 4px!important;white-space:normal!important;word-break:keep-all}.rled .num{white-space:nowrap!important}.rled tfoot th{border-top:1px solid #d5dbe5;background:#f5f7fb}.rltot{display:flex;justify-content:space-between;align-items:baseline;padding:8px 4px;border-bottom:1px solid #d5dbe5;font-size:14px}.rltot b{font-size:16px}
@@ -3442,11 +3443,17 @@ function renderHomeView(){const td=today(),tm=addDays(td,1),ym=thisMonth(),[m0,m
     box.querySelectorAll("[data-hn]").forEach(b=>b.onclick=()=>{if(ui.nopen===undefined)ui.nopen=new Set();ui.nopen.add(b.dataset.hn);ui.view="notice";ui.ntab="nt";ui._fresh=true;render()})};
   view().querySelectorAll("[data-hnt]").forEach(b=>b.onclick=()=>{ui.hnt=b.dataset.hnt;hNtLoad()});hNtLoad();
   view().querySelectorAll("[data-hdb]").forEach(b=>b.onclick=()=>{ui.hdb=b.dataset.hdb;renderHomeView()});
+  /* 줄 이름 옆에 내역: 담당자 → (경북2, 경남1) / 지역 → (이성진1, 고길용1) */
+  {const ymH=thisMonth();const [h0,h1]=monthRange(ymH);const LM=ui.noLeads?[]:leads.filter(l=>l.recv_date&&l.recv_date>=h0&&l.recv_date<h1);const salOfH=l=>staffName(l.sales)||l.sales_name||"(미배정)";
+    const brk=(xs,f)=>{const m=new Map();xs.forEach(l=>{const k=f(l);if(k)m.set(k,(m.get(k)||0)+1)});return [...m].sort((a,b)=>b[1]-a[1]||KO.compare(a[0],b[0])).map(([k,n])=>k+n).join(", ")};
+    const add=(lab,fn)=>view().querySelectorAll(`table[aria-label="${lab}"] tbody tr`).forEach(tr=>{const th=tr.querySelector("th");if(!th)return;const k=th.textContent.trim();if(k==="합계")return;const t=fn(k);if(t)th.insertAdjacentHTML("beforeend",` <small class="mapt hbd">(${esc(t)})</small>`)});
+    add("담당자별 DB",k=>brk(LM.filter(l=>salOfH(l)===k),l=>regShort(l.address)));
+    add("지역별 DB",k=>brk(LM.filter(l=>regShort(l.address)===k&&!leadNoSal(l)),salOfH))}
   /* 지역별 DB 숫자를 누르면 DB관리에서 그 지역·그 칸 건만 */
-  view().querySelectorAll('table[aria-label="지역별 DB"] tbody tr').forEach(tr=>{const r=((tr.querySelector("th")||{}).textContent||"").trim();[...tr.querySelectorAll("td")].forEach((td,i)=>{const c=["n","o","m","e","u"][i];if(!c||!r)return;td.style.cursor="pointer";td.title="DB관리에서 보기";
+  view().querySelectorAll('table[aria-label="지역별 DB"] tbody tr').forEach(tr=>{const th0=tr.querySelector("th");const r=th0?th0.childNodes[0].textContent.trim():"";[...tr.querySelectorAll("td")].forEach((td,i)=>{const c=["n","o","m","e","u"][i];if(!c||!r)return;td.style.cursor="pointer";td.title="DB관리에서 보기";
     td.onclick=()=>{Object.assign(ui,{lm:thisMonth(),lall:false,lkpi:"",lrow:"",lsrc:"",lq:"",lsal:"",lsalo:false,lreg:{r,c},view:"leads",_fresh:true});render()}})});
   /* 담당자별 DB 줄을 누르면 DB관리에서 그 담당자 건만 (오더 칸을 누르면 오더 건만) */
-  view().querySelectorAll('table[aria-label="담당자별 DB"] tbody tr').forEach(tr=>{tr.style.cursor="pointer";tr.title="DB관리에서 보기";tr.onclick=e=>{const nm=(tr.querySelector("th")||{}).textContent||"";const td=e.target.closest("td");const ci=td?[...tr.children].indexOf(td):-1;
+  view().querySelectorAll('table[aria-label="담당자별 DB"] tbody tr').forEach(tr=>{tr.style.cursor="pointer";tr.title="DB관리에서 보기";tr.onclick=e=>{const th0=tr.querySelector("th");const nm=th0?th0.childNodes[0].textContent.trim():"";const td=e.target.closest("td");const ci=td?[...tr.children].indexOf(td):-1;
     ui.lm=thisMonth();ui.lall=false;ui.lkpi="";ui.lrow="";ui.lsrc="";ui.lq="";ui.lsal=nm==="합계"?"":nm;ui.lsalo=nm!=="합계"&&ci===2;ui.view="leads";ui._fresh=true;render()}});
   if(!tech&&document.getElementById("hSms"))(async()=>{const box=document.getElementById("hSms");const {data,error}=await sb.from("sms_logs").select("*").order("created_at",{ascending:false}).limit(5);if(!box)return;
     box.innerHTML=error?`<p class="mapt">문자 기능이 아직 설치되지 않았습니다.</p>`:(data||[]).map(l=>{const cu=l.customer_id&&custById(l.customer_id);return `<div class="hrow static"><span class="htime">${esc(fmtDT(l.created_at).slice(5))}</span><b class="hname">${esc(cu?cu.name:fmtPhone(l.to_phone))}</b><span class="mapt hmsg">${esc(l.content)}</span>${l.status==="실패"?`<span class="neg">실패</span>`:""}</div>`}).join("")||`<p class="mapt">보낸 문자가 없습니다.</p>`})();
