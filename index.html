@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261214020154">
+<meta name="hc-build" content="20261214022459">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -178,6 +178,11 @@ table[aria-label="내 DB 지역별"] tbody td{cursor:pointer}
 .m-rv{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:2px 0;text-align:left;font:inherit;cursor:pointer}.m-rv>span:first-child{display:grid;gap:2px}.m-rv small{color:var(--mute);font-size:12.5px}.m-rv b.neg{font-size:20px}
 .m-rvs{display:grid;gap:4px;text-align:right}.m-rvs em{font-style:normal;font-size:13px;color:var(--mute)}.m-rvs em b{color:var(--ink,#222);margin-left:4px}.m-rvs em.r b{color:#c92a2a}
 .abl{display:flex;flex-wrap:wrap;gap:6px}
+.ntbdg{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#e03131;color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:700}.ntbdg[hidden]{display:none}
+.m-nt{position:relative;margin-left:auto;width:36px;height:36px;flex:0 0 36px;border-radius:50%;border:1.5px solid #c9d8ee;background:#fff;color:#1f5fae;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}.m-nt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.m-nt .ntbdg{position:absolute;top:-5px;right:-6px}.m-nt+.m-rf{margin-left:6px}.m-nt[hidden]+.m-rf{margin-left:auto}
+.ntst{padding:10px 12px;border-radius:10px;background:#f4f7fc;margin-bottom:10px;line-height:1.9}.ntlist{display:grid;gap:2px}
+.ntrow{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:start;text-align:left;width:100%;padding:10px 8px;border:0;border-bottom:1px solid #eef1f5;background:#fff;cursor:pointer;font:inherit;color:inherit}.ntrow:hover{background:#f6f8fb}
+.ntrow.new{background:#fff8e6}.ntrow .nti{font-size:18px;line-height:1.3}.ntrow .ntt{display:grid;gap:2px}.ntrow .ntt span{white-space:pre-line;color:#555;font-size:13px}.ntrow .ntd{font-size:12px;white-space:nowrap}
 .htbl th small.hbd{font-weight:400;font-size:12px;margin-left:4px}
 .jlite #jBody>*:not(.jl-keep),.jlite #jBody .g3>*:not(.jl-keep){display:none!important}
 .m-rf{margin-left:auto;width:36px;height:36px;flex:0 0 36px;border-radius:50%;border:1.5px solid #c9d8ee;background:#fff;color:#1f5fae;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}.m-rf svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.m-rf.spin svg{animation:mrfs .6s linear infinite}@keyframes mrfs{to{transform:rotate(360deg)}}.m-rf+.m-ver{margin-left:8px!important}
@@ -535,6 +540,7 @@ header.top #nav{order:4;flex:0 0 auto;width:calc(100% + 2*max(16px,env(safe-area
     <div class="m-ver pcver" id="bMobV" role="group" aria-label="화면 보기" hidden><button type="button" class="on" aria-pressed="true">PC</button><button type="button" data-ver="mobile">모바일</button></div>
     <button class="btn ghost tmore" id="bMore" type="button" aria-expanded="false" aria-controls="tacts">메뉴 ▾</button>
     <div class="tacts" id="tacts">
+    <button class="btn ghost ntbell" id="bBell" type="button" hidden aria-label="알림">🔔 알림 <b class="ntbdg" hidden></b></button>
     <span class="mode" id="modeLabel"></span>
     <button class="btn" id="bImport" hidden>엑셀 이관</button>
     <button class="btn ghost" id="bPw" hidden>비밀번호 변경</button>
@@ -764,9 +770,11 @@ async function afterLogin(user){
   document.getElementById("modeLabel").textContent=`${me.name||me.email} · ${[me.role,...me.extra].map(r=>ROLE[r]).filter(Boolean).join("+")}`;document.getElementById("bMore").textContent=`${me.name||"메뉴"} ▾`;
   document.getElementById("bImport").hidden=!isOffice();
   await loadAll();
+  ntInit();
 }
 /* 로그아웃: 서버 응답이 늦거나 실패해도 이 브라우저에서는 확실히 로그아웃 */
 document.getElementById("bLogout").onclick=async()=>{const b=document.getElementById("bLogout");b.disabled=true;b.textContent="로그아웃 중…";
+  try{await Promise.race([(async()=>{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();if(sub){await sb.from("push_subs").delete().eq("endpoint",sub.endpoint);await sub.unsubscribe()}})(),new Promise(r=>setTimeout(r,2000))])}catch(_){}
   try{await Promise.race([sb.auth.signOut({scope:"local"}),new Promise(r=>setTimeout(r,3000))])}catch(e){}
   try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)||k.startsWith("supabase.auth")).forEach(k=>localStorage.removeItem(k))}catch(e){}
   location.reload()};
@@ -869,7 +877,8 @@ function mobChrome(tabs,NS){
   if(!tab){tab=document.createElement("nav");tab.id="mtab";tab.className="m-tab";tab.setAttribute("aria-label","아래 메뉴");document.body.appendChild(tab)}
   const logo=(document.querySelector(".top .logo")||{}).src||"";
   const ttl=["home","cust","sched","mmore"].includes(ui.view)?"업무관리":String((NS&&NS[ui.view==="schedpc"?"sched":ui.view])||"업무관리").replace("<br>"," ");
-  top.innerHTML=`<img src="${logo}" alt="하이클린"><b>${ttl}</b><button type="button" class="m-rf" id="mRf" aria-label="새로고침" title="새로고침"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><div class="m-ver" role="group" aria-label="화면 보기"><button type="button" data-ver="pc">PC</button><button type="button" class="on" aria-pressed="true">모바일</button></div>`;
+  top.innerHTML=`<img src="${logo}" alt="하이클린"><b>${ttl}</b><button type="button" class="m-nt ntbell" id="mNt" aria-label="알림"${ui.noNotif?" hidden":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b class="ntbdg"${ntUnread?"":" hidden"}>${ntUnread>99?"99+":ntUnread}</b></button><button type="button" class="m-rf" id="mRf" aria-label="새로고침" title="새로고침"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><div class="m-ver" role="group" aria-label="화면 보기"><button type="button" data-ver="pc">PC</button><button type="button" class="on" aria-pressed="true">모바일</button></div>`;
+  top.querySelector("#mNt").onclick=()=>ntDlg();
   top.querySelector("#mRf").onclick=e=>{const b=e.currentTarget;b.classList.add("spin");b.disabled=true;setTimeout(()=>location.reload(),150)};
   top.querySelector("[data-ver=pc]").onclick=()=>setVer("pc");
   const cur=["home","cust","sched"].includes(ui.view)?ui.view:"mmore";
@@ -1286,7 +1295,7 @@ function render0(){
   if(mob){if(ui.view==="settings"&&!isAdmin())ui.view="home";mobChrome(tabs,NS);if(mobRender(tabs,NS))return}
   const NF=8,hid=tabs.slice(NF).map(t=>t[0]);if(hid.includes(ui.view))ui.navOpen=true;
   document.getElementById("nav").className="nav"+(ui.navOpen?" nopen":"");
-  document.getElementById("nav").innerHTML=tabs.map(([k,l],i)=>`<button type="button" class="${ui.view===k?"on":""}${k==="notice"&&ui.view!=="notice"&&noticeUnread()?" ndot":""}${i>=NF?" nx":""}" data-v="${k}"><i class="nic"><svg viewBox="0 0 24 24">${NAVI[k]||""}</svg></i><span class="nll">${l}</span><span class="nls">${NS[k]||l}</span></button>`).join("")+(tabs.length>NF?`<a class="nmore" role="button">${ui.navOpen?"메뉴 접기 ▴":`전체 메뉴 ▾ <small>(나머지 ${tabs.length-NF}개)</small>`}</a>`:"")+`<div class="nacct"><b>${esc(me.name||me.email||"")}</b> <span class="mapt">${esc(ROLE[me.role]||"")}</span><span style="flex:1"></span>${!document.getElementById("bImport").hidden?'<button type="button" class="btn sm ghost" data-nx="bImport">엑셀 이관</button>':""}<button type="button" class="btn sm ghost" data-nx="bPw">비밀번호 변경</button><button type="button" class="btn sm ghost" data-nx="bApp">앱 설치</button><button type="button" class="btn sm ghost" data-nx="bLogout" style="color:#c92a2a">로그아웃</button></div>`;
+  document.getElementById("nav").innerHTML=tabs.map(([k,l],i)=>`<button type="button" class="${ui.view===k?"on":""}${k==="notice"&&ui.view!=="notice"&&noticeUnread()?" ndot":""}${i>=NF?" nx":""}" data-v="${k}"><i class="nic"><svg viewBox="0 0 24 24">${NAVI[k]||""}</svg></i><span class="nll">${l}</span><span class="nls">${NS[k]||l}</span></button>`).join("")+(tabs.length>NF?`<a class="nmore" role="button">${ui.navOpen?"메뉴 접기 ▴":`전체 메뉴 ▾ <small>(나머지 ${tabs.length-NF}개)</small>`}</a>`:"")+`<div class="nacct"><b>${esc(me.name||me.email||"")}</b> <span class="mapt">${esc(ROLE[me.role]||"")}</span><span style="flex:1"></span>${!document.getElementById("bImport").hidden?'<button type="button" class="btn sm ghost" data-nx="bImport">엑셀 이관</button>':""}<button type="button" class="btn sm ghost ntbell" data-nx="bBell"${ui.noNotif?" hidden":""}>🔔 알림 <b class="ntbdg"${ntUnread?"":" hidden"}>${ntUnread>99?"99+":ntUnread}</b></button><button type="button" class="btn sm ghost" data-nx="bPw">비밀번호 변경</button><button type="button" class="btn sm ghost" data-nx="bApp">앱 설치</button><button type="button" class="btn sm ghost" data-nx="bLogout" style="color:#c92a2a">로그아웃</button></div>`;
   document.querySelectorAll("#nav [data-nx]").forEach(b=>b.onclick=e=>{e.stopPropagation();const t=document.getElementById(b.dataset.nx);if(t)t.click()});
   const nm=document.querySelector("#nav .nmore");if(nm)nm.onclick=()=>{ui.navOpen=!ui.navOpen;render0()};
   document.querySelectorAll("#nav button[data-v]").forEach(b=>b.onclick=()=>{ui.view=b.dataset.v;ui.mdet=false;if(ui.view==="sched")ui.schJump=true;ui.jsel=new Set();ui._fresh=true;render()});
@@ -5499,6 +5508,68 @@ const BACKUP_TABLES=[["customers","고객"],["contracts","계약"],["payments","
   ["sink_orders","싱크대 발주"],["sink_prices","싱크대 발주 금액"],["sink_price_list","싱크대 단가표"],["stock_units","제품 재고"],["stock_targets","재고 목표"],["stock_settings","재고 설정"],["wash_moves","수압식 이동"],
   ["schedule_notes","일정 메모"],["notices","공지"],["sms_logs","문자 기록"],["sms_templates","문자 문구"],["recv_cases","채권"],["recv_logs","채권 기록"],["staff","직원"],["settings","설정"]];
 /* 설정 > 매일 자동 백업 (관리자) */
+/* ================= 알림함 · 앱 푸시 ================= */
+let ntUnread=0;
+async function ntCount(){if(!me||!me.id||ui.noNotif)return;const {count,error}=await sb.from("notifications").select("id",{count:"exact",head:true}).eq("user_id",me.id).is("read_at",null);
+  if(error){if(/notifications|schema cache|does not exist|relation/.test(error.message||""))ui.noNotif=true;ntBadge();return}ntUnread=count||0;ntBadge()}
+function ntBadge(){document.querySelectorAll(".ntbdg").forEach(b=>{b.textContent=ntUnread>99?"99+":String(ntUnread);b.hidden=!ntUnread});
+  document.querySelectorAll(".ntbell").forEach(b=>b.hidden=!!ui.noNotif);try{if(navigator.setAppBadge){ntUnread?navigator.setAppBadge(ntUnread):navigator.clearAppBadge()}}catch(_){}}
+const NT_ICON={assign:"🛠️",resched:"🗓️",cancel:"✖️",done:"✅",result:"📝",new_job:"📥",contract:"📄",pay:"💰",photo:"📷",lead:"📞",test:"🔔"};
+const ntPushOk=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+async function ntPushState(){if(!ntPushOk())return "unsupported";if(Notification.permission==="denied")return "denied";try{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();return sub?"on":"off"}catch(_){return "off"}}
+function b64uToU8(s){s=String(s).replace(/-/g,"+").replace(/_/g,"/");const r=atob(s+"=".repeat((4-s.length%4)%4));return Uint8Array.from(r,c=>c.charCodeAt(0))}
+async function ntPubKey(){try{const r=await fetch(`${SB_URL}/functions/v1/send-push?action=key`,{headers:{apikey:SB_KEY}});const j=await r.json();return j&&j.ok&&j.key?j.key:""}catch(_){return ""}}
+async function ntSaveSub(sub){const j=sub.toJSON();return sb.from("push_subs").upsert({endpoint:j.endpoint,user_id:me.id,p256dh:j.keys.p256dh,auth:j.keys.auth,ua:navigator.userAgent.slice(0,200)},{onConflict:"endpoint"})}
+async function ntSubscribe(){if(!ntPushOk()){toast(/iPhone|iPad/.test(navigator.userAgent)?"아이폰은 홈 화면에 앱으로 설치한 뒤, 그 앱에서 알림을 켤 수 있습니다":"이 브라우저는 알림을 지원하지 않습니다. 크롬이나 엣지를 쓰세요");return false}
+  const key=await ntPubKey();if(!key){toast("푸시 키가 아직 설정되지 않았습니다. 관리자: 설정 > 앱 푸시 알림");return false}
+  const perm=await Notification.requestPermission();if(perm!=="granted"){toast(perm==="denied"?"알림이 차단되어 있습니다. 브라우저 주소창 왼쪽 자물쇠 > 알림 > 허용으로 바꿔 주세요":"알림 허용을 누르지 않았습니다");return false}
+  try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+    if(sub){const k=sub.options&&sub.options.applicationServerKey;const cur=k?btoa(String.fromCharCode(...new Uint8Array(k))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""):"";if(cur&&cur!==key){await sub.unsubscribe();sub=null}}
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToU8(key)});
+    let {error}=await ntSaveSub(sub);
+    if(error){await sub.unsubscribe();sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToU8(key)});({error}=await ntSaveSub(sub))}
+    if(error){toast("등록하지 못했습니다: "+error.message);return false}
+    toast("이 기기에서 알림을 받습니다");return true}catch(e){toast("알림을 켜지 못했습니다: "+(e.message||e));return false}}
+async function ntUnsubscribe(){try{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();if(sub){await sb.from("push_subs").delete().eq("endpoint",sub.endpoint);await sub.unsubscribe()}toast("이 기기 알림을 껐습니다")}catch(e){toast("끄지 못했습니다: "+(e.message||e))}}
+async function ntOpen(n){if(!n)return;if(!n.read_at){sb.from("notifications").update({read_at:new Date().toISOString()}).eq("id",n.id).then(()=>ntCount())}
+  const id=n.ref_id;if(!id)return;
+  if(n.ref_type==="job"){let j=jobs.find(x=>x.id===id);if(!j){await reload(["jobs"],true);j=jobs.find(x=>x.id===id)}if(j)jobDlg(j);else toast("이 작업을 볼 수 없습니다")}
+  else if(n.ref_type==="contract"){let k=ctrById(id);if(!k){await reload(["contracts"],true);k=ctrById(id)}if(k)contractDlg(custById(k.customer_id),k);else toast("이 계약을 볼 수 없습니다")}
+  else if(n.ref_type==="lead"){let l=(leads||[]).find(x=>x.id===id);if(!l){await reload(["leads"],true);l=(leads||[]).find(x=>x.id===id)}if(l)leadDlg(l);else toast("이 상담을 볼 수 없습니다")}
+  else if(n.ref_type==="customer"){const c=custById(id);if(c)openCustPopup(c,()=>{});else toast("이 고객을 볼 수 없습니다")}}
+async function ntOpenId(id){const {data}=await sb.from("notifications").select("*").eq("id",id).maybeSingle();if(data)ntOpen(data)}
+async function ntDlg(){const st=await ntPushState();
+  const stLine={on:`<b style="color:#2b8a3e">이 기기에서 알림을 받고 있습니다.</b> <button type="button" class="btn sm" id="ntTest">시험 알림</button> <button type="button" class="btn sm ghost" id="ntOff">이 기기 알림 끄기</button>`,
+    off:`이 기기는 알림을 받지 않습니다. <button type="button" class="btn sm pri" id="ntOn">이 기기에서 알림 받기</button>`,
+    denied:`<b class="neg">이 기기는 알림이 차단되어 있습니다.</b> 브라우저 주소창 왼쪽 자물쇠 → 알림 → 허용으로 바꾼 뒤 다시 열어 주세요.`,
+    unsupported:/iPhone|iPad/.test(navigator.userAgent)?`아이폰은 사파리에서 ‘홈 화면에 추가’로 앱을 설치한 뒤, 그 앱에서 알림을 켤 수 있습니다.`:`이 브라우저는 알림을 지원하지 않습니다. 크롬이나 엣지를 쓰세요.`}[st];
+  openDlg("알림",`<div class="ntst">${stLine}</div><div id="ntList" class="ntlist"><p class="mapt">불러오는 중…</p></div>`,[["모두 읽음","",async()=>{await sb.from("notifications").update({read_at:new Date().toISOString()}).eq("user_id",me.id).is("read_at",null);await ntCount();ntDraw();return true}],["닫기"]]);
+  const bOn=document.getElementById("ntOn");if(bOn)bOn.onclick=async()=>{bOn.disabled=true;if(await ntSubscribe()){document.getElementById("dlg").close();ntDlg()}else bOn.disabled=false};
+  const bOff=document.getElementById("ntOff");if(bOff)bOff.onclick=async()=>{await ntUnsubscribe();document.getElementById("dlg").close();ntDlg()};
+  const bT=document.getElementById("ntTest");if(bT)bT.onclick=async()=>{const {error}=await sb.rpc("notify_test");toast(error?"보내지 못했습니다: "+error.message:"시험 알림을 보냈습니다. 몇 초 안에 알림이 뜹니다");setTimeout(()=>{ntCount();ntDraw()},1500)};
+  ntDraw()}
+async function ntDraw(){const box=document.getElementById("ntList");if(!box)return;const {data,error}=await sb.from("notifications").select("*").eq("user_id",me.id).order("created_at",{ascending:false}).limit(60);
+  if(!document.getElementById("ntList"))return;
+  if(error){box.innerHTML=`<p class="mapt">알림함을 쓰려면 Supabase에서 phase1zz11.sql을 실행해야 합니다.</p>`;return}
+  box.innerHTML=(data||[]).map(n=>`<button type="button" class="ntrow${n.read_at?"":" new"}" data-nid="${n.id}"><span class="nti">${NT_ICON[n.kind]||"🔔"}</span><span class="ntt"><b>${esc(n.title)}</b><span>${esc(n.body)}</span></span><span class="mapt ntd">${esc(fmtDT(n.created_at).slice(2))}</span></button>`).join("")||`<p class="mapt">받은 알림이 없습니다.</p>`;
+  box.querySelectorAll("[data-nid]").forEach(b=>b.onclick=()=>{const n=(data||[]).find(x=>x.id===b.dataset.nid);document.getElementById("dlg").close();setTimeout(()=>ntOpen(n),0)})}
+function ntInit(){if(ui._ntInit)return;ui._ntInit=true;const bb=document.getElementById("bBell");if(bb){bb.hidden=false;bb.onclick=()=>ntDlg()}
+  ntCount();setInterval(()=>{if(document.visibilityState==="visible")ntCount()},60000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")ntCount()});
+  if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};if(d.hcPush){ntCount();if(document.getElementById("ntList"))ntDraw()}if(d.hcOpen){try{const id=new URL(d.hcOpen).searchParams.get("n");if(id)ntOpenId(id)}catch(_){}}});
+  /* 알림을 눌러 앱이 새로 열린 경우 (?n=알림id) */
+  try{const u=new URL(location.href);const id=u.searchParams.get("n");if(id){u.searchParams.delete("n");history.replaceState(null,"",u.pathname+u.search+u.hash);setTimeout(()=>ntOpenId(id),300)}}catch(_){}
+  /* 이미 켜 둔 기기는 등록 정보를 최신으로 (다른 계정으로 바꿔 로그인한 경우 포함) */
+  (async()=>{if(await ntPushState()==="on"&&Notification.permission==="granted"){try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub){const {error}=await ntSaveSub(sub);if(error){await sub.unsubscribe()}}}catch(_){}}})()}
+/* 설정(관리자): 푸시 키 만들기·상태 */
+async function pushCfgBox(box){const key=await ntPubKey();
+  box.innerHTML=`<p class="mapt" style="margin:0 0 8px">상태: ${key?`<b style="color:#2b8a3e">푸시 키 설정됨</b>`:`<b class="neg">아직 설정 안 됨</b> (Edge Function <b>send-push</b> 배포 + 아래 키 3개를 Secrets에 넣기)`}</p>
+   <div class="actions" style="justify-content:flex-start"><button type="button" class="btn" id="pkGen">${key?"푸시 키 새로 만들기":"푸시 키 만들기"}</button></div><div id="pkOut"></div>`;
+  document.getElementById("pkGen").onclick=async()=>{if(key&&!(await askConfirm("키를 새로 만들면 모든 직원이 ‘알림 받기’를 다시 눌러야 합니다. 계속할까요?")))return;
+    const kp=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+    const pub=b64u(await crypto.subtle.exportKey("raw",kp.publicKey));const priv=(await crypto.subtle.exportKey("jwk",kp.privateKey)).d;const subj="mailto:"+(me.email||"admin@hiclean365.com");
+    const row=(n,v)=>`<label class="f">${n}<span style="display:flex;gap:6px"><input readonly value="${esc(v)}" style="flex:1;font-family:monospace;font-size:12px"><button type="button" class="btn sm" data-cp="${esc(v)}">복사</button></span></label>`;
+    document.getElementById("pkOut").innerHTML=`<p class="warnbox" style="margin:10px 0 6px">아래 3개를 Supabase → Edge Functions → <b>Secrets</b>에 이름 그대로 넣고 저장하세요. <b>비밀 키(PRIVATE)는 채팅·카톡 등으로 보내지 마세요.</b> 이 창을 닫으면 다시 볼 수 없습니다.</p>${row("VAPID_PUBLIC_KEY",pub)}${row("VAPID_PRIVATE_KEY",priv)}${row("VAPID_SUBJECT",subj)}`;
+    document.querySelectorAll("#pkOut [data-cp]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.cp);toast("복사했습니다")}catch(_){b.previousElementSibling.select();document.execCommand("copy");toast("복사했습니다")}})}}
 async function autoBackupBox(box){if(!box)return;const {data:info,error}=await sb.rpc("backup_info",{p_reset:false});
   if(error){box.innerHTML=`<p class="mapt">매일 자동 백업을 쓰려면 ① Edge Function <b>daily-backup</b> 배포 ② Supabase SQL Editor에서 <b>phase1zz8.sql</b> 실행이 필요합니다.</p>`;return}
   if(!info||!info.token){box.innerHTML=`<p class="mapt">자동 백업 설정을 읽지 못했습니다. phase1zz8.sql 실행 여부를 확인하세요.</p>`;return}
@@ -5764,14 +5835,15 @@ function renderAsAnaView(){if(!isOffice()){view().innerHTML=`<div class="empty">
 function renderSettings(){
   view().innerHTML=`<div class="sec"><fieldset><legend>확인서 설정</legend><label class="f">입금계좌 안내 문구<input id="sBank" value="${esc(S.bank)}"></label><div class="actions"><button class="btn pri" id="bSaveSet" type="button">저장</button></div></fieldset><fieldset><legend>빈 확인서</legend><p class="mapt" style="margin:0 0 8px">손으로 적을 빈 설치확인서 · A/S 확인서 양식을 인쇄합니다.</p><div class="actions" style="justify-content:flex-start"><button class="btn" type="button" id="bBlankIS">설치확인서 인쇄</button><button class="btn" type="button" id="bBlankAS">A/S 확인서 인쇄</button></div></fieldset>
     ${me.role==="admin"?`<fieldset><legend>입금 문자 연결 (기업은행)</legend><div id="depCfg"><p class="mapt">불러오는 중…</p></div></fieldset>`:""}
-     ${isOffice()?`<fieldset><legend>매일 자동 백업</legend><div id="abBox"><p class="mapt">불러오는 중…</p></div></fieldset>
+     ${isOffice()?`<fieldset><legend>앱 푸시 알림</legend><div id="pushBox"><p class="mapt">불러오는 중…</p></div></fieldset>
+     <fieldset><legend>매일 자동 백업</legend><div id="abBox"><p class="mapt">불러오는 중…</p></div></fieldset>
      <fieldset><legend>전체 백업 다운로드</legend><p class="mapt" style="margin:0 0 8px">고객·계약·A/S·입금·상담·싱크대·재고·문자 기록 등 프로그램의 모든 자료를 엑셀 파일 하나로 내려받습니다 (표마다 시트 하나).<br>한 달에 한 번 내려받아 회사 PC나 외장 저장장치에 보관해 두세요. 사진·확인서 파일 자체는 들어가지 않고 파일 목록만 들어갑니다.</p>
       <div class="actions" style="justify-content:flex-start;align-items:center"><button class="btn pri" type="button" id="bBackup">전체 백업 내려받기</button><span class="mapt" id="bkInfo">${(()=>{try{const d=localStorage.getItem("hc_last_backup");return d?"이 PC에서 마지막으로 내려받은 날: "+esc(d):""}catch(_){return""}})()}</span></div></fieldset>
     <fieldset><legend>사진·확인서 백업</legend><p class="mapt" style="margin:0 0 8px">고르신 달에 올린 사진·확인서·계약서·사업자등록증(과 공지 이미지)을 ZIP 파일 하나로 내려받습니다. 고객별 폴더로 정리됩니다.<br>용량이 커서 한 달씩 받습니다. 매달 초에 지난달 것을 받아 두세요.</p>
       <div class="actions" style="justify-content:flex-start;align-items:center;flex-wrap:wrap"><input id="pbM" type="month" value="${(()=>{const t=today();const y=+t.slice(0,4),m=+t.slice(5,7);return m===1?(y-1)+"-12":y+"-"+String(m-1).padStart(2,"0")})()}" aria-label="백업할 달" style="padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">
         <label class="chip"><input type="checkbox" id="pbN" checked>공지 이미지 포함</label><button class="btn pri" type="button" id="bPhotoBk">사진 백업 내려받기</button><span class="mapt" id="pbInfo"></span></div></fieldset>`:""}</div>`;
   document.getElementById("bBlankIS").onclick=()=>doPrint(sheetIS({},{}));document.getElementById("bBlankAS").onclick=()=>doPrint(sheetAS({},{}));
-  {const bb=document.getElementById("bBackup");if(bb)bb.onclick=e=>fullBackup(e.currentTarget)}{const dc=document.getElementById("depCfg");if(dc)depCfgBox(dc)}{const ab=document.getElementById("abBox");if(ab&&isAdmin())autoBackupBox(ab)}
+  {const bb=document.getElementById("bBackup");if(bb)bb.onclick=e=>fullBackup(e.currentTarget)}{const dc=document.getElementById("depCfg");if(dc)depCfgBox(dc)}{const ab=document.getElementById("abBox");if(ab&&isAdmin())autoBackupBox(ab)}{const pb=document.getElementById("pushBox");if(pb&&isAdmin())pushCfgBox(pb)}
   const pbk=document.getElementById("bPhotoBk");if(pbk)pbk.onclick=e=>photoBackup(e.currentTarget,val("pbM"),document.getElementById("pbN").checked);
   document.getElementById("bSaveSet").onclick=async()=>{const b=val("sBank").trim();if(!b)return;const {error}=await sb.from("settings").update({bank:b}).eq("id",1);if(error)return toast("저장하지 못했습니다");S.bank=b;toast("저장했습니다")};
 }

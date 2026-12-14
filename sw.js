@@ -18,3 +18,28 @@ self.addEventListener("fetch", (e) => {
     )
   );
 });
+
+// ── 앱 푸시 알림 ──
+// 알림이 오면 화면에 띄우고, 누르면 프로그램을 열어 해당 건을 보여 줍니다.
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: "하이클린 업무관리", body: e.data ? e.data.text() : "" }; }
+  const title = d.title || "하이클린 업무관리";
+  e.waitUntil((async () => {
+    if (self.navigator && self.navigator.setAppBadge && d.badge) { try { await self.navigator.setAppBadge(d.badge); } catch (_) {} }
+    await self.registration.showNotification(title, { body: d.body || "", tag: d.tag || undefined, renotify: !!d.tag, icon: "icon-192.png", badge: "icon-192.png", data: { url: d.url || "./" } });
+    const cs = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    cs.forEach((c) => c.postMessage({ hcPush: 1 }));
+  })());
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "./", self.registration.scope).href;
+  e.waitUntil((async () => {
+    const cs = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const c of cs) {
+      if (c.url.startsWith(self.registration.scope)) { try { await c.focus(); } catch (_) {} c.postMessage({ hcOpen: url }); return; }
+    }
+    await self.clients.openWindow(url);
+  })());
+});
