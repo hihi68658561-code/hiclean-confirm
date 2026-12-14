@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261214025156">
+<meta name="hc-build" content="20261214050305">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -728,7 +728,7 @@ const ROLE={admin:"관리자",office:"사무실",sales:"영업",tech:"설치·A/
 const PAYM=["현금","카드","카드+현금","CMS","분납","캐피탈"];
 const DOCS=["미수령","사진","원본","전자서명"];
 const SINKS=["해당없음","발주대기","발주완료","중고사용","재고사용","기타"];
-const JST=["접수","배정","보류","완료","취소"];
+const JST=["접수","배정","보류","입고수리","완료","취소"];
 const KINDS=["as","install","remove","addon","move","etc"];
 let sb=null, me=null, staff=[], customers=[], contracts=[], jobs=[], payments=[], jpays=[], files=[], grades=[];
 let ui={view:"home", sel:null, ctab:"info", q:"", stage:"", ctype:"", jscope:"mine", jkind:"", jpay:"", jview:"card", dkind:"as", dq:"", dsel:new Set(), jsel:new Set(), jst:"open", jq:"", draft:null, conf:null};
@@ -872,7 +872,7 @@ function mobRecent(add){let a=[];try{a=JSON.parse(localStorage.getItem("hc_recen
 function mobMine(){const myNames=[me.name,...(((staff||[]).find(x=>x.user_id===me.id)||{}).aliases||[])].filter(Boolean);
   return j=>(j.techs||[]).includes(me.id)||String(j.tech_names||"").split(/[\s,/·]+/).some(t=>t&&myNames.includes(t))}
 const mobTechOnly=()=>meHas("tech")&&!isOffice();
-function mobJobRow(j,showWho){const c=custById(j.customer_id);return `<button type="button" class="m-it" data-mj="${j.id}"><span class="m-t">${esc(fmtTime(j.visit_time))||"-"}</span><span class="badge ${j.kind}">${esc(kl(j)||j.kind)}</span><b class="m-n">${esc(j.customer_name||(c&&c.name)||"")}</b>${showWho?`<span class="m-w">${esc(whoOf(j)||"미배정")}</span>`:""}${j.status==="완료"?`<span class="m-ok">완료</span>`:j.status==="보류"?`<span class="m-hold">보류</span>`:""}</button>`}
+function mobJobRow(j,showWho){const c=custById(j.customer_id);return `<button type="button" class="m-it" data-mj="${j.id}"><span class="m-t">${esc(fmtTime(j.visit_time))||"-"}</span><span class="badge ${j.kind}">${esc(kl(j)||j.kind)}</span><b class="m-n">${esc(j.customer_name||(c&&c.name)||"")}</b>${showWho?`<span class="m-w">${esc(whoOf(j)||"미배정")}</span>`:""}${j.status==="완료"?`<span class="m-ok">완료</span>`:j.status==="보류"?`<span class="m-hold">보류</span>`:j.status==="입고수리"?`<span class="m-hold">입고</span>`:j.pickup_date?`<span class="m-hold">재설치</span>`:""}</button>`}
 function mobChrome(tabs,NS){
   let top=document.getElementById("mtop"),tab=document.getElementById("mtab");
   if(!top){top=document.createElement("div");top.id="mtop";top.className="m-top";document.querySelector(".app").prepend(top)}
@@ -907,7 +907,7 @@ function mobRender(tabs,NS){
 function mobHome(){const td=today(),mine=mobMine(),tech=mobTechOnly();
   const live=jobs.filter(j=>j.status!=="취소"&&(!tech||mine(j)));const tk=j=>timeKey(j.visit_time);
   const tJ=live.filter(j=>schDay(j)===td).sort((a,b)=>tk(a).localeCompare(tk(b)));
-  const late=live.filter(j=>j.visit_date&&j.visit_date<td&&["접수","배정","보류"].includes(j.status));
+  const late=live.filter(j=>j.visit_date&&j.visit_date<td&&["접수","배정","보류","입고수리"].includes(j.status));
   const tom=live.filter(j=>j.visit_date===addDays(td,1)).length;const w=["일","월","화","수","목","금","토"][new Date(td+"T00:00:00").getDay()];
   view().innerHTML=`<div class="m-body"><div class="m-hi">${esc(me.name||"")}님, ${tech?"오늘 내 일정":"오늘 일정"} ${tJ.length}건<small>${+td.slice(5,7)}월 ${+td.slice(8,10)}일 (${w})</small></div>
     <div class="m-kp"><button type="button" class="m-k" data-mgo="sched"><small>오늘 일정</small><b>${tJ.length}</b><em>완료 ${tJ.filter(j=>j.status==="완료").length}</em></button><button type="button" class="m-k ${late.length?"r":""}" data-mlate="1"><small>미완료 (지난 날짜)</small><b>${late.length}</b><em>내일 ${tom}건</em></button></div>
@@ -1016,8 +1016,8 @@ function mobWork(){if(!ui.wm)ui.wm=thisMonth();if(!ui.mwr)ui.mwr="open";if(ui.mw
 /* 모바일 A/S관리 (기준 틀: 검색 · 월 · 4칸 · 칩 · 카드) */
 function mobAsm(){_instMap=null;if(!ui.am)ui.am=thisMonth();if(!ui.mak||!["open","rcv","unpaid","all"].includes(ui.mak))ui.mak="open";if(ui.map===undefined)ui.map="*";
   const [st0,en0]=monthRange(ui.am);const inM=d=>d&&d>=st0&&d<en0;const [y,m]=ui.am.split("-").map(Number);const all=jobs.filter(asLike);
-  const rows=all.filter(j=>inM(j.request_date)||inM(j.done_date)||asPayRows(j).some(p=>inM(p.pay_date))||((j.request_date||"")<st0&&(["접수","배정","보류"].includes(j.status)||(j.pay_status==="미수"&&j.status!=="취소"))));
-  const sets={open:all.filter(j=>["접수","배정","보류"].includes(j.status)),rcv:all.filter(j=>inM(j.request_date)),unpaid:all.filter(j=>j.pay_status==="미수"&&j.status!=="취소"),all:rows};
+  const rows=all.filter(j=>inM(j.request_date)||inM(j.done_date)||asPayRows(j).some(p=>inM(p.pay_date))||((j.request_date||"")<st0&&(["접수","배정","보류","입고수리"].includes(j.status)||(j.pay_status==="미수"&&j.status!=="취소"))));
+  const sets={open:all.filter(j=>["접수","배정","보류","입고수리"].includes(j.status)),rcv:all.filter(j=>inM(j.request_date)),unpaid:all.filter(j=>j.pay_status==="미수"&&j.status!=="취소"),all:rows};
   let mCard=0,mCash=0;all.forEach(j=>{if(j.status==="취소")return;asPayRows(j).forEach(p=>{if(!inM(p.pay_date))return;const a=Number(p.amount||0);if(jpCard(p.method))mCard+=a;else mCash+=a})});
   const unSum=sets.unpaid.reduce((a,j)=>a+asPay(j).unpaid,0);const base=sets[ui.mak];const ptOf=j=>asPt(j)||"미정";
   const PT=["*","유상","무상","미정"];if(ui.map!=="*"&&!base.some(j=>ptOf(j)===ui.map))ui.map="*";
@@ -1049,6 +1049,15 @@ function mobAsm(){_instMap=null;if(!ui.am)ui.am=thisMonth();if(!ui.mak||!["open"
 /* 모바일 당월리스트: 계약 요약 카드 (A/S 작업 모바일 화면과 같은 틀) */
 /* 영업(PC·모바일): 설치 작업을 눌렀을 때 간단 보기 (계약 간단 보기와 같은 틀) */
 /* 신규접수(사무실 외, PC·모바일): 고객정보 표 + 접수일·접수 내용·사진만 */
+/* 입고수리 안내줄 + 기사용 「입고수리(회수)」 버튼 */
+function inrepUi(j,tm){const jf=document.getElementById("jf");if(!jf)return;
+  if(j.pickup_date){const ing=j.status==="입고수리";const d=Math.max(0,Math.round((new Date(today())-new Date(j.pickup_date))/864e5));
+    jf.insertAdjacentHTML("afterbegin",`<p class="warnbox" style="margin:0">🔧 입고수리 · 회수 ${esc(ymd2(j.pickup_date))}${ing?` · 수리 중 ${d}일째<br><small>수리가 끝나면 재설치 방문일을 넣고 저장하세요. ‘배정’으로 바뀌고 기사에게 알림이 갑니다.</small>`:` · 재설치${j.status==="완료"?" 완료":" 예정"}`}</p>`)}
+  if(tm&&!["입고수리","완료","취소"].includes(j.status)&&!j.pickup_date){const ss=jf.querySelector('select[name="status"]');const host=ss&&(ss.closest("label.f")||ss.closest(".f"));if(!host)return;
+    host.insertAdjacentHTML("afterend",`<div class="f" style="align-self:end"><button type="button" class="btn" id="inrepBtn" style="border-color:#e8590c;color:#e8590c">🔧 입고수리 (회수)</button></div>`);
+    document.getElementById("inrepBtn").onclick=async()=>{if(!(await askConfirm("제품을 회수해서 입고수리로 처리할까요?\n완료가 아니라 ‘입고수리’로 저장되고, 수리 후 재설치 일정이 다시 잡힙니다.\n회수 사유·증상은 비고에 적어 두세요.")))return;
+      ss.value="입고수리";ss.dispatchEvent(new Event("change",{bubbles:true}));const dd=jf.querySelector('[name="done_date"]');if(dd)dd.value="";
+      const sv=[...document.querySelectorAll("#dlg button")].find(b=>b.textContent.trim()==="저장");if(sv)sv.click()}}}
 function jobLite(j,c,p){const jf=document.getElementById("jf");if(!jf)return;jf.classList.add("jlite");
   const w=document.getElementById("jcWrap");if(w&&c){const btn=w.querySelector("#jcChange");const pr=[p.product,p.size,p.serial&&"SN "+p.serial].filter(Boolean).join(" · ");
     w.innerHTML=custInfoBox(c,[["제품명",pr?esc(pr):`<span class="mapt">(없음)</span>`]]);if(btn){btn.style.justifySelf="start";w.querySelector(".dsum").appendChild(btn)}}
@@ -1915,7 +1924,7 @@ function ctrData(F){ui.cm=ctrMonth();ui.cmAll=false;
   /* 위쪽 요약 칸을 누르면 그 건들만 */
   const KPI={ctr:["당월 계약",mC],pay:["당월 입금",contracts.filter(k=>paysOf(k).some(p=>inM(p.pay_date)))],unpaid:["미수",un]};
   const src=F.ckpi&&KPI[F.ckpi]?KPI[F.ckpi][1].filter(k=>!monthClosed(k)).map(k=>({k,c:custById(k.customer_id)||{},s:payStat(k),b:[KPI[F.ckpi][0]]})):rows;
-  const AP={done:j=>j.status==="완료",open:j=>j.status==="접수"||j.status==="배정",hold:j=>j.status==="보류",cancel:j=>j.status==="취소",unpaid:()=>false,remove:()=>false};
+  const AP={done:j=>j.status==="완료",open:j=>j.status==="접수"||j.status==="배정"||j.status==="입고수리",hold:j=>j.status==="보류",cancel:j=>j.status==="취소",unpaid:()=>false,remove:()=>false};
   const rowOk=(x,r)=>!r||(x.a?AP[r](x.a):CROWS.find(y=>y[0]===r)[2](x.k));const typOf=x=>x.a?"추가설치":(x.k.contract_type||"구매");
   const cnt=(r,t)=>src.filter(x=>typOf(x)!=="양도"&&rowOk(x,r)&&(!t||typOf(x)===t)).length;
   const qq=F.cq.trim().toLowerCase();
@@ -2126,10 +2135,10 @@ function hasAsx(){return jobs.some(j=>"trip_fee" in j)}
 function hasDet(){return jobs.some(j=>"det_qty" in j)}
 const DET_PRICE=38500,AS_TRIP_DEFAULT=50000;
 const AS_ACTS=["방문조치","택배수리","입고수리","원격·전화안내","부품발송"];
-const ASTAT=[["open","미처리",j=>j.status==="접수"||j.status==="배정"],["hold","보류",j=>j.status==="보류"],["done","완료",j=>j.status==="완료"&&j.pay_status!=="미수"],["unpaid","미수",j=>j.pay_status==="미수"&&j.status!=="취소"],["cancel","취소",j=>j.status==="취소"]];
+const ASTAT=[["open","미처리",j=>j.status==="접수"||j.status==="배정"],["hold","보류",j=>j.status==="보류"],["inrep","입고수리",j=>j.status==="입고수리"],["done","완료",j=>j.status==="완료"&&j.pay_status!=="미수"],["unpaid","미수",j=>j.pay_status==="미수"&&j.status!=="취소"],["cancel","취소",j=>j.status==="취소"]];
 const APT=["유상","무상",""];const aptLab=t=>t||"미정";
 function asPt(j){return j.paid_type==="무상"?"무상":j.paid_type==="유상"||Number(j.cost||0)>0?"유상":""}
-function asRowCls(j){return j.status==="취소"?"취소":j.pay_status==="미수"?"미수":j.status==="완료"?"완료":j.status==="보류"?"보류":""}
+function asRowCls(j){return j.status==="취소"?"취소":j.pay_status==="미수"?"미수":j.status==="완료"?"완료":j.status==="보류"?"보류":j.status==="입고수리"?"입고수리":""}
 let _instMap=null;
 function asProd(j){const p=j.product||{};if(p.product||p.size||p.serial)return p;const k=ctrById(j.contract_id)||custContracts(j.customer_id)[0];if(k)return Object.assign({},p,{product:k.product||"",size:k.size||"",serial:k.serial||""});
   /* 계약이 없는 고객(중고구매 등): 같은 고객의 예전 작업에 적어 둔 제품을 씀 */
@@ -2200,7 +2209,7 @@ function asSortVal(col,x){const j=x.j,m=x.m;
   return asCell(col,j,x.c,m).replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").trim()}
 function asSortList(list){const S=asGetSort();const cache=new Map();const v=(x,col)=>{let o=cache.get(x);if(!o){o={};cache.set(x,o)}if(!(col in o))o[col]=asSortVal(col,x);return o[col]};
   /* 묶음: 미완료(접수·배정·보류, 전월 미완료 포함) → 완료·취소 → 미수. 각 묶음 안은 접수일자 순 */
-  const bo=x=>{const j=x.j;if(["접수","배정","보류"].includes(j.status))return 0;if(j.pay_status==="미수"&&j.status!=="취소")return 2;return 1};
+  const bo=x=>{const j=x.j;if(["접수","배정","보류","입고수리"].includes(j.status))return 0;if(j.pay_status==="미수"&&j.status!=="취소")return 2;return 1};
   list.sort((a,b)=>{if(bo(a)!==bo(b))return bo(a)-bo(b);for(const {c,d} of S){const A=v(a,c),B=v(b,c);const ea=A===""||A==null,eb=B===""||B==null;if(ea&&eb)continue;if(ea)return 1;if(eb)return -1;
     const r=typeof A==="number"&&typeof B==="number"?A-B:KO.compare(String(A),String(B));if(r)return r*d}{const A=a.j.request_date||"",B=b.j.request_date||"";if(A!==B)return A<B?-1:1}return regCmp(a.j,b.j)})}
 function regCmp(a,b){const x=a.created_at||"",y=b.created_at||"";return x<y?-1:x>y?1:(a.id<b.id?-1:a.id>b.id?1:0)}
@@ -2223,12 +2232,12 @@ function renderAsView0(){
     if(inM(j.request_date))b.push("접수");
     if(inM(j.done_date))b.push("처리");
     if(asPayRows(j).some(p=>inM(p.pay_date)))b.push("입금");
-    if(!b.length&&(j.request_date||"")<st0){if(["접수","배정","보류"].includes(j.status))b.push("미처리");else if(j.pay_status==="미수"&&j.status!=="취소")b.push("미수")}
+    if(!b.length&&(j.request_date||"")<st0){if(["접수","배정","보류","입고수리"].includes(j.status))b.push("미처리");else if(j.pay_status==="미수"&&j.status!=="취소")b.push("미수")}
     if(b.length)rows.push({j,c:custById(j.customer_id)||{},m:asMoney(j),b})});
   const mR=all.filter(j=>inM(j.request_date));
   const mP=all.filter(j=>j.status!=="취소"&&asPayRows(j).some(p=>inM(p.pay_date)));let mCard=0,mCash=0;mP.forEach(j=>asPayRows(j).forEach(p=>{if(!inM(p.pay_date))return;const a=Number(p.amount||0);if(jpCard(p.method))mCard+=a;else mCash+=a}));
   const un=all.filter(j=>j.pay_status==="미수"&&j.status!=="취소");const unSum=un.reduce((a,j)=>a+asPay(j).unpaid,0);
-  const op=all.filter(j=>["접수","배정","보류"].includes(j.status));
+  const op=all.filter(j=>["접수","배정","보류","입고수리"].includes(j.status));
   const KPI={rcv:["당월 접수",mR],pay:["당월 입금",mP],unpaid:["미수",un],open:["미처리",op]};
   const src=ui.akpi&&KPI[ui.akpi]?KPI[ui.akpi][1].map(j=>({j,c:custById(j.customer_id)||{},m:asMoney(j),b:[KPI[ui.akpi][0]==="당월 접수"?"접수":KPI[ui.akpi][0]==="당월 입금"?"입금":KPI[ui.akpi][0]]})):rows;
   const rf=r=>r?ASTAT.find(y=>y[0]===r)[2]:()=>true;
@@ -3423,7 +3432,7 @@ function renderHomeView(){const td=today(),tm=addDays(td,1),ym=thisMonth(),[m0,m
     const inst=jobs.filter(j=>j.kind==="install"&&j.status==="완료"&&inM(j.done_date)).length,asIn=jobs.filter(j=>j.kind==="as"&&inM(j.request_date)&&j.status!=="취소"),asDone=jobs.filter(j=>j.kind==="as"&&j.status==="완료"&&inM(j.done_date)).length;
     const lM=ui.noLeads?[]:leads.filter(l=>inM(l.recv_date)),lConv=lM.filter(l=>l.status==="오더"||l.customer_id).length;
     const salAgg=ui.noLeads||!isOffice()?null:leadAgg(lM,l=>staffName(l.sales)||l.sales_name||"(미배정)");
-    h+=`<section class="hsec"><h3>이번 달 (${+ym.slice(5)}월)</h3><div class="hmon"><div class="kpis hk">${card(ctrLite()?"":"ctrm","계약",kM.length+"건",won0(kM.reduce((a,k)=>a+Number(k.amount||0),0))+"원")}${card(ctrLite()?"":"ctrm","입금",won0(pay)+"원")}${card("work","설치 완료",inst+"건")}${noAsForMe()?"":card("asm","A/S",asIn.length+"건 접수",`완료 ${asDone}건`)}${ui.noLeads?"":card("leads","DB 접수",lM.length+"건",`계약 전환 ${lConv}건 (${lM.length?Math.round(lConv*100/lM.length):0}%)`)}</div></div></section>`;
+    h+=`<section class="hsec"><h3>이번 달 (${+ym.slice(5)}월)</h3><div class="hmon"><div class="kpis hk">${card(ctrLite()?"":"ctrm","계약",kM.length+"건",won0(kM.reduce((a,k)=>a+Number(k.amount||0),0))+"원")}${card(ctrLite()?"":"ctrm","입금",won0(pay)+"원")}${card("work","설치 완료",inst+"건")}${noAsForMe()?"":card("asm","A/S",asIn.length+"건 접수",`완료 ${asDone}건${(()=>{const n=jobs.filter(j=>j.status==="입고수리").length;return n?` · 입고수리 ${n}건`:""})()}`)}${ui.noLeads?"":card("leads","DB 접수",lM.length+"건",`계약 전환 ${lConv}건 (${lM.length?Math.round(lConv*100/lM.length):0}%)`)}</div></div></section>`;
     if(!ui.hdb)ui.hdb="sal";
     const dbSec=!salAgg?myDbSec:`<section class="hsec"><h3 class="hnth"><span class="nav" role="group" aria-label="DB 보기"><button type="button" data-hdb="sal" class="${ui.hdb==="sal"?"on":""}">담당자별 DB</button><button type="button" data-hdb="reg" class="${ui.hdb==="reg"?"on":""}">지역별 DB</button></span><span class="mapt" style="margin-left:auto">${+ym.slice(5)}월 · <a href="#" data-hgo="leads" class="mapt">DB관리 ›</a></span></h3><div class="hsal">${ui.hdb==="reg"
       ?leadAggTable(leadAgg(lM,l=>regShort(l.address)),"지역",["n","o","m","e","u"],(a,b)=>regOrder(a[0])-regOrder(b[0]),"지역별 DB",null,"htbl")
@@ -4799,7 +4808,7 @@ function renderCustJobs(c,kind){
 }
 function renderJobsView(kind){
   const payOk=j=>!ui.jpay||kind!=="as"||(ui.jpay==="open"?(!j.closed&&j.status!=="취소"):ui.jpay==="cancel"?j.status==="취소":j.pay_status===ui.jpay);
-  const stOk=j=>(kind==="as"&&(ui.jpay==="open"||ui.jpay==="cancel"))||ui.jst==="all"||(ui.jst==="open"?(j.status==="접수"||j.status==="배정"||j.status==="보류"):j.status===ui.jst);
+  const stOk=j=>(kind==="as"&&(ui.jpay==="open"||ui.jpay==="cancel"))||ui.jst==="all"||(ui.jst==="open"?(j.status==="접수"||j.status==="배정"||j.status==="보류"||j.status==="입고수리"):j.status===ui.jst);
   const list=jobs.filter(j=>j.kind===kind&&payOk(j)&&(ui.jscope!=="mine"||(j.techs||[]).includes(me.id))
      &&stOk(j)
      &&(!ui.jq||[j.customer_name,j.address,j.tech_names,j.symptom,(j.product||{}).serial,(j.techs||[]).map(staffName).join(" ")].join(" ").toLowerCase().includes(ui.jq.toLowerCase())))
@@ -5100,7 +5109,7 @@ function techLayout(j,c){const jf=document.getElementById("jf");if(!jf)return;co
   const fOf=n=>{const e=q(n);return e&&(e.closest("label.f")||e.closest(".f"))};const hide=el=>{if(el)el.style.display="none"};const body=document.getElementById("jBody");
   const w=document.getElementById("jcWrap");if(w)w.innerHTML=techInfoHtml(j,c);
   jf.classList.add("tmode");[...(as?[]:["status"]),"request_date","visit_date","tech_names","symptom"].forEach(n=>hide(fOf(n)));
-  if(as){const ss=q("status");if(ss){const cur=j.status;[...ss.options].forEach(o=>{if(!["보류","취소","완료",cur].includes(o.value))o.remove()})}}
+  if(as){const ss=q("status");if(ss){const cur=j.status;[...ss.options].forEach(o=>{if(!["보류","입고수리","취소","완료",cur].includes(o.value))o.remove()})}}
   {const dl=fOf("done_date");if(dl){const tn=[...dl.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(tn)tn.textContent="완료일";if(!as){dl.parentElement.style.gridTemplateColumns="minmax(150px,1fr) minmax(0,1.6fr)";dl.insertAdjacentHTML("afterend",`<p class="mapt" style="margin:0;align-self:end;padding-bottom:8px">작업을 마치면 완료일을 넣고 저장하세요. 완료 처리됩니다.</p>`)}}}
   {const t=jf.querySelector('input[name="tech"]');const ch=t&&t.closest(".chk");if(ch){hide(ch);hide(ch.previousElementSibling)}else [...jf.querySelectorAll(".f.mapt")].forEach(x=>{if(/담당 기사/.test(x.textContent)){hide(x);hide(x.nextElementSibling)}})}
   hide(document.getElementById("asBox"));hide(document.getElementById("sinkBox"));hide(document.getElementById("addonBox"));if(!as)hide(document.getElementById("payBox"));{const cl=q("closed");if(cl)hide(cl.closest("label"))}
@@ -5229,6 +5238,10 @@ function jobDlg(j,c,kind,tpl,preset){
      if("cost" in pt&&pt.status==="완료"&&pt.paid_type!=="무상"&&Number(pt.cost||0)>0&&!pt.pay_status&&!pt.pay_date)pt.pay_status="미수";
      if(off){pt.techs=f.getAll("tech");pt.tech_names=f.get("tech_names")||"";if(pt.status==="접수"&&(pt.techs.length||pt.tech_names))pt.status="배정"}
      if(!isNew&&chgTo&&chgTo.customer_id!==j.customer_id){if(!(await askConfirm(`이 작업의 고객을 ‘${j.customer_name}’에서 ‘${chgTo.customer_name}’(으)로 바꿔 저장할까요?`)))return true;Object.assign(pt,chgTo)}
+     /* 입고수리: 회수하면 회수일을 남기고 방문일을 비움 → 재설치 방문일을 넣으면 ‘배정’으로 */
+     if(!isNew&&asLike(j)){const nv=pt.visit_date!==undefined?pt.visit_date:j.visit_date;
+       if(pt.status==="입고수리"&&j.status!=="입고수리"){pt.pickup_date=j.visit_date||today();pt.done_date=null;if(nv&&nv!==j.visit_date)pt.status="배정";else{pt.visit_date=null;pt.visit_time=""}}
+       else if(j.status==="입고수리"&&pt.status==="입고수리"&&nv&&nv!==j.visit_date)pt.status="배정"}
      let r;if(isNew){const row=Object.assign({},j,pt);delete row.id;r=await sb.from("jobs").insert(row).select().single()}else r=await sb.from("jobs").update(pt).eq("id",j.id);
      if(!r.error&&!isNew&&pt.customer_id&&pt.customer_id!==j.customer_id)await sb.from("customer_files").update({customer_id:pt.customer_id}).eq("job_id",j.id);
      if(r.error&&/jobs_kind_check/.test(r.error.message))return toast(j.kind==="etc"?"기타 구분을 쓰려면 Supabase에서 phase1zl.sql을 실행해 주세요.":j.kind==="move"?"이전설치 구분이 아직 없습니다. Supabase에서 phase1t.sql을 실행해 주세요.":"철거·추가설치 구분이 아직 없습니다. Supabase에서 phase1e.sql을 실행해 주세요.");
@@ -5248,7 +5261,7 @@ function jobDlg(j,c,kind,tpl,preset){
      {const jj=Object.assign({},j,pt,r.data||{});if(jj.kind==="install"&&jj.status==="완료"&&isOffice()){const kk=jj.contract_id&&ctrById(jj.contract_id);if(kk&&["미정","확정","보류"].includes(kk.stage)){const st=payStat(kk);/* 다 받은 건만 완료. 무료체험처럼 금액이 아직 없거나 덜 받은 건은 미수 */const ns=Number(kk.amount||0)>0&&st.unpaid<=0?"완료":"미수";
        const {error:e4}=await sb.from("contracts").update({stage:ns}).eq("id",kk.id);if(!e4){kk.stage=ns;pmsg+=` · 계약 진행단계를 ‘${ns}’(으)로 바꿈`}}}}
      /* 철거 완료 → 그 계약 진행단계를 '철거완료'로 */
-     {const jj=Object.assign({},j,pt,r.data||{});if(jj.kind==="remove"&&["접수","배정","보류"].includes(jj.status)&&isOffice()){const kk=rmCtrOf(jj);if(kk&&!["철거예정","철거완료","철거","취소"].includes(kk.stage)){const {error:e6}=await sb.from("contracts").update({stage:"철거예정"}).eq("id",kk.id);if(!e6){kk.stage="철거예정";pmsg+=" · 계약을 철거예정으로 바꿈"}}}}
+     {const jj=Object.assign({},j,pt,r.data||{});if(jj.kind==="remove"&&["접수","배정","보류","입고수리"].includes(jj.status)&&isOffice()){const kk=rmCtrOf(jj);if(kk&&!["철거예정","철거완료","철거","취소"].includes(kk.stage)){const {error:e6}=await sb.from("contracts").update({stage:"철거예정"}).eq("id",kk.id);if(!e6){kk.stage="철거예정";pmsg+=" · 계약을 철거예정으로 바꿈"}}}}
      {const jj=Object.assign({},j,pt,r.data||{});if(jj.kind==="remove"&&jj.status==="완료"&&isOffice()){const kk=rmCtrOf(jj);if(kk&&!["철거완료","취소"].includes(kk.stage)){const {error:e3}=await sb.from("contracts").update({stage:"철거완료"}).eq("id",kk.id);if(!e3){kk.stage="철거완료";pmsg+=" · 계약을 철거완료로 바꿈"}}}}
      /* 작업 창에 적은 싱크대(발주대기·발주완료 + 품명 및 규격) → 싱크대 발주 탭에 자동 등록. 이미 그 작업의 발주가 있으면 만들지 않는다 */
      pmsg+=await skAutoSync(Object.assign({},j,pt,r.data||{}),isNew,c);
@@ -5262,6 +5275,7 @@ function jobDlg(j,c,kind,tpl,preset){
   {const jf0=document.getElementById("jf");const pT=jf0&&jf0.querySelector('[name="paid_type"]');if(pT&&!pT.disabled)pT.addEventListener("change",()=>{if(pT.value!=="무상")return;["trip_fee","part_fee","cost"].forEach(n=>{const e=jf0.querySelector(`[name="${n}"]`);if(e&&e.value){e.value="";e.dispatchEvent(new Event("input",{bubbles:true}))}})})}
   const jpS=ui.noJPay?null:(tm&&can&&asLike(j)&&!jpaysOf(j).length&&!asLegacyRow(j)?techPaySec(j):jpSec(j,can,isNew));
   if(tm)techLayout(j,c);
+  if(!isNew&&asLike(j))inrepUi(j,tm);
   if(isNew&&!tpl&&!isOffice())jobLite(j,c,p);
   /* 중고구매 체크하면 설치일 비움 */
   (()=>{const jf=document.getElementById("jf");const u=jf&&jf.querySelector('[name="as_used"]'),d=jf&&jf.querySelector('[name="as_idate"]');if(!u||!d||u.disabled)return;
