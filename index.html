@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261211074617">
+<meta name="hc-build" content="20261214015649">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -3412,7 +3412,10 @@ function renderHomeView(){const td=today(),tm=addDays(td,1),ym=thisMonth(),[m0,m
     const lM=ui.noLeads?[]:leads.filter(l=>inM(l.recv_date)),lConv=lM.filter(l=>l.status==="오더"||l.customer_id).length;
     const salAgg=ui.noLeads||!isOffice()?null:leadAgg(lM,l=>staffName(l.sales)||l.sales_name||"(미배정)");
     h+=`<section class="hsec"><h3>이번 달 (${+ym.slice(5)}월)</h3><div class="hmon"><div class="kpis hk">${card(ctrLite()?"":"ctrm","계약",kM.length+"건",won0(kM.reduce((a,k)=>a+Number(k.amount||0),0))+"원")}${card(ctrLite()?"":"ctrm","입금",won0(pay)+"원")}${card("work","설치 완료",inst+"건")}${noAsForMe()?"":card("asm","A/S",asIn.length+"건 접수",`완료 ${asDone}건`)}${ui.noLeads?"":card("leads","DB 접수",lM.length+"건",`계약 전환 ${lConv}건 (${lM.length?Math.round(lConv*100/lM.length):0}%)`)}</div></div></section>`;
-    const dbSec=!salAgg?myDbSec:`<section class="hsec"><h3>담당자별 DB (${+ym.slice(5)}월) <a href="#" data-hgo="leads" class="mapt">DB관리 ›</a></h3><div class="hsal">${leadAggTable(salAgg,"영업담당",["t","o","m","e"],(a,b)=>(a[0]==="(미배정)")-(b[0]==="(미배정)")||b[1].t-a[1].t||KO.compare(a[0],b[0]),"담당자별 DB",{t:"배정"},"htbl")}</div></section>`;
+    if(!ui.hdb)ui.hdb="sal";
+    const dbSec=!salAgg?myDbSec:`<section class="hsec"><h3 class="hnth"><span class="nav" role="group" aria-label="DB 보기"><button type="button" data-hdb="sal" class="${ui.hdb==="sal"?"on":""}">담당자별 DB</button><button type="button" data-hdb="reg" class="${ui.hdb==="reg"?"on":""}">지역별 DB</button></span><span class="mapt" style="margin-left:auto">${+ym.slice(5)}월 · <a href="#" data-hgo="leads" class="mapt">DB관리 ›</a></span></h3><div class="hsal">${ui.hdb==="reg"
+      ?leadAggTable(leadAgg(lM,l=>regShort(l.address)),"지역",["n","o","m","e","u"],(a,b)=>regOrder(a[0])-regOrder(b[0]),"지역별 DB",null,"htbl")
+      :leadAggTable(salAgg,"영업담당",["t","o","m","e"],(a,b)=>(a[0]==="(미배정)")-(b[0]==="(미배정)")||b[1].t-a[1].t||KO.compare(a[0],b[0]),"담당자별 DB",{t:"배정"},"htbl")}</div></section>`;
     /* 미수·채권 */
     let rvSec="";if(!ui.noRecv){const sum=a=>a.reduce((s,x)=>s+x.unpaid,0);
       rvSec=`<section class="hsec"><h3>미수·채권 <a href="#" data-hgo="recv" class="mapt">미수·채권관리 ›</a></h3><div class="hsal"><table class="htbl hrvt" aria-label="미수·채권 단계별"><thead><tr><th>관리 단계</th><th>건수</th><th>미수금</th></tr></thead><tbody>
@@ -3438,6 +3441,10 @@ function renderHomeView(){const td=today(),tm=addDays(td,1),ym=thisMonth(),[m0,m
     box.innerHTML=ui.noNotice?`<p class="mapt">공지사항 기능이 아직 설치되지 않았습니다.</p>`:list.map(n=>`<button type="button" class="hrow" data-hn="${n.id}">${n.pinned?`<span class="tag ntpin">고정</span>`:""}<b class="hname">${esc(n.title)}</b><span class="mapt">${esc(ymd2(fmtD(n.created_at)))}</span></button>`).join("")||`<p class="mapt">등록된 공지가 없습니다.</p>`;
     box.querySelectorAll("[data-hn]").forEach(b=>b.onclick=()=>{if(ui.nopen===undefined)ui.nopen=new Set();ui.nopen.add(b.dataset.hn);ui.view="notice";ui.ntab="nt";ui._fresh=true;render()})};
   view().querySelectorAll("[data-hnt]").forEach(b=>b.onclick=()=>{ui.hnt=b.dataset.hnt;hNtLoad()});hNtLoad();
+  view().querySelectorAll("[data-hdb]").forEach(b=>b.onclick=()=>{ui.hdb=b.dataset.hdb;renderHomeView()});
+  /* 지역별 DB 숫자를 누르면 DB관리에서 그 지역·그 칸 건만 */
+  view().querySelectorAll('table[aria-label="지역별 DB"] tbody tr').forEach(tr=>{const r=((tr.querySelector("th")||{}).textContent||"").trim();[...tr.querySelectorAll("td")].forEach((td,i)=>{const c=["n","o","m","e","u"][i];if(!c||!r)return;td.style.cursor="pointer";td.title="DB관리에서 보기";
+    td.onclick=()=>{Object.assign(ui,{lm:thisMonth(),lall:false,lkpi:"",lrow:"",lsrc:"",lq:"",lsal:"",lsalo:false,lreg:{r,c},view:"leads",_fresh:true});render()}})});
   /* 담당자별 DB 줄을 누르면 DB관리에서 그 담당자 건만 (오더 칸을 누르면 오더 건만) */
   view().querySelectorAll('table[aria-label="담당자별 DB"] tbody tr').forEach(tr=>{tr.style.cursor="pointer";tr.title="DB관리에서 보기";tr.onclick=e=>{const nm=(tr.querySelector("th")||{}).textContent||"";const td=e.target.closest("td");const ci=td?[...tr.children].indexOf(td):-1;
     ui.lm=thisMonth();ui.lall=false;ui.lkpi="";ui.lrow="";ui.lsrc="";ui.lq="";ui.lsal=nm==="합계"?"":nm;ui.lsalo=nm!=="합계"&&ci===2;ui.view="leads";ui._fresh=true;render()}});
