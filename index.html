@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261214050305">
+<meta name="hc-build" content="20261214051954">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -5460,7 +5460,7 @@ async function renderStaffView(){
   view().innerHTML=`<div class="empty"><h2>불러오는 중…</h2></div>`;
   const {data,error}=await sb.rpc("list_staff");if(error){view().innerHTML=`<div class="empty"><h2>직원 목록을 불러오지 못했습니다</h2><p>${esc(error.message)}</p></div>`;return}
   view().innerHTML=`<div class="sec"><h2 style="margin:0;font-size:18px">직원 관리</h2>
-   <p class="mapt">직원 추가 순서: ① Supabase 화면의 Authentication → Users → Add user에서 직원 이메일과 임시 비밀번호로 계정을 만듭니다(Auto Confirm 체크). ② 아래 ‘직원 등록’에 그 이메일과 역할을 넣습니다. ③ 직원에게 이메일과 임시 비밀번호를 알려주고, 로그인 후 ‘비밀번호 변경’을 하게 합니다.</p>
+   <p class="mapt">직원 추가 순서: ① Supabase 화면의 Authentication → Users → Add user에서 직원 이메일과 임시 비밀번호로 계정을 만듭니다(Auto Confirm 체크). ② 아래 ‘직원 등록’에 그 이메일과 역할을 넣습니다. ③ 직원에게 이메일과 임시 비밀번호를 알려주고, 로그인 후 ‘비밀번호 변경’을 하게 합니다. 비밀번호를 잊은 직원은 표의 ‘비밀번호 초기화’로 새 임시 비밀번호를 정해 줄 수 있습니다.</p>
    <p class="mapt">‘다른 이름’에는 엑셀에 적힌 줄임 이름을 쉼표로 넣습니다(예: 성진). 그다음 ‘엑셀 이름 연결’을 누르면 엑셀의 3차·설치1 이름이 직원 계정에 연결되어 담당 고객과 배정이 잡힙니다.</p></div>
    <div class="wrapx"><table class="stafft"><thead><tr><th>이름</th><th>이메일</th><th>역할</th><th>추가 역할</th><th>연락처</th><th>다른 이름(엑셀)</th><th>사용</th><th></th></tr></thead><tbody>
    ${data.map(r=>`<tr data-u="${r.user_id}"><td><input data-f="name" value="${esc(r.name)}"></td><td>${esc(r.email)}</td>
@@ -5468,13 +5468,14 @@ async function renderStaffView(){
      <td><span class="xroles">${(()=>{const sx=(staff.find(x=>x.user_id===r.user_id)||{}).extra_roles||[];return [["office","사무실"],["sales","영업"],["tech","A/S 기사"]].map(([k,l])=>`<label><input type="checkbox" data-x="${k}" ${sx.includes(k)?"checked":""} ${r.role===k?"disabled":""}>${l}</label>`).join("")})()}</span></td>
      <td><input data-f="phone" value="${esc((staff.find(x=>x.user_id===r.user_id)||{}).phone||"")}" placeholder="010-0000-0000" style="width:130px"></td>
      <td><input data-f="aliases" value="${esc((r.aliases||[]).join(", "))}"></td><td><input type="checkbox" data-f="active" ${r.active?"checked":""} style="width:auto;min-width:0"></td>
-     <td><button class="btn sm" type="button" data-save>저장</button></td></tr>`).join("")}</tbody></table></div>
+     <td style="white-space:nowrap"><button class="btn sm" type="button" data-save>저장</button>${r.user_id!==me.id?` <button class="btn sm ghost" type="button" data-pwr="${r.user_id}" data-nm="${esc(r.name||r.email||"")}">비밀번호 초기화</button>`:""}</td></tr>`).join("")}</tbody></table></div>
    <div class="sec"><fieldset><legend>직원 등록</legend><div class="g3"><label class="f">이메일<input id="sEm" type="email"></label><label class="f">이름<input id="sNm"></label>
      <label class="f">역할<select id="sRl">${Object.entries(ROLE).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></label></div>
      <div class="actions"><button class="btn pri" type="button" id="bAddS">등록</button><span style="flex:1"></span><button class="btn" type="button" id="bLink">엑셀 이름 연결</button></div></fieldset>
    <table class="stafft"><thead><tr><th>역할</th><th>볼 수 있는 것</th></tr></thead><tbody>
     <tr><td>추가 역할</td><td>기본 역할의 권한은 그대로 두고 업무만 더 맡깁니다. 예) 사무실 + 설치·A/S 기사 → 기사 목록·일정표에 나오고 ‘내 배정 건’을 볼 수 있음. 영업 + 기사 → 배정받은 설치·A/S 건을 보고 처리</td></tr><tr><td>관리자</td><td>전체 + 직원 관리·설정·삭제</td></tr><tr><td>사무실</td><td>전체 고객·계약·작업, 기사 배정, 엑셀 이관</td></tr>
     <tr><td>영업</td><td>본인이 3차 계약자(담당)이거나 수금 배정된 고객과 그 계약·작업</td></tr><tr><td>설치·A/S 기사</td><td>전체 설치·A/S 목록(조회), 배정받은 고객 정보, 배정 건 처리 입력. 계약 금액은 볼 수 없음</td></tr></tbody></table></div>`;
+  view().querySelectorAll("[data-pwr]").forEach(b=>b.onclick=()=>pwResetDlg(b.dataset.pwr,b.dataset.nm));
   view().querySelectorAll("[data-save]").forEach(b=>b.onclick=async()=>{const tr=b.closest("tr");const g=f=>tr.querySelector(`[data-f="${f}"]`);
     const {error}=await sb.rpc("update_staff",{p_user:tr.dataset.u,p_name:g("name").value.trim(),p_role:g("role").value,p_aliases:g("aliases").value.split(",").map(s=>s.trim()).filter(Boolean),p_active:g("active").checked});
     if(error)return toast(error.message||"저장하지 못했습니다");
@@ -5586,6 +5587,17 @@ async function pushCfgBox(box){const key=await ntPubKey();
     const row=(n,v)=>`<label class="f">${n}<span style="display:flex;gap:6px"><input readonly value="${esc(v)}" style="flex:1;font-family:monospace;font-size:12px"><button type="button" class="btn sm" data-cp="${esc(v)}">복사</button></span></label>`;
     document.getElementById("pkOut").innerHTML=`<p class="warnbox" style="margin:10px 0 6px">아래 3개를 Supabase → Edge Functions → <b>Secrets</b>에 이름 그대로 넣고 저장하세요. <b>비밀 키(PRIVATE)는 채팅·카톡 등으로 보내지 마세요.</b> 이 창을 닫으면 다시 볼 수 없습니다.</p>${row("VAPID_PUBLIC_KEY",pub)}${row("VAPID_PRIVATE_KEY",priv)}${row("VAPID_SUBJECT",subj)}`;
     document.querySelectorAll("#pkOut [data-cp]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.cp);toast("복사했습니다")}catch(_){b.previousElementSibling.select();document.execCommand("copy");toast("복사했습니다")}})}}
+/* 관리자: 직원 비밀번호 초기화 (reset-password 함수) */
+function pwResetDlg(uid,nm){const gen=()=>{const A="abcdefghjkmnpqrstuvwxyz",N="23456789";const r=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;let s="";for(let i=0;i<4;i++)s+=A[r(A.length)];for(let i=0;i<4;i++)s+=N[r(N.length)];return s};
+  openDlg(`비밀번호 초기화 · ${esc(nm)}`,`<div style="display:grid;gap:10px"><p class="mapt" style="margin:0">새 임시 비밀번호를 정해 주세요 (8자 이상). 직원에게 직접 알려 주고, 로그인한 뒤 ‘비밀번호 변경’으로 바꾸게 하세요.</p>
+    <label class="f">새 임시 비밀번호<span style="display:flex;gap:6px"><input id="pwN" autocomplete="new-password" style="flex:1;font-family:monospace;font-size:16px" value="${gen()}"><button type="button" class="btn sm" id="pwG">다시 만들기</button><button type="button" class="btn sm" id="pwC">복사</button></span></label>
+    <p class="mapt" style="margin:0">바꾸면 그 직원은 기존 비밀번호로 로그인할 수 없습니다.</p></div>`,
+    [["바꾸기","pri",async()=>{const pw=document.getElementById("pwN").value.trim();if(pw.length<8){toast("8자 이상으로 넣어 주세요");return true}
+      const {data,error}=await sb.functions.invoke("reset-password",{body:{user_id:uid,password:pw}});
+      if(error){let m="";try{const j=await error.context.json();m=j.error||j.message||""}catch(_){}toast((m||error.message||"바꾸지 못했습니다")+(/not found|404|Failed to send/i.test(m+error.message)?" · Edge Function ‘reset-password’ 배포가 필요합니다":""));return true}
+      toast(`${nm} 님 비밀번호를 바꿨습니다`)}],["닫기"]]);
+  document.getElementById("pwG").onclick=()=>{document.getElementById("pwN").value=gen()};
+  document.getElementById("pwC").onclick=async()=>{const v=document.getElementById("pwN").value;try{await navigator.clipboard.writeText(v);toast("복사했습니다")}catch(_){document.getElementById("pwN").select();document.execCommand("copy");toast("복사했습니다")}}}
 async function autoBackupBox(box){if(!box)return;const {data:info,error}=await sb.rpc("backup_info",{p_reset:false});
   if(error){box.innerHTML=`<p class="mapt">매일 자동 백업을 쓰려면 ① Edge Function <b>daily-backup</b> 배포 ② Supabase SQL Editor에서 <b>phase1zz8.sql</b> 실행이 필요합니다.</p>`;return}
   if(!info||!info.token){box.innerHTML=`<p class="mapt">자동 백업 설정을 읽지 못했습니다. phase1zz8.sql 실행 여부를 확인하세요.</p>`;return}
