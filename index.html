@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261214051954">
+<meta name="hc-build" content="20261214053010">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -178,6 +178,7 @@ table[aria-label="내 DB 지역별"] tbody td{cursor:pointer}
 .m-rv{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:2px 0;text-align:left;font:inherit;cursor:pointer}.m-rv>span:first-child{display:grid;gap:2px}.m-rv small{color:var(--mute);font-size:12.5px}.m-rv b.neg{font-size:20px}
 .m-rvs{display:grid;gap:4px;text-align:right}.m-rvs em{font-style:normal;font-size:13px;color:var(--mute)}.m-rvs em b{color:var(--ink,#222);margin-left:4px}.m-rvs em.r b{color:#c92a2a}
 .abl{display:flex;flex-wrap:wrap;gap:6px}
+.sres.pk{background:#fd7e14!important;color:#fff!important;font-weight:700}.m-pk{font-size:11.5px;font-weight:700;color:#fff;background:#fd7e14;border-radius:999px;padding:2px 8px;white-space:nowrap}
 .rkpis .kpi{min-width:0}@media (max-width:760px){.rkpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .ntbell{white-space:nowrap;display:inline-flex;align-items:center;gap:4px}.ntbell[hidden]{display:none}
 .ntbdg{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#e03131;color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:700}.ntbdg[hidden]{display:none}
@@ -872,7 +873,7 @@ function mobRecent(add){let a=[];try{a=JSON.parse(localStorage.getItem("hc_recen
 function mobMine(){const myNames=[me.name,...(((staff||[]).find(x=>x.user_id===me.id)||{}).aliases||[])].filter(Boolean);
   return j=>(j.techs||[]).includes(me.id)||String(j.tech_names||"").split(/[\s,/·]+/).some(t=>t&&myNames.includes(t))}
 const mobTechOnly=()=>meHas("tech")&&!isOffice();
-function mobJobRow(j,showWho){const c=custById(j.customer_id);return `<button type="button" class="m-it" data-mj="${j.id}"><span class="m-t">${esc(fmtTime(j.visit_time))||"-"}</span><span class="badge ${j.kind}">${esc(kl(j)||j.kind)}</span><b class="m-n">${esc(j.customer_name||(c&&c.name)||"")}</b>${showWho?`<span class="m-w">${esc(whoOf(j)||"미배정")}</span>`:""}${j.status==="완료"?`<span class="m-ok">완료</span>`:j.status==="보류"?`<span class="m-hold">보류</span>`:j.status==="입고수리"?`<span class="m-hold">입고</span>`:j.pickup_date?`<span class="m-hold">재설치</span>`:""}</button>`}
+function mobJobRow(j,showWho){const c=custById(j.customer_id);return `<button type="button" class="m-it" data-mj="${j.id}"><span class="m-t">${esc(fmtTime(j.visit_time))||"-"}</span><span class="badge ${j.kind}">${esc(kl(j)||j.kind)}</span><b class="m-n">${esc(j.customer_name||(c&&c.name)||"")}</b>${showWho?`<span class="m-w">${esc(whoOf(j)||"미배정")}</span>`:""}${j.status==="완료"?`<span class="m-ok">완료</span>`:j.status==="보류"?`<span class="m-hold">보류</span>`:j.status==="입고수리"||j.status==="_pk"?`<span class="m-pk">입고수리</span>`:j.pickup_date?`<span class="m-hold">재설치</span>`:""}</button>`}
 function mobChrome(tabs,NS){
   let top=document.getElementById("mtop"),tab=document.getElementById("mtab");
   if(!top){top=document.createElement("div");top.id="mtop";top.className="m-top";document.querySelector(".app").prepend(top)}
@@ -2416,6 +2417,8 @@ function mobSchedPc(){const td=today();if(!ui.mpd)ui.mpd=td;const d=ui.mpd;const
 function schData(st0,en0){const inM=d=>d&&d>=st0&&d<en0;
   const mineS=j=>{const k=ctrById(j.contract_id)||custContracts(j.customer_id)[0];return (k&&k.sales3===me.id)||schSales(j)===(me.name||"\u0000")};
   const mj=jobs.filter(j=>inM(schDay(j))&&(me.role!=="sales"||((j.kind==="install"||j.kind==="addon")&&mineS(j))));
+  /* 입고수리: 회수하러 갔던 날에도 ‘입고수리’로 남김 (누르면 원래 A/S 건이 열림) */
+  jobs.forEach(j=>{if(j.pickup_date&&inM(j.pickup_date)&&me.role!=="sales")mj.push(Object.assign({},j,{_pk:1,status:"_pk",visit_date:j.pickup_date,visit_time:j.pickup_time||"",end_time:j.pickup_end||"",done_date:null,techs:(j.pickup_techs&&j.pickup_techs.length)?j.pickup_techs:(j.techs||[])}))});
   const mn=notes.filter(n=>inM(n.day));
   /* 기사 계정이 없는 담당(외부업체·이름만 적힌 기사)도 이름별로 일정표를 따로 */
   const keyOfName=n=>{if(SCH_OUT.includes(n))return"_out";const s=staff.find(x=>x.name===n||(x.aliases||[]).includes(n));return s?(SCH_OUT.includes(s.name)?"_out":s.user_id):"n:"+n};
@@ -2452,7 +2455,7 @@ function renderSchedView0(){
     if(!e)return `<td class="se gs" data-sadd="${g.id}|${d}"></td>`+`<td class="se" data-sadd="${g.id}|${d}"></td>`.repeat(6);
     if(e.n){const lv=LEAVE.test(e.n.note);return `<td class="gs" data-snote="${e.n.id}"></td><td data-snote="${e.n.id}"></td><td class="stm" data-snote="${e.n.id}">${esc(e.n.time_text||"")}</td><td class="stm" data-snote="${e.n.id}"></td><td class="snm ${lv?"lv":""}" data-snote="${e.n.id}" colspan="3">${esc(e.n.note)}</td>`}
     const j=e.j;const sup=g.id!=="_out"&&gk(j)[0]!==g.id;const outN=g.id==="_out"?[...(j.techs||[]).map(staffName),...schNames(j)].filter(n=>SCH_OUT.includes(n)||keyOfName(n)==="_out"):[];const c=custById(j.customer_id)||{};
-    const res=j.status==="완료"?`<td class="sres ok" data-sj="${j.id}">완료</td>`:j.status==="취소"?`<td class="sres no" data-sj="${j.id}">취소</td>`:j.status==="보류"?`<td class="sres hold" data-sj="${j.id}">보류</td>`:`<td data-sj="${j.id}"></td>`;
+    const res=j.status==="완료"?`<td class="sres ok" data-sj="${j.id}">완료</td>`:j.status==="취소"?`<td class="sres no" data-sj="${j.id}">취소</td>`:j.status==="보류"?`<td class="sres hold" data-sj="${j.id}">보류</td>`:j.status==="_pk"||j.status==="입고수리"?`<td class="sres pk" data-sj="${j.id}">입고수리</td>`:`<td data-sj="${j.id}"></td>`;
     return `<td class="sk gs ${sup?"sup":"k-"+j.kind}" data-sj="${j.id}">${sup?"지원":SKL[j.kind]||""}</td><td data-sj="${j.id}">${esc(schRegion(c.address||j.address))}</td><td class="stm" data-sj="${j.id}">${esc(fmtTime(j.visit_time))}</td><td class="stm" data-sj="${j.id}">${esc(fmtTime(j.end_time))}</td>
       <td class="snm" data-sj="${j.id}" title="${esc([c.name||j.customer_name,j.symptom].filter(Boolean).join(" · "))}">${esc(c.name||j.customer_name||"")}${outN.length?` <small class="mapt">(${esc([...new Set(outN)].join(", "))})</small>`:""}</td><td data-sj="${j.id}">${["install","addon","remove"].includes(j.kind)?esc(schSales(j)):""}</td>${res}`};
   const body=days.map(d=>{const dt=new Date(d+"T00:00:00");const wd=dt.getDay();const dn=mn.filter(n=>n.day===d&&!n.user_id);const work=dn.some(n=>/휴일근로|휴일 근로|근무/.test(n.note));const hol=!work&&(wd===0||wd===6||!!KHOL[d]||dn.some(n=>/휴일|공휴|휴무/.test(n.note)));
@@ -5240,7 +5243,9 @@ function jobDlg(j,c,kind,tpl,preset){
      if(!isNew&&chgTo&&chgTo.customer_id!==j.customer_id){if(!(await askConfirm(`이 작업의 고객을 ‘${j.customer_name}’에서 ‘${chgTo.customer_name}’(으)로 바꿔 저장할까요?`)))return true;Object.assign(pt,chgTo)}
      /* 입고수리: 회수하면 회수일을 남기고 방문일을 비움 → 재설치 방문일을 넣으면 ‘배정’으로 */
      if(!isNew&&asLike(j)){const nv=pt.visit_date!==undefined?pt.visit_date:j.visit_date;
-       if(pt.status==="입고수리"&&j.status!=="입고수리"){pt.pickup_date=j.visit_date||today();pt.done_date=null;if(nv&&nv!==j.visit_date)pt.status="배정";else{pt.visit_date=null;pt.visit_time=""}}
+       if(pt.status==="입고수리"&&j.status!=="입고수리"){pt.pickup_date=j.visit_date||today();pt.done_date=null;
+         Object.assign(pt,{pickup_time:(pt.visit_time!==undefined?pt.visit_time:j.visit_time)||"",pickup_end:(pt.end_time!==undefined?pt.end_time:j.end_time)||"",pickup_techs:pt.techs!==undefined?pt.techs:(j.techs||[])});
+         if(nv&&nv!==j.visit_date)pt.status="배정";else{pt.visit_date=null;pt.visit_time="";pt.end_time=""}}
        else if(j.status==="입고수리"&&pt.status==="입고수리"&&nv&&nv!==j.visit_date)pt.status="배정"}
      let r;if(isNew){const row=Object.assign({},j,pt);delete row.id;r=await sb.from("jobs").insert(row).select().single()}else r=await sb.from("jobs").update(pt).eq("id",j.id);
      if(!r.error&&!isNew&&pt.customer_id&&pt.customer_id!==j.customer_id)await sb.from("customer_files").update({customer_id:pt.customer_id}).eq("job_id",j.id);

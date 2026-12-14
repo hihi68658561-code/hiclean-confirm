@@ -1,12 +1,15 @@
--- 1단계-zz12: A/S 입고수리 (phase1zz11.sql 다음에 실행)
+-- 1단계-zz12: A/S 입고수리 (phase1zz11.sql 다음에 실행 · 여러 번 실행해도 괜찮음)
 -- 회수 → 입고수리(수리 중) → 재설치 방문일 지정(배정) → 완료  를 한 건으로 관리합니다.
 
 -- 1) 상태 '입고수리' 추가
 alter table public.jobs drop constraint if exists jobs_status_check;
 alter table public.jobs add constraint jobs_status_check check (status in ('접수','배정','보류','입고수리','완료','취소'));
 
--- 2) 회수일
+-- 2) 회수일 · 회수 방문 시간 · 회수 간 기사 (일정표의 회수한 날에 ‘입고수리’로 남김)
 alter table public.jobs add column if not exists pickup_date date;
+alter table public.jobs add column if not exists pickup_time text not null default '';
+alter table public.jobs add column if not exists pickup_end text not null default '';
+alter table public.jobs add column if not exists pickup_techs uuid[] not null default '{}';
 
 -- 3) 알림: 입고수리(회수) → 사무실, 재설치 배정·일정 → 기사 (phase1zz11.sql을 실행한 경우에만)
 create or replace function public.nt_jobs() returns trigger
