@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261214054200">
+<meta name="hc-build" content="20261214063621">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -178,6 +178,7 @@ table[aria-label="내 DB 지역별"] tbody td{cursor:pointer}
 .m-rv{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:2px 0;text-align:left;font:inherit;cursor:pointer}.m-rv>span:first-child{display:grid;gap:2px}.m-rv small{color:var(--mute);font-size:12.5px}.m-rv b.neg{font-size:20px}
 .m-rvs{display:grid;gap:4px;text-align:right}.m-rvs em{font-style:normal;font-size:13px;color:var(--mute)}.m-rvs em b{color:var(--ink,#222);margin-left:4px}.m-rvs em.r b{color:#c92a2a}
 .abl{display:flex;flex-wrap:wrap;gap:6px}
+.wt.dp tr.dp-sel td{background:#e7f0ff!important}.wt.dp input[type=checkbox]{width:16px;height:16px;min-width:0;cursor:pointer}
 .sres.pk{background:#fd7e14!important;color:#fff!important;font-weight:700}.m-pk{font-size:11.5px;font-weight:700;color:#fff;background:#fd7e14;border-radius:999px;padding:2px 8px;white-space:nowrap}
 .rkpis .kpi{min-width:0}@media (max-width:760px){.rkpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .ntbell{white-space:nowrap;display:inline-flex;align-items:center;gap:4px}.ntbell[hidden]{display:none}
@@ -5775,12 +5776,20 @@ async function renderDepositView(){if(!bdeps)view().innerHTML=`<p class="mapt" s
     <div class="toolbar" style="padding:10px 20px 0;flex-wrap:wrap;gap:6px"><input type="date" id="dpD1" value="${d1}"> ~ <input type="date" id="dpD2" value="${d2}">${[[0,"당일"],[3,"3일"],[7,"1주일"],[15,"15일"],[30,"30일"]].map(([n,l])=>`<button type="button" class="btn sm ${ui.dpr===n?"pri":""}" data-dpn="${n}">${l}</button>`).join("")}
       <label class="chip"><input type="radio" name="dpo" ${ui.dpold?"":"checked"} data-dpo="0">최근거래순</label><label class="chip"><input type="radio" name="dpo" ${ui.dpold?"checked":""} data-dpo="1">과거거래순</label><span style="flex:1"></span>
       <span class="mapt">기간 입금 <b>${R.length}건 · ${won0(sumR)}원</b></span></div>
-    <div class="toolbar" style="padding:10px 20px 0;flex-wrap:wrap;gap:6px"><input id="dpQq" type="search" placeholder="입금자·금액·업체명 검색" value="${esc(ui.dpq||"")}" style="width:220px">${chips}<span style="flex:1"></span>${bulk.length?`<button type="button" class="btn pri" id="dpBulk">추천 일괄 처리 (${bulk.length}건)</button>`:""}</div>
+    <div class="toolbar" style="padding:10px 20px 0;flex-wrap:wrap;gap:6px"><input id="dpQq" type="search" placeholder="입금자·금액·업체명 검색" value="${esc(ui.dpq||"")}" style="width:220px">${chips}<span style="flex:1"></span><button type="button" class="btn" id="dpXSel" hidden>선택 제외 (<b id="dpXN">0</b>건)</button>${bulk.length?`<button type="button" class="btn pri" id="dpBulk">추천 일괄 처리 (${bulk.length}건)</button>`:""}</div>
     ${ui.dpst==="미확인"?`<p class="mapt" style="padding:4px 20px 0;margin:0">미확인은 기간과 상관없이 모두 보입니다.</p>`:""}
-    <div class="wtbox" style="margin:10px 20px 20px;overflow-x:auto"><table class="wt dp"><thead><tr><th>입금일시</th><th>계좌</th><th>입금자(적요)</th><th>내용</th><th class="num">입금액</th><th>매치상태</th><th>매치 연결</th><th></th><th>메모</th></tr></thead><tbody>
-    ${list.map(d=>`<tr class="${d.status==="미확인"?"dp-new":d.status==="제외"?"dp-dim":""}"><td style="white-space:nowrap">${esc(fmtDT(d.dep_at))}</td><td class="mapt">${esc(String(d.account||"").slice(-4))}</td><td><b>${esc(d.depositor||"")}</b></td><td class="mapt">${esc(d.bank||"")} 입금</td><td class="num"><b>${won0(d.amount)}</b></td><td>${stTag(d)}</td>
-      <td class="wrap">${d.status==="확인"?linkTxt(d):d.status==="미확인"?sugg(d):""}</td><td style="white-space:nowrap">${acts(d)}</td><td style="white-space:nowrap"><button type="button" class="btn sm" data-dpraw="${d.id}" title="받은 문자 원문 복사">문자 복사</button> <button type="button" class="btn sm ghost" data-dpmemo="${d.id}" title="메모">✎</button> <span class="mapt">${esc(d.memo||"")}</span></td></tr>`).join("")||`<tr><td colspan="9" class="mapt">해당하는 입금이 없습니다.</td></tr>`}</tbody></table></div>`}
+    <div class="wtbox" style="margin:10px 20px 20px;overflow-x:auto"><table class="wt dp"><thead><tr><th style="width:28px">${list.some(d=>d.status==="미확인")?`<input type="checkbox" id="dpAll" title="미확인 전체 선택" aria-label="미확인 전체 선택">`:""}</th><th>입금일시</th><th>계좌</th><th>입금자(적요)</th><th>내용</th><th class="num">입금액</th><th>매치상태</th><th>매치 연결</th><th></th><th>메모</th></tr></thead><tbody>
+    ${list.map(d=>`<tr class="${d.status==="미확인"?"dp-new":d.status==="제외"?"dp-dim":""}"><td>${d.status==="미확인"?`<input type="checkbox" data-dpsel="${d.id}" aria-label="선택">`:""}</td><td style="white-space:nowrap">${esc(fmtDT(d.dep_at))}</td><td class="mapt">${esc(String(d.account||"").slice(-4))}</td><td><b>${esc(d.depositor||"")}</b></td><td class="mapt">${esc(d.bank||"")} 입금</td><td class="num"><b>${won0(d.amount)}</b></td><td>${stTag(d)}</td>
+      <td class="wrap">${d.status==="확인"?linkTxt(d):d.status==="미확인"?sugg(d):""}</td><td style="white-space:nowrap">${acts(d)}</td><td style="white-space:nowrap"><button type="button" class="btn sm" data-dpraw="${d.id}" title="받은 문자 원문 복사">문자 복사</button> <button type="button" class="btn sm ghost" data-dpmemo="${d.id}" title="메모">✎</button> <span class="mapt">${esc(d.memo||"")}</span></td></tr>`).join("")||`<tr><td colspan="10" class="mapt">해당하는 입금이 없습니다.</td></tr>`}</tbody></table></div>`}
   const byId=id=>bdeps.find(d=>d.id===id);const V=view();
+  /* 여러 건 골라서 한꺼번에 제외 */
+  {const boxes=[...V.querySelectorAll("[data-dpsel]")];const all=document.getElementById("dpAll"),xb=document.getElementById("dpXSel"),xn=document.getElementById("dpXN");
+    const upd=()=>{const n=boxes.filter(b=>b.checked).length;if(xb){xb.hidden=!n;xn.textContent=n}if(all){all.checked=n>0&&n===boxes.length;all.indeterminate=n>0&&n<boxes.length}boxes.forEach(b=>b.closest("tr").classList.toggle("dp-sel",b.checked))};
+    boxes.forEach(b=>b.onchange=upd);if(all)all.onchange=()=>{boxes.forEach(b=>b.checked=all.checked);upd()};
+    if(xb)xb.onclick=async()=>{const ids=boxes.filter(b=>b.checked).map(b=>b.dataset.dpsel);if(!ids.length)return;
+      if(!(await askConfirm(`선택한 ${ids.length}건을 제외할까요?\n(제외 목록에서 ‘되돌리기’로 다시 살릴 수 있습니다)`)))return;
+      xb.disabled=true;const {error}=await sb.from("bank_deposits").update({status:"제외",handled_by:me.name||"",handled_at:new Date().toISOString()}).in("id",ids);xb.disabled=false;
+      if(error)return toast("바꾸지 못했습니다: "+error.message);toast(`${ids.length}건을 제외했습니다`);depAfter()}}
   V.querySelectorAll("[data-dps]").forEach(b=>b.onclick=()=>{ui.dpst=b.dataset.dps;renderDepositView()});
   const qb=document.getElementById("dpQq");if(qb){let tm;qb.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(()=>{ui.dpq=qb.value;renderDepositView().then(()=>{const e=document.getElementById("dpQq");if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}})},300)})}
   V.querySelectorAll("[data-dpn]").forEach(b=>b.onclick=()=>{ui.dpr=+b.dataset.dpn;ui.dpd2=td;ui.dpd1=addDays(td,-ui.dpr);renderDepositView()});
