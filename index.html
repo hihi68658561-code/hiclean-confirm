@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261214063621">
+<meta name="hc-build" content="20261215045053">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -178,6 +178,7 @@ table[aria-label="내 DB 지역별"] tbody td{cursor:pointer}
 .m-rv{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:2px 0;text-align:left;font:inherit;cursor:pointer}.m-rv>span:first-child{display:grid;gap:2px}.m-rv small{color:var(--mute);font-size:12.5px}.m-rv b.neg{font-size:20px}
 .m-rvs{display:grid;gap:4px;text-align:right}.m-rvs em{font-style:normal;font-size:13px;color:var(--mute)}.m-rvs em b{color:var(--ink,#222);margin-left:4px}.m-rvs em.r b{color:#c92a2a}
 .abl{display:flex;flex-wrap:wrap;gap:6px}
+.rmsk{display:grid;gap:6px}.rmrow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 8px;border:1px solid #e3e8ef;border-radius:8px}.rmrow select{width:auto;min-width:120px}.tag.rmdone{background:#fff0e6;color:#c2410c;border-color:#fdba74}
 .wt.dp tr.dp-sel td{background:#e7f0ff!important}.wt.dp input[type=checkbox]{width:16px;height:16px;min-width:0;cursor:pointer}
 .sres.pk{background:#fd7e14!important;color:#fff!important;font-weight:700}.m-pk{font-size:11.5px;font-weight:700;color:#fff;background:#fd7e14;border-radius:999px;padding:2px 8px;white-space:nowrap}
 .rkpis .kpi{min-width:0}@media (max-width:760px){.rkpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
@@ -1060,6 +1061,50 @@ function inrepUi(j,tm){const jf=document.getElementById("jf");if(!jf)return;
     document.getElementById("inrepBtn").onclick=async()=>{if(!(await askConfirm("제품을 회수해서 입고수리로 처리할까요?\n완료가 아니라 ‘입고수리’로 저장되고, 수리 후 재설치 일정이 다시 잡힙니다.\n회수 사유·증상은 비고에 적어 두세요.")))return;
       ss.value="입고수리";ss.dispatchEvent(new Event("change",{bubbles:true}));const dd=jf.querySelector('[name="done_date"]');if(dd)dd.value="";
       const sv=[...document.querySelectorAll("#dlg button")].find(b=>b.textContent.trim()==="저장");if(sv)sv.click()}}}
+/* ===== 철거: 범위 · 회수 싱크대 ===== */
+const RM_SCOPE=[["prod_sink","제품 + 싱크대"],["prod","제품만"],["addon","추가설치 건만"]];
+function rmBoxHtml(j,c,can){if(!c)return `<div id="rmBox" hidden></div>`;const sc=j.remove_scope||"prod_sink";
+  const ads=jobs.filter(x=>x.kind==="addon"&&x.customer_id===c.id&&x.status!=="취소");
+  setTimeout(()=>rmSinkLoad(j,c,can),0);
+  return `<fieldset id="rmBox" ${j.kind==="remove"?"":"hidden"}><legend>철거 범위 · 회수</legend>
+    <div class="g3"><label class="f">철거 범위<select name="remove_scope" ${can?"":"disabled"}>${RM_SCOPE.map(([k,l])=>`<option value="${k}" ${sc===k?"selected":""}>${l}</option>`).join("")}</select></label>
+    <label class="f" id="rmRefL" ${sc==="addon"?"":"hidden"}>추가설치 건<select name="remove_ref" ${can?"":"disabled"}><option value="">(선택)</option>${ads.map(a=>`<option value="${a.id}" ${j.remove_ref===a.id?"selected":""}>${esc(ymd2(a.done_date||a.visit_date||a.request_date||""))} · ${esc([addonItem(a).product,addonItem(a).size].filter(Boolean).join(" ")||"추가설치")}</option>`).join("")}</select></label><span></span></div>
+    <div id="rmSinks"><p class="mapt" style="margin:0">싱크대 발주를 불러오는 중…</p></div>
+    <p class="mapt" style="margin:4px 0 0">철거를 <b>완료</b>하면 → 제품: 제품 재고에 들어가고 메모에 <b style="color:#d00">제품상태확인</b> 표시 · 싱크대: <b>재사용</b>은 싱크대 재고로, <b>폐기</b>는 기록만 남깁니다.</p></fieldset>`}
+async function rmSinkLoad(j,c,can){const box=document.getElementById("rmSinks");if(!box)return;
+  const {data,error}=await sb.from("sink_orders").select("*").eq("customer_id",c.id).order("order_date",{ascending:false});
+  if(!document.getElementById("rmSinks"))return;
+  if(error){box.innerHTML=`<p class="mapt" style="margin:0">싱크대 발주를 읽지 못했습니다.</p>`;return}
+  const os=(data||[]).filter(o=>o.status==="출고완료"||o.return_date);const rs=j.remove_sinks||{};const hasRet=os.length?("return_date" in os[0]):true;
+  const scopeEl=document.querySelector('#rmBox select[name="remove_scope"]');
+  const draw=()=>{const sc=scopeEl?scopeEl.value:"prod_sink";document.getElementById("rmRefL").hidden=sc!=="addon";
+    if(sc==="prod"){box.innerHTML=`<p class="mapt" style="margin:0">제품만 철거합니다 (싱크대 회수 없음).</p>`;return}
+    if(!hasRet){box.innerHTML=`<p class="mapt" style="margin:0">싱크대 회수를 쓰려면 Supabase에서 phase1zz13.sql을 실행하세요.</p>`;return}
+    box.innerHTML=os.length?`<div class="f mapt">회수할 싱크대 ${sc==="addon"?"(추가설치로 나간 것만 고르세요)":""}</div><div class="rmsk">${os.map(o=>{const spec=(o.items||[]).map(it=>skSpec(it)||it.name).filter(Boolean).join(", ")||o.spec_text||"싱크대";
+      if(o.return_date)return `<div class="rmrow"><span>${esc(ymd2(o.order_date))} 발주 · ${esc(spec)}</span><span class="tag rmdone">철거회수 ${esc(ymd2(o.return_date))} · ${esc(o.return_mode||"")}</span></div>`;
+      const v=rs[o.id]!==undefined?rs[o.id]:(sc==="prod_sink"&&!j.id?"재사용":(sc==="prod_sink"&&!Object.keys(rs).length?"재사용":""));
+      return `<div class="rmrow"><span>${esc(ymd2(o.order_date))} 발주 · ${esc(spec)}</span><select data-rms="${o.id}" ${can?"":"disabled"}><option value="">회수 안 함</option><option ${v==="재사용"?"selected":""}>재사용</option><option ${v==="폐기"?"selected":""}>폐기</option></select></div>`}).join("")}</div>`
+      :`<p class="mapt" style="margin:0">이 고객에게 출고된 싱크대 발주가 없습니다.</p>`};
+  if(scopeEl)scopeEl.onchange=draw;draw()}
+/* 싱크대 한 건 철거회수: 원래 발주에 회수 기록, 재사용이면 싱크대 재고 줄을 새로 만듦 */
+async function sinkReturn(o,mode,date,who){if(o.return_date)return false;const nm=o.site_name||who||"";
+  const memo=`철거회수 ${ymd2(date)} (${mode})`;
+  const {error}=await sb.from("sink_orders").update({return_date:date,return_mode:mode,memo:[String(o.memo||"").trim(),memo].filter(Boolean).join(" / ")}).eq("id",o.id).is("return_date",null);if(error)throw error;
+  if(mode==="재사용"){const {error:e2}=await sb.from("sink_orders").insert({order_date:date,owner:o.owner,owner_name:o.owner_name||"",site_name:"재고",status:"재고등록",items:o.items||[],spec_text:o.spec_text||"",in_date:date,supplier:o.supplier||"",memo:`철거회수 · ${nm} · ${ymd2(o.order_date)} 발주분`,return_from:o.id});if(e2)throw e2}
+  return true}
+/* 완료된 철거 작업에서 고른 싱크대를 아직 처리 안 했으면 처리 (사무실이 열 때) */
+async function sinkRemoveSync(list){if(!isOffice())return 0;const js=(list||jobs).filter(j=>j.kind==="remove"&&j.status==="완료"&&j.remove_sinks&&Object.keys(j.remove_sinks).length);if(!js.length)return 0;
+  const ids=[...new Set(js.flatMap(j=>Object.keys(j.remove_sinks)))];const {data,error}=await sb.from("sink_orders").select("*").in("id",ids);if(error)return 0;let n=0;
+  for(const j of js)for(const [id,mode] of Object.entries(j.remove_sinks)){const o=(data||[]).find(x=>x.id===id);if(!o||o.return_date||!["재사용","폐기"].includes(mode))continue;
+    try{if(await sinkReturn(o,mode,j.done_date||today(),j.customer_name)){o.return_date=j.done_date||today();n++}}catch(e){console.warn("싱크대 철거회수 실패",e)}}
+  if(n&&skOrders)await fetchSink();return n}
+/* 싱크대 발주 창의 「철거회수」 (지난 철거 건을 손으로) */
+function sinkReturnDlg(o){openDlg(`철거회수 · ${esc(o.site_name||"")}`,`<div style="display:grid;gap:10px"><p class="mapt" style="margin:0">철거해서 회수한 싱크대를 처리합니다. 원래 발주는 ‘출고완료’ 그대로 두고 회수 기록을 남깁니다.</p>
+    <label class="f">회수일<input type="date" id="srD" value="${today()}"></label>
+    <div class="chk" role="radiogroup" aria-label="처리"><label><input type="radio" name="srM" value="재사용" checked>재사용 (싱크대 재고로)</label><label><input type="radio" name="srM" value="폐기">폐기 (기록만)</label></div></div>`,
+    [["처리","pri",async()=>{const d=document.getElementById("srD").value||today();const m=(document.querySelector('input[name="srM"]:checked')||{}).value||"재사용";
+      try{await sinkReturn(o,m,d,o.site_name)}catch(e){toast("처리하지 못했습니다: "+(e.message||e)+(/return_date/.test(e.message||"")?" · phase1zz13.sql 실행이 필요합니다":""));return true}
+      toast(m==="재사용"?"철거회수 처리했습니다. 싱크대 재고에 추가했습니다":"철거회수(폐기)로 기록했습니다");await fetchSink();if(ui.view==="sink")renderSinkView()}],["닫기"]])}
 function jobLite(j,c,p){const jf=document.getElementById("jf");if(!jf)return;jf.classList.add("jlite");
   const w=document.getElementById("jcWrap");if(w&&c){const btn=w.querySelector("#jcChange");const pr=[p.product,p.size,p.serial&&"SN "+p.serial].filter(Boolean).join(" · ");
     w.innerHTML=custInfoBox(c,[["제품명",pr?esc(pr):`<span class="mapt">(없음)</span>`]]);if(btn){btn.style.justifySelf="stretch";btn.style.width="100%";w.querySelector(".dsum").appendChild(btn)}}
@@ -3652,7 +3697,7 @@ document.addEventListener("change",e=>{const t=e.target;if(!t||!t.matches||!t.ma
   const st=document.querySelector('#dlg select[name="status"]');if(!st||![...st.options].some(o=>o.value==="재고등록"))return;
   if(t.name==="out_date"){if(st.value!=="취소")st.value="출고완료"}else if(["신규접수","주문완료"].includes(st.value))st.value="입고완료";
   st.dispatchEvent(new Event("change",{bubbles:true}))});
-async function renderSinkView(){const off=isOffice();if(!skOrders)view().innerHTML=`<p class="mapt" style="padding:20px">불러오는 중…</p>`;await fetchSink();
+async function renderSinkView(){const off=isOffice();if(!skOrders)view().innerHTML=`<p class="mapt" style="padding:20px">불러오는 중…</p>`;await fetchSink();if(off&&!ui._skRmSync){ui._skRmSync=1;try{await sinkRemoveSync()}catch(_){}}
   if(!off)ui.sktab="order";if(!ui.sktab)ui.sktab="order";XSEL.sink=ui.sktab==="stock"?".wt.skst":ui.sktab==="price"?".wt.spl":ui.sktab==="base"?".wt.skb":".wt.sk";XNAME.sink=ui.sktab==="stock"?"싱크대 재고현황":ui.sktab==="price"?"싱크대 단가표":"싱크대 발주";
   if(off){await fetchSkPrice();await fetchSkMap()}if(ui.sktab==="stock")return renderSinkStock();if(ui.sktab==="price")return renderSinkPrice();if(ui.sktab==="base")return renderSinkBase();
   ["skq"].forEach(k=>{if(ui[k]===undefined)ui[k]=""});if(ui.skst===undefined)ui.skst="";/* 기본: 전체 *//* 기본: 지난달~이번 달 발주 중 아직 출고 안 된 것 */
@@ -3671,7 +3716,7 @@ async function renderSinkView(){const off=isOffice();if(!skOrders)view().innerHT
   const rows=list.map((o,oi)=>{const its=(o.items||[]).length?o.items:[{}];const n=its.length;
     return its.map((it,i)=>{const L=skLine(o,i);if(o.status!=="취소"){tot.qty+=Number(it.qty||1)||1;tot.sup+=L.sup;tot.vat+=L.vat;tot.tot+=L.tot;tot.deduct+=L.deduct}
       const head=i===0;const rs=n>1?` rowspan="${n}"`:"";
-      return `<tr data-sk="${o.id}" class="skr${oi%2?" alt":""}${o.status==="취소"?" cx":""}">${head?`<td${rs} class="skchk">${canDel(o)?`<input type="checkbox" class="sksel" data-id="${o.id}" ${ui.sksel.has(o.id)?"checked":""} aria-label="선택">`:""}</td><td${rs}${cc("od")}>${esc(ymd2(o.order_date))}</td><td${rs}${cc("st")}>${(()=>{const l=skStLabel(o);return l!==o.status?`<span class="tag sk-${o.status==="출고완료"?"출고완료":"재고등록"}" title="진행사항: ${esc(skLbl(o.status))}">${esc(l)}</span>`:`<span class="tag sk-${esc(o.status)}">${esc(skLbl(o.status))}</span>`})()}</td><td${rs}${cc("ow")}>${esc(o.owner_name)}</td><td${rs}${cc("site")}><b>${esc(o.site_name||"")}</b></td>`:""}
+      return `<tr data-sk="${o.id}" class="skr${oi%2?" alt":""}${o.status==="취소"?" cx":""}">${head?`<td${rs} class="skchk">${canDel(o)?`<input type="checkbox" class="sksel" data-id="${o.id}" ${ui.sksel.has(o.id)?"checked":""} aria-label="선택">`:""}</td><td${rs}${cc("od")}>${esc(ymd2(o.order_date))}</td><td${rs}${cc("st")}>${(()=>{const l=skStLabel(o);return l!==o.status?`<span class="tag sk-${o.status==="출고완료"?"출고완료":"재고등록"}" title="진행사항: ${esc(skLbl(o.status))}">${esc(l)}</span>`:`<span class="tag sk-${esc(o.status)}">${esc(skLbl(o.status))}</span>`})()}${o.return_date?` <span class="tag rmdone" title="철거회수 ${esc(ymd2(o.return_date))}">회수·${esc(o.return_mode||"")}</span>`:""}</td><td${rs}${cc("ow")}>${esc(o.owner_name)}</td><td${rs}${cc("site")}><b>${esc(o.site_name||"")}</b></td>`:""}
         <td class="skspec c-spec">${esc(skStar(it.sup)||skSpec(it))}${it.note&&it.note!==it.sup?` <small class="mapt">(${esc(it.note)})</small>`:""}</td><td class="num c-qty">${esc(it.qty||1)}</td>
         ${head?`<td${rs}${cc("due")}>${esc(ymd2(o.due_date))}</td>`:""}
         ${off?`<td class="num c-price${L.est?" skest":""}" ${L.est?'title="단가표 기준 (발주서를 저장하면 확정)"':""}>${L.price?won0(L.price):""}</td><td class="num c-sup${L.est?" skest":""}">${L.sup?won0(L.sup):""}</td><td class="num c-vat${L.est?" skest":""}">${L.vat?won0(L.vat):""}</td><td class="num c-tot${L.est?" skest":""}">${L.tot?won0(L.tot):""}</td>`:""}
@@ -4137,6 +4182,7 @@ function sinkDlg(o,pre){const off=isOffice();const isNew=!o;pre=pre||{};const st
   const dl=(id,a)=>`<datalist id="${id}">${a.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`;const _skStd=off?skStdNames():[];
   _skDlgOid=isNew?null:o.id;
   openDlg(isNew?(stSrc?"싱크대 발주 · 재고에서 사용":"싱크대 신규발주"):"싱크대 발주서 · "+esc(o.site_name||""),`<div id="skf" style="display:grid;gap:10px">
+    ${o&&o.return_date?`<p class="warnbox" style="margin:0">↩ 철거회수 ${esc(ymd2(o.return_date))} · ${esc(o.return_mode||"")}${o.return_mode==="재사용"?" (싱크대 재고에 추가됨)":""}</p>`:""}
     ${canEdit?"":`<p class="warnbox" style="margin:0">주문이 들어간 발주는 사무실에서만 고칠 수 있습니다.</p>`}
     <div class="g3">${off?inp("owner_name","주문자(담당자)",o.owner_name,"text",false,'list="skOwnL"'):inp("_o","주문자",o.owner_name||me.name,"text",true)}${inp("order_date","발주일자",o.order_date,"date",!off)}${inp("due_date","입고요청일",o.due_date||"","date",!canEdit)}</div>
     ${dl("skOwnL",staff.filter(s=>s.active&&(s.role!=="tech"||hasRole(s,"sales")||hasRole(s,"office"))).map(s=>s.name))}
@@ -4149,6 +4195,7 @@ function sinkDlg(o,pre){const off=isOffice();const isNew=!o;pre=pre||{};const st
    [...(()=>{/* 고객정보·계약정보 (연결된 고객이 있을 때) */const cc=(o&&o.customer_id&&custById(o.customer_id))||(o&&o.contract_id&&custById((ctrById(o.contract_id)||{}).customer_id))||(pre.c||null);if(!cc||me.role==="tech")return[];
       const kk=(o&&o.contract_id&&ctrById(o.contract_id))||pre.k||custContracts(cc.id)[0]||null;
       return [["고객정보","gocust",()=>{openCustPopup(cc,()=>{});return true}],...(kk?[["계약정보","gocust",()=>{contractDlg(cc,kk);return true}]]:[])]})(),
+    ...(!isNew&&off&&o.status==="출고완료"&&!o.return_date&&"return_date" in o?[["철거회수","",()=>{setTimeout(()=>sinkReturnDlg(o),0)}]]:[]),
     ["닫기"],...(!isNew&&(off||(o.status==="신규접수"&&o.owner===me.id))?[["삭제","danger",async()=>{if(!(await askConfirm("이 발주를 삭제할까요?")))return true;const {error}=await sb.from("sink_orders").delete().eq("id",o.id);if(error){toast("삭제하지 못했습니다: "+error.message);return true}toast("삭제했습니다");if(ui.view==="sink")renderSinkView()}]]:[]),
     ...(canEdit?[["저장","pri",async()=>{const f=fdata("skf");readItems();
       let its=items.filter(it=>it.name||it.w||it.d||it.h||it.opt1);if(!its.length){toast("품목을 하나 이상 입력하세요");return true}
@@ -4338,7 +4385,7 @@ function stockListHtml(units,usedOnly){if(!ui.sst)ui.sst="in";if(ui.sq===undefin
     ${shown.map(x=>{const u=x.u,s=x.s;return `<tr data-su="${u.id}" class="${s.st==="out"?"sout":s.st==="rsv"?"srsv":s.st==="x"?(s.label==="생산예정"?"splan":"sx"):""}"><td>${u.mfg_y??""}</td><td>${u.mfg_m??""}</td><td>${u.mfg_d??""}</td><td>${esc(u.model==="DK"?"대광":u.model)}</td><td>${u.ch??""}</td><td>${u.size??""}</td><td>${esc(u.ty)}</td><td>${u.lip??""}</td><td>${esc(u.drain)}</td><td>${esc(u.no)}</td>
       <td class="sq ${s.st==="uc"?"qu":s.st==="in"?"q1":s.st==="rsv"?"qr":s.st==="x"?(s.label==="생산예정"?"qp":"qx"):""}" title="${s.st==="uc"?"중고전환 확인 대기":s.st==="in"?"재고":s.st==="rsv"?"출고예정 (재고에서 뺌)":s.st==="out"?"출고":esc(s.label)}">${s.st==="uc"?"확인":s.st==="in"?1:s.st==="rsv"?"예정":s.st==="out"?0:s.label==="생산예정"?"예정":esc(s.label)}</td>
       <td>${esc(ymd2(s.date||""))}</td><td>${s.st==="uc"?"":esc(stkSiteLabel(s,u))}${(s.st==="out"||s.st==="rsv")&&s.auto?` <small class="mapt">(계약)</small>`:""}</td>
-      <td class="wrap memo"><div class="clamp">${esc(u.remark)}</div></td><td class="mono sser">${esc(u.serial||stkSerial(u))}</td><td>${s.st==="uc"?`<span class="tag ucchk" title="중고전환 확인 대기 (재고에서 뺌)">확인</span>`:u.used?"중고":""}</td><td>${esc(u.grade)}</td></tr>`}).join("")||`<tr><td colspan="17" class="mapt">해당하는 제품이 없습니다.</td></tr>`}</tbody></table></div></div>`}
+      <td class="wrap memo"><div class="clamp">${s.st==="uc"?`<b style="color:#d00">제품상태확인</b> `:""}${esc(u.remark)}</div></td><td class="mono sser">${esc(u.serial||stkSerial(u))}</td><td>${s.st==="uc"?`<span class="tag ucchk" title="중고전환 확인 대기 (재고에서 뺌)">확인</span>`:u.used?"중고":""}</td><td>${esc(u.grade)}</td></tr>`}).join("")||`<tr><td colspan="17" class="mapt">해당하는 제품이 없습니다.</td></tr>`}</tbody></table></div></div>`}
 function bindStockUnits(){const re=()=>renderStockView();cfBind("stk",re);
   view().querySelectorAll("[data-sf]").forEach(td=>td.onclick=()=>{const [m,s,t,lip,dr]=td.dataset.sf.split("|");const nf={m,s:+s,t,lip:lip===""?undefined:+lip,dr:dr||undefined};
     const f=ui.sfil;ui.sfil=f&&f.m===nf.m&&f.s===nf.s&&f.t===nf.t&&f.lip===nf.lip&&f.dr===nf.dr?null:nf;ui.sst="in";re().then(()=>{const t=view().querySelector(".wt.su");if(t)t.scrollIntoView({behavior:"smooth",block:"start"})})});
@@ -5121,7 +5168,7 @@ function techLayout(j,c){const jf=document.getElementById("jf");if(!jf)return;co
   if(as){const ss=q("status");if(ss){const cur=j.status;[...ss.options].forEach(o=>{if(!["보류","입고수리","취소","완료",cur].includes(o.value))o.remove()})}}
   {const dl=fOf("done_date");if(dl){const tn=[...dl.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(tn)tn.textContent="완료일";if(!as){dl.parentElement.style.gridTemplateColumns="minmax(150px,1fr) minmax(0,1.6fr)";dl.insertAdjacentHTML("afterend",`<p class="mapt" style="margin:0;align-self:end;padding-bottom:8px">작업을 마치면 완료일을 넣고 저장하세요. 완료 처리됩니다.</p>`)}}}
   {const t=jf.querySelector('input[name="tech"]');const ch=t&&t.closest(".chk");if(ch){hide(ch);hide(ch.previousElementSibling)}else [...jf.querySelectorAll(".f.mapt")].forEach(x=>{if(/담당 기사/.test(x.textContent)){hide(x);hide(x.nextElementSibling)}})}
-  hide(document.getElementById("asBox"));hide(document.getElementById("sinkBox"));hide(document.getElementById("addonBox"));if(!as)hide(document.getElementById("payBox"));{const cl=q("closed");if(cl)hide(cl.closest("label"))}
+  hide(document.getElementById("asBox"));hide(document.getElementById("sinkBox"));hide(document.getElementById("addonBox"));hide(document.getElementById("rmBox"));if(!as)hide(document.getElementById("payBox"));{const cl=q("closed");if(cl)hide(cl.closest("label"))}
   const h=document.createElement("div");h.innerHTML=`<h3 class="ksec" style="margin:4px 0 0">${as?"처리 결과":j.kind==="remove"?"철거 결과":"설치 결과"} <small class="mapt" style="font-weight:400">기사 입력</small> <small style="font-weight:600;font-size:12.5px;color:#a15c00;margin-left:6px"><span class="treqsw"></span> 필수</small></h3>`;body.insertBefore(h,body.firstChild);
   const num=(el,n,t)=>{if(!el)return;const tn=[...el.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());const b=`<b class="tnum">${n}</b>`;if(tn){const sp=document.createElement("span");sp.innerHTML=b+esc(t);el.replaceChild(sp,tn)}else el.insertAdjacentHTML("afterbegin",`<span>${b}${esc(t)}</span>`)};
   const req=n=>{const e=typeof n==="string"?q(n):n;if(!e)return;e.classList.add("treq");const f=()=>e.classList.toggle("tfill",!!String(e.value||"").trim());e.addEventListener("input",f);e.addEventListener("change",f);f()};
@@ -5197,6 +5244,7 @@ function jobDlg(j,c,kind,tpl,preset){
      <datalist id="cardList">${["농협카드","비씨카드","국민카드","신한카드","삼성카드","현대카드","롯데카드","하나카드","우리카드","네이버페이"].map(x=>`<option value="${x}">`).join("")}</datalist></fieldset>
    <div class="g3" id="addonBox" ${j.kind==="addon"?"":"hidden"}>${inp("add_item","추가 품목 (예: 싱크대·수압식·부자재)",addonItem(j).product,"text",!(off||isNew),'list="addList"')}${inp("add_size","규격·수량",addonItem(j).size,"text",!(off||isNew))}<span></span></div>
    <datalist id="addList">${["싱크대","수압식 세척기","부자재","수전","선반","배수구"].map(x=>`<option value="${x}">`).join("")}</datalist>
+   ${rmBoxHtml(j,c,off||isNew)}
    <div class="g3" id="sinkBox" ${asLike(j)?"hidden":""}>${sel("sink_status","싱크대 발주",["",...SINKS],j.sink_status,!can)}${inp("sink_memo","싱크대 품명 및 규격",j.sink_memo,"text",!can)}${inp("parts","제공 부자재",j.parts,"text",!can)}</div>
    ${ui.noFiles?"":isNew?newCustFilesBox("jp",JOBPHOTO[j.kind]||"기타","사진 (선택)"):`<div id="jobFiles"></div>`}
    </div></div>`,
@@ -5247,6 +5295,9 @@ function jobDlg(j,c,kind,tpl,preset){
      if("cost" in pt&&pt.status==="완료"&&pt.paid_type!=="무상"&&Number(pt.cost||0)>0&&!pt.pay_status&&!pt.pay_date)pt.pay_status="미수";
      if(off){pt.techs=f.getAll("tech");pt.tech_names=f.get("tech_names")||"";if(pt.status==="접수"&&(pt.techs.length||pt.tech_names))pt.status="배정"}
      if(!isNew&&chgTo&&chgTo.customer_id!==j.customer_id){if(!(await askConfirm(`이 작업의 고객을 ‘${j.customer_name}’에서 ‘${chgTo.customer_name}’(으)로 바꿔 저장할까요?`)))return true;Object.assign(pt,chgTo)}
+     /* 철거 범위·회수할 싱크대 */
+     if(j.kind==="remove"&&(off||isNew)&&document.getElementById("rmBox")&&jobs.some(x=>"remove_scope" in x)){const rs={};document.querySelectorAll('#rmBox select[data-rms]').forEach(e=>{if(e.value)rs[e.dataset.rms]=e.value});
+       Object.assign(pt,{remove_scope:f.get("remove_scope")||"",remove_ref:f.get("remove_scope")==="addon"&&f.get("remove_ref")||null,remove_sinks:rs})}
      /* 입고수리: 회수하면 회수일을 남기고 방문일을 비움 → 재설치 방문일을 넣으면 ‘배정’으로 */
      if(!isNew&&asLike(j)){const nv=pt.visit_date!==undefined?pt.visit_date:j.visit_date;
        if(pt.status==="입고수리"&&j.status!=="입고수리"){pt.pickup_date=j.visit_date||today();pt.done_date=null;
@@ -5272,8 +5323,10 @@ function jobDlg(j,c,kind,tpl,preset){
      {const jj=Object.assign({},j,pt,r.data||{});if(jj.kind==="install"&&jj.status==="완료"&&isOffice()){const kk=jj.contract_id&&ctrById(jj.contract_id);if(kk&&["미정","확정","보류"].includes(kk.stage)){const st=payStat(kk);/* 다 받은 건만 완료. 무료체험처럼 금액이 아직 없거나 덜 받은 건은 미수 */const ns=Number(kk.amount||0)>0&&st.unpaid<=0?"완료":"미수";
        const {error:e4}=await sb.from("contracts").update({stage:ns}).eq("id",kk.id);if(!e4){kk.stage=ns;pmsg+=` · 계약 진행단계를 ‘${ns}’(으)로 바꿈`}}}}
      /* 철거 완료 → 그 계약 진행단계를 '철거완료'로 */
-     {const jj=Object.assign({},j,pt,r.data||{});if(jj.kind==="remove"&&["접수","배정","보류","입고수리"].includes(jj.status)&&isOffice()){const kk=rmCtrOf(jj);if(kk&&!["철거예정","철거완료","철거","취소"].includes(kk.stage)){const {error:e6}=await sb.from("contracts").update({stage:"철거예정"}).eq("id",kk.id);if(!e6){kk.stage="철거예정";pmsg+=" · 계약을 철거예정으로 바꿈"}}}}
-     {const jj=Object.assign({},j,pt,r.data||{});if(jj.kind==="remove"&&jj.status==="완료"&&isOffice()){const kk=rmCtrOf(jj);if(kk&&!["철거완료","취소"].includes(kk.stage)){const {error:e3}=await sb.from("contracts").update({stage:"철거완료"}).eq("id",kk.id);if(!e3){kk.stage="철거완료";pmsg+=" · 계약을 철거완료로 바꿈"}}}}
+     {const jj=Object.assign({},j,pt,r.data||{});if(jj.kind==="remove"&&jj.remove_scope!=="addon"&&["접수","배정","보류","입고수리"].includes(jj.status)&&isOffice()){const kk=rmCtrOf(jj);if(kk&&!["철거예정","철거완료","철거","취소"].includes(kk.stage)){const {error:e6}=await sb.from("contracts").update({stage:"철거예정"}).eq("id",kk.id);if(!e6){kk.stage="철거예정";pmsg+=" · 계약을 철거예정으로 바꿈"}}}}
+     {const jj=Object.assign({},j,pt,r.data||{});if(jj.kind==="remove"&&jj.status==="완료"&&isOffice()){if(jj.remove_scope!=="addon"){const kk=rmCtrOf(jj);if(kk&&!["철거완료","취소"].includes(kk.stage)){const {error:e3}=await sb.from("contracts").update({stage:"철거완료"}).eq("id",kk.id);if(!e3){kk.stage="철거완료";pmsg+=" · 계약을 철거완료로 바꿈"}}
+       try{await fetchStock();const n0=(stkUnits||[]).filter(u=>u.status==="중고확인").length;await stkRemoveSync();if((stkUnits||[]).filter(u=>u.status==="중고확인").length>n0)pmsg+=" · 제품을 재고(제품상태확인)로 넣음"}catch(_){}}
+       try{const n=await sinkRemoveSync([Object.assign({},j,pt)]);if(n)pmsg+=` · 싱크대 ${n}건 철거회수 처리`}catch(_){}}}
      /* 작업 창에 적은 싱크대(발주대기·발주완료 + 품명 및 규격) → 싱크대 발주 탭에 자동 등록. 이미 그 작업의 발주가 있으면 만들지 않는다 */
      pmsg+=await skAutoSync(Object.assign({},j,pt,r.data||{}),isNew,c);
      toast((isNew?`${kl(j)} 접수했습니다`:"저장했습니다")+pmsg);reload(["jobs","customers","files","contracts","jpays"]);
@@ -5329,7 +5382,7 @@ function jobDlg(j,c,kind,tpl,preset){
     _instMap=null;const d=asInstDate({customer_id:cc.id,product:{}});const di=q("as_idate");if(di&&!di.value&&d)di.value=d})}
   document.querySelectorAll('#jf input[name=kind]').forEach(x=>x.onchange=()=>{const isC=x.value==="ctr";document.getElementById("jBody").style.display=isC?"none":"grid";document.getElementById("jCtrHint").style.display=isC?"block":"none";
     if(isC){const cc=c||pickable.find(y=>y.id===(document.getElementById("jcId")||{}).value)||null;contractDlg(cc,null,null,{pick:!cc,intake:true});return}
-    const as=x.value==="as"||x.value==="move"||x.value==="etc";{const pb=document.getElementById("partsBox");if(pb)pb.hidden=!as}{const kl_=document.getElementById("jKL");if(kl_){kl_.style.display=x.value==="etc"?"inline-block":"none";if(x.value==="etc")setTimeout(()=>kl_.focus(),0)}}document.getElementById("payBox").hidden=!(as||x.value==="addon");document.getElementById("asBox").hidden=!as;document.getElementById("sinkBox").hidden=as;document.getElementById("addonBox").hidden=x.value!=="addon";
+    const as=x.value==="as"||x.value==="move"||x.value==="etc";{const pb=document.getElementById("partsBox");if(pb)pb.hidden=!as}{const kl_=document.getElementById("jKL");if(kl_){kl_.style.display=x.value==="etc"?"inline-block":"none";if(x.value==="etc")setTimeout(()=>kl_.focus(),0)}}document.getElementById("payBox").hidden=!(as||x.value==="addon");document.getElementById("asBox").hidden=!as;document.getElementById("sinkBox").hidden=as;document.getElementById("addonBox").hidden=x.value!=="addon";{const rb=document.getElementById("rmBox");if(rb)rb.hidden=x.value!=="remove"}
     const t=document.getElementById("jf").querySelector('textarea[name=symptom]');if(t)t.previousSibling.textContent=as?"불편사항·접수 내용":"요청 사항";
     document.getElementById("dlgH").textContent=`${nTitle?"신규접수":KLABEL[x.value]+" "+(isNew?"접수":"작업")}${j.customer_name?" · "+j.customer_name:""}`;
     const jk=document.getElementById("jpKind");if(jk&&JOBPHOTO[x.value])jk.value=JOBPHOTO[x.value]});
