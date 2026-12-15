@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261215051154">
+<meta name="hc-build" content="20261215052218">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1090,7 +1090,11 @@ async function rmSinkLoad(j,c,can){const box=document.getElementById("rmSinks");
 async function sinkReturn(o,mode,date,who){if(o.return_date)return false;const nm=o.site_name||who||"";
   const memo=`철거회수 ${ymd2(date)} (${mode})`;
   const {error}=await sb.from("sink_orders").update({return_date:date,return_mode:mode,memo:[String(o.memo||"").trim(),memo].filter(Boolean).join(" / ")}).eq("id",o.id).is("return_date",null);if(error)throw error;
-  if(mode==="재사용"){const {error:e2}=await sb.from("sink_orders").insert({order_date:date,owner:o.owner,owner_name:o.owner_name||"",site_name:"재고",status:"재고등록",items:skRetItems(o.items),spec_text:o.spec_text||"",in_date:date,supplier:o.supplier||"",memo:`철거회수 · ${nm} · ${ymd2(o.order_date)} 발주분`,return_from:o.id});if(e2)throw e2}
+  if(mode==="재사용"){const its=skRetItems(o.items);/* 발주 창에서 저장하는 것과 같은 모양으로 (고객 연결 없음 · 규격 글자 다시 만들기) */
+    const {data:nr,error:e2}=await sb.from("sink_orders").insert({order_date:date,owner:o.owner,owner_name:o.owner_name||"",customer_id:null,contract_id:null,site_name:"재고",status:"재고등록",items:its,spec_text:skSpecText(its),in_date:date,supplier:o.supplier||"",memo:`철거회수 · ${nm} · ${ymd2(o.order_date)} 발주분`,return_from:o.id}).select().single();if(e2)throw e2;
+    /* 금액(출고가·공제가)도 원래 발주 것을 그대로 */
+    try{const {data:pr}=await sb.from("sink_prices").select("lines").eq("order_id",o.id).maybeSingle();if(pr&&nr)await sb.from("sink_prices").upsert({order_id:nr.id,lines:pr.lines,updated_at:new Date().toISOString()})}catch(_){}
+    if(skOrders&&nr)skOrders.push(nr)}
   return true}
 /* 회수한 품목: ‘재고에서 사용’·작업 연결 표시는 떼고 새 재고로 (안 떼면 재고로 안 잡힘) */
 function skRetItems(its){return (its||[]).map(it=>{const x=Object.assign({},it);delete x.from_stock;delete x.job;return x})}
