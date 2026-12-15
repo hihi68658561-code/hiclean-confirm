@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261215045053">
+<meta name="hc-build" content="20261215051154">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1090,8 +1090,13 @@ async function rmSinkLoad(j,c,can){const box=document.getElementById("rmSinks");
 async function sinkReturn(o,mode,date,who){if(o.return_date)return false;const nm=o.site_name||who||"";
   const memo=`철거회수 ${ymd2(date)} (${mode})`;
   const {error}=await sb.from("sink_orders").update({return_date:date,return_mode:mode,memo:[String(o.memo||"").trim(),memo].filter(Boolean).join(" / ")}).eq("id",o.id).is("return_date",null);if(error)throw error;
-  if(mode==="재사용"){const {error:e2}=await sb.from("sink_orders").insert({order_date:date,owner:o.owner,owner_name:o.owner_name||"",site_name:"재고",status:"재고등록",items:o.items||[],spec_text:o.spec_text||"",in_date:date,supplier:o.supplier||"",memo:`철거회수 · ${nm} · ${ymd2(o.order_date)} 발주분`,return_from:o.id});if(e2)throw e2}
+  if(mode==="재사용"){const {error:e2}=await sb.from("sink_orders").insert({order_date:date,owner:o.owner,owner_name:o.owner_name||"",site_name:"재고",status:"재고등록",items:skRetItems(o.items),spec_text:o.spec_text||"",in_date:date,supplier:o.supplier||"",memo:`철거회수 · ${nm} · ${ymd2(o.order_date)} 발주분`,return_from:o.id});if(e2)throw e2}
   return true}
+/* 회수한 품목: ‘재고에서 사용’·작업 연결 표시는 떼고 새 재고로 (안 떼면 재고로 안 잡힘) */
+function skRetItems(its){return (its||[]).map(it=>{const x=Object.assign({},it);delete x.from_stock;delete x.job;return x})}
+/* 이미 만들어진 철거회수 재고 줄에 그 표시가 남아 있으면 고침 */
+async function skRetFix(){if(!isOffice()||!skOrders)return;const bad=skOrders.filter(o=>o.return_from&&(o.items||[]).some(it=>it.from_stock||it.job));let n=0;
+  for(const o of bad){const {error}=await sb.from("sink_orders").update({items:skRetItems(o.items)}).eq("id",o.id);if(!error)n++}if(n)await fetchSink();return n}
 /* 완료된 철거 작업에서 고른 싱크대를 아직 처리 안 했으면 처리 (사무실이 열 때) */
 async function sinkRemoveSync(list){if(!isOffice())return 0;const js=(list||jobs).filter(j=>j.kind==="remove"&&j.status==="완료"&&j.remove_sinks&&Object.keys(j.remove_sinks).length);if(!js.length)return 0;
   const ids=[...new Set(js.flatMap(j=>Object.keys(j.remove_sinks)))];const {data,error}=await sb.from("sink_orders").select("*").in("id",ids);if(error)return 0;let n=0;
@@ -3697,7 +3702,7 @@ document.addEventListener("change",e=>{const t=e.target;if(!t||!t.matches||!t.ma
   const st=document.querySelector('#dlg select[name="status"]');if(!st||![...st.options].some(o=>o.value==="재고등록"))return;
   if(t.name==="out_date"){if(st.value!=="취소")st.value="출고완료"}else if(["신규접수","주문완료"].includes(st.value))st.value="입고완료";
   st.dispatchEvent(new Event("change",{bubbles:true}))});
-async function renderSinkView(){const off=isOffice();if(!skOrders)view().innerHTML=`<p class="mapt" style="padding:20px">불러오는 중…</p>`;await fetchSink();if(off&&!ui._skRmSync){ui._skRmSync=1;try{await sinkRemoveSync()}catch(_){}}
+async function renderSinkView(){const off=isOffice();if(!skOrders)view().innerHTML=`<p class="mapt" style="padding:20px">불러오는 중…</p>`;await fetchSink();if(off&&!ui._skRmSync){ui._skRmSync=1;try{await sinkRemoveSync()}catch(_){}}if(off){try{await skRetFix()}catch(_){}}
   if(!off)ui.sktab="order";if(!ui.sktab)ui.sktab="order";XSEL.sink=ui.sktab==="stock"?".wt.skst":ui.sktab==="price"?".wt.spl":ui.sktab==="base"?".wt.skb":".wt.sk";XNAME.sink=ui.sktab==="stock"?"싱크대 재고현황":ui.sktab==="price"?"싱크대 단가표":"싱크대 발주";
   if(off){await fetchSkPrice();await fetchSkMap()}if(ui.sktab==="stock")return renderSinkStock();if(ui.sktab==="price")return renderSinkPrice();if(ui.sktab==="base")return renderSinkBase();
   ["skq"].forEach(k=>{if(ui[k]===undefined)ui[k]=""});if(ui.skst===undefined)ui.skst="";/* 기본: 전체 *//* 기본: 지난달~이번 달 발주 중 아직 출고 안 된 것 */
