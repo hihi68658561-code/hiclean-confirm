@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261215052218">
+<meta name="hc-build" content="20261215055646">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -3585,10 +3585,10 @@ async function setlExport(ym,P){if(!window.XLSX)return toast("엑셀 도구를 �
     const base=[no,d2(od),d2(doneOf(j)),whoOf(j).replace(/\s*·\s*/g," ").replace(/,\s*/g," "),(()=>{/* 영업담당(3차): 계약 → (추가설치처럼 계약 연결이 없으면) 이 고객의 계약 → 고객 담당자 */const f=v=>String(v||"").split("/")[0].trim();let v=f(s3Text(k));if(!v)for(const kk of custContracts(j.customer_id)){v=f(s3Text(kk));if(v)break}return v||f(staffName(c.owner)||c.owner_name)})(),(c.name||j.customer_name||"")+tr];
     const line=(item,price,qty,memo)=>{const sup=price&&qty?price*qty:0;rows.push([...base,item,price||0,qty===""?"":qty,sup,"",sup,memo||""])};
     if(j.kind==="addon"){const a=addonItem(j);line([a.product,a.size].filter(Boolean).join(" ")||"추가설치",Number(j.cost||0),1,"추가설치");
-      ords.forEach(o=>(o.items||[]).forEach((it,i)=>{const L=skLine(o,i);line(skStar(it.sup)||skSpec(it),L.deduct||L.price,Number(it.qty||1)||1,[it.from_stock?"재고사용":"추가설치",!L.deduct&&L.price?"출고가 없음(발주 단가)":""].filter(Boolean).join(" · "))}));
+      ords.forEach(o=>(o.items||[]).forEach((it,i)=>{const L=skLine(o,i);line(skShow(it),L.deduct||L.price,Number(it.qty||1)||1,[it.from_stock?"재고사용":"추가설치",!L.deduct&&L.price?"출고가 없음(발주 단가)":""].filter(Boolean).join(" · "))}));
       line("설치비",P["설치비(추가설치)"],1,"추가설치");return}
     line([prodName(k.product),k.size].filter(Boolean).join(" ")||"제품",0,"","");
-    ords.forEach(o=>(o.items||[]).forEach((it,i)=>{const L=skLine(o,i);/* 싱크대는 출고가(공제가) */line(skStar(it.sup)||skSpec(it),L.deduct||L.price,Number(it.qty||1)||1,[it.from_stock?"재고사용":"",!L.deduct&&L.price?"출고가 없음(발주 단가)":""].filter(Boolean).join(" · "))}));
+    ords.forEach(o=>(o.items||[]).forEach((it,i)=>{const L=skLine(o,i);/* 싱크대는 출고가(공제가) */line(skShow(it),L.deduct||L.price,Number(it.qty||1)||1,[it.from_stock?"재고사용":"",!L.deduct&&L.price?"출고가 없음(발주 단가)":""].filter(Boolean).join(" · "))}));
     String(j.parts||"").split(/\s*[,/]\s*/).map(x=>x.trim()).filter(Boolean).forEach(t=>{const m=t.match(/^(.*?)(\d+)\s*(개|통|ea)?$/i);const nm=m?m[1].trim():t,q=m?+m[2]:1;const [n2,pr]=pmap(nm);line(n2,pr,q,"")});
     /* 수압식만 설치하면 설치비 따로 */const washOnly=/수압식/.test(String(k.product||""))||(!String(k.product||"").trim()&&k.wash_added);
     line("설치비",washOnly?P["설치비(수압식만)"]:P.설치비,1,"")});
@@ -3646,10 +3646,12 @@ const SK_LBL={"주문완료":"발주완료","재고등록":"재고"};const skLbl
 let skOrders=null,skPrices={};
 /* 규격의 ×·x를 *로 통일 (500×700×830 → 500*700*830). 숫자 사이의 것만 바꿈 */
 const SKX=/(\d)\s*[×xX＊]\s*(?=\d)/g;
+/* 목록에 보일 품명: 규격(가로·세로·높이)을 입력한 품목이면 입력한 규격으로, 아니면 적어 둔 글자 */
+function skShow(it){const nm=String(it.name||"");if(!/직접\s*입력/.test(nm)&&nm&&(it.w||it.d||it.h))return skSpec(it);return skStar(it.sup)||skSpec(it)}
 function skStar(v){return String(v??"").replace(SKX,"$1*")}
 const skHasX=v=>/\d\s*[×xX＊]\s*\d/.test(String(v||""));
 /* 저장된 발주·단가표에 ×가 남아 있으면 *로 고쳐서 저장 (사무실 계정이 열 때 한 번씩) */
-function skSpecText(its){return (its||[]).map(it=>(String(it.sup||"").trim()&&!/직접\s*입력/.test(it.name||"")?skStar(it.sup):skSpec(it))+(Number(it.qty||1)>1?` ×${it.qty}`:"")+(it.note&&it.note!==it.sup?` (${it.note})`:"")).join(", ")}
+function skSpecText(its){return (its||[]).map(it=>skShow(it)+(Number(it.qty||1)>1?` ×${it.qty}`:"")+(it.note&&it.note!==it.sup?` (${it.note})`:"")).join(", ")}
 /* 예전에 '직접입력 [..]'으로 저장된 품명 및 규격을 적은 글자로 다시 저장 (설치·추가설치 작업 칸도 같이 바뀜) */
 async function skFixDirectText(){if(!isOffice()||!skOrders)return;for(const o of skOrders.filter(o=>(/직접\s*입력/.test(o.spec_text||"")&&(o.items||[]).some(it=>/직접\s*입력/.test(it.name||"")&&String(it.sup||"").trim()))||(/ \/ /.test(o.spec_text||"")&&(o.items||[]).length&&(o.items||[]).every(it=>!String(it.sup||"").trim())))){/* 예전 '싱크대 / 왕대 / …' 모양도 새 모양(S/1조/대배수구/…)으로 */
   const t=skSpecText(o.items);if(t===o.spec_text)continue;const {error}=await sb.from("sink_orders").update({spec_text:t}).eq("id",o.id);if(!error)o.spec_text=t}}
@@ -3688,7 +3690,7 @@ function skSortList(list){const so=ui.sksort||{c:"od",d:1};const N=new Set(["qty
 function skHead(){const F=cfF("sk"),N=new Set(["qty","price","sup","vat","tot","ded"]);const so=ui.sksort||{c:"od",d:1};return TCFG.sk.cols().map(([k,l])=>`<th class="c-${k}${N.has(k)?" num":""} sortable" ${so.c===k?`data-sort="${so.d===1?"asc":"desc"}"`:""} data-ck="${k}">${esc(l)}<span class="fbtn${F[k]?" on":""}" data-fc="${k}" role="button" title="${esc(l)} 필터" aria-label="${esc(l)} 필터">▼</span><span class="rz" data-rz="${k}" title="끌어서 너비 조절 · 두 번 클릭하면 원래대로"></span></th>`).join("")}
 function skTxt(c,o){const E=v=>v==null||v===""||v===0?"(빈 칸)":String(v);const its=(o.items||[]).length?o.items:[{}];const per=f=>its.map((it,i)=>E(f(it,i)));
   switch(c){case"od":return E(ymd2(o.order_date));case"st":return E(skLbl(skStLabel(o)));case"ow":return E(o.owner_name);case"site":return E(o.site_name);
-    case"spec":return per(it=>skStar(it.sup)||skSpec(it));case"qty":return per(it=>it.qty||1);case"due":return E(ymd2(o.due_date));
+    case"spec":return per(it=>skShow(it));case"qty":return per(it=>it.qty||1);case"due":return E(ymd2(o.due_date));
     case"price":return per((it,i)=>{const L=skLine(o,i);return L.price?won0(L.price):""});case"sup":return per((it,i)=>{const L=skLine(o,i);return L.sup?won0(L.sup):""});
     case"vat":return per((it,i)=>{const L=skLine(o,i);return L.vat?won0(L.vat):""});case"tot":return per((it,i)=>{const L=skLine(o,i);return L.tot?won0(L.tot):""});
     case"in":return E(/사용$|^(재고|중고)-/.test(skStLabel(o))?"":ymd2(o.in_date));case"out":return E(ymd2(o.out_date));case"memo":return E(o.memo);case"ded":return per((it,i)=>{const L=skLine(o,i);return L.deduct?won0(L.deduct):""})}return"(빈 칸)"}
@@ -3726,7 +3728,7 @@ async function renderSinkView(){const off=isOffice();if(!skOrders)view().innerHT
     return its.map((it,i)=>{const L=skLine(o,i);if(o.status!=="취소"){tot.qty+=Number(it.qty||1)||1;tot.sup+=L.sup;tot.vat+=L.vat;tot.tot+=L.tot;tot.deduct+=L.deduct}
       const head=i===0;const rs=n>1?` rowspan="${n}"`:"";
       return `<tr data-sk="${o.id}" class="skr${oi%2?" alt":""}${o.status==="취소"?" cx":""}">${head?`<td${rs} class="skchk">${canDel(o)?`<input type="checkbox" class="sksel" data-id="${o.id}" ${ui.sksel.has(o.id)?"checked":""} aria-label="선택">`:""}</td><td${rs}${cc("od")}>${esc(ymd2(o.order_date))}</td><td${rs}${cc("st")}>${(()=>{const l=skStLabel(o);return l!==o.status?`<span class="tag sk-${o.status==="출고완료"?"출고완료":"재고등록"}" title="진행사항: ${esc(skLbl(o.status))}">${esc(l)}</span>`:`<span class="tag sk-${esc(o.status)}">${esc(skLbl(o.status))}</span>`})()}${o.return_date?` <span class="tag rmdone" title="철거회수 ${esc(ymd2(o.return_date))}">회수·${esc(o.return_mode||"")}</span>`:""}</td><td${rs}${cc("ow")}>${esc(o.owner_name)}</td><td${rs}${cc("site")}><b>${esc(o.site_name||"")}</b></td>`:""}
-        <td class="skspec c-spec">${esc(skStar(it.sup)||skSpec(it))}${it.note&&it.note!==it.sup?` <small class="mapt">(${esc(it.note)})</small>`:""}</td><td class="num c-qty">${esc(it.qty||1)}</td>
+        <td class="skspec c-spec">${esc(skShow(it))}${it.note&&it.note!==it.sup?` <small class="mapt">(${esc(it.note)})</small>`:""}</td><td class="num c-qty">${esc(it.qty||1)}</td>
         ${head?`<td${rs}${cc("due")}>${esc(ymd2(o.due_date))}</td>`:""}
         ${off?`<td class="num c-price${L.est?" skest":""}" ${L.est?'title="단가표 기준 (발주서를 저장하면 확정)"':""}>${L.price?won0(L.price):""}</td><td class="num c-sup${L.est?" skest":""}">${L.sup?won0(L.sup):""}</td><td class="num c-vat${L.est?" skest":""}">${L.vat?won0(L.vat):""}</td><td class="num c-tot${L.est?" skest":""}">${L.tot?won0(L.tot):""}</td>`:""}
         ${head?`<td${rs}${cc("in")}>${/사용$|^(재고|중고)-/.test(skStLabel(o))?"":esc(ymd2(o.in_date))}</td><td${rs}${cc("out")}>${esc(ymd2(o.out_date))}</td><td${rs} class="wrap memo c-memo"><div class="clamp">${esc(o.memo||"")}</div></td>`:""}
@@ -4208,6 +4210,8 @@ function sinkDlg(o,pre){const off=isOffice();const isNew=!o;pre=pre||{};const st
     ["닫기"],...(!isNew&&(off||(o.status==="신규접수"&&o.owner===me.id))?[["삭제","danger",async()=>{if(!(await askConfirm("이 발주를 삭제할까요?")))return true;const {error}=await sb.from("sink_orders").delete().eq("id",o.id);if(error){toast("삭제하지 못했습니다: "+error.message);return true}toast("삭제했습니다");if(ui.view==="sink")renderSinkView()}]]:[]),
     ...(canEdit?[["저장","pri",async()=>{const f=fdata("skf");readItems();
       let its=items.filter(it=>it.name||it.w||it.d||it.h||it.opt1);if(!its.length){toast("품목을 하나 이상 입력하세요");return true}
+      /* 직접입력(예: ‘싱 900’)을 단가표 품목으로 바꿨으면 예전 글자는 지움 → 목록에도 고른 규격으로 보임 */
+      its.forEach(it=>{if(it.sup&&it.name&&!/직접\s*입력/.test(it.name)&&(it.w||it.d||it.h)&&!it.in_date)it.sup=""});
       if(its.some(it=>!it.name)){toast("품명을 입력하세요");return true}
       /* 재고에서 쓰는 수량이 한 입고분보다 많으면 같은 품목의 다음 입고분으로 자동으로 나눠 담는다 */
       {const sp2=skSplitStock(its.map(it=>Object.assign({},it,{_si:items.indexOf(it)})),_skDlgOid);if(!sp2)return true;its=sp2}
