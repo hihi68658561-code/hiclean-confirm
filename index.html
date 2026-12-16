@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261216045936">
+<meta name="hc-build" content="20261216050435">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -919,7 +919,7 @@ function myAsUnpaid(){const myNames=[me.name,...(((staff||[]).find(x=>x.user_id=
     .sort((a,b)=>String(b.j.done_date||b.j.request_date||"").localeCompare(String(a.j.done_date||a.j.request_date||"")));
   return{xs,sum:xs.reduce((a,x)=>a+x.u,0)}}
 function myAsUnpaidRows(xs,mob){return xs.slice(0,10).map(({j,u})=>{const c=j.customer_id&&custById(j.customer_id);const d=j.done_date||j.request_date||"";
-  return mob?`<button type="button" class="m-it" data-mj="${j.id}"><span class="m-t">${esc(ymd2(String(d)))}</span><b class="m-n" style="font-weight:500">${esc(c?c.name:j.customer_name||"")}</b><span class="neg">${won0(u)}</span></button>`
+  return mob?`<button type="button" class="m-it" data-mj="${j.id}"><span class="m-t">${esc(ymd2(String(d)))}</span><b class="m-n">${esc(c?c.name:j.customer_name||"")}</b><b class="neg">${won0(u)}원</b></button>`
   :`<button type="button" class="hrow" data-hj="${j.id}"><span class="htime">${esc(ymd2(String(d)))}</span><b class="hname">${esc(c?c.name:j.customer_name||"")}</b><span class="neg">${won0(u)}원</span></button>`}).join("")}
 function mobHome(){const td=today(),mine=mobMine(),tech=mobTechOnly();
   const live=jobs.filter(j=>j.status!=="취소"&&(!tech||mine(j)));const tk=j=>timeKey(j.visit_time);
@@ -932,7 +932,7 @@ function mobHome(){const td=today(),mine=mobMine(),tech=mobTechOnly();
     ${late.length?`<section class="m-card" id="mLate"><h4>지난 날짜 미완료 <span class="neg">${late.length}건</span></h4>${late.sort((a,b)=>String(b.visit_date).localeCompare(String(a.visit_date))).slice(0,10).map(j=>mobJobRow(Object.assign({},j,{visit_time:ymd2(String(j.visit_date))}),!tech)).join("")}</section>`:""}
     ${meHas("sales")&&!ui.noLeads&&can("m.leads")?(()=>{const ymm=thisMonth();const [a0,a1]=monthRange(ymm);const my=leads.filter(l=>l.sales===me.id&&l.recv_date&&l.recv_date>=a0&&l.recv_date<a1);
       return `<section class="m-card"><h4>내 DB 지역별 (${+ymm.slice(5)}월)<a href="#" data-mgo="leads">DB관리 ›</a></h4><div style="overflow-x:auto">${leadAggTable(leadAgg(my,l=>regShort(l.address)),"지역",["n","o","m","e"],(a,b)=>regOrder(a[0])-regOrder(b[0]),"내 DB 지역별",null,"htbl")}</div></section>`})():""}
-    ${meHas("tech")&&(tech||ui.noRecv||!can("m.recv"))?(()=>{const {xs,sum}=myAsUnpaid();return `<section class="m-card"><h4>내 A/S 미수</h4><div class="m-rv" style="cursor:default"><span><small>미수 ${xs.length}건</small><b class="neg">${won0(sum)}원</b></span></div>${myAsUnpaidRows(xs,true)}${xs.length>10?`<p class="mapt">외 ${xs.length-10}건</p>`:""}</section>`})():""}${!tech&&!ui.noRecv&&can("m.recv")?(()=>{let rv=[];try{rv=recvItems().filter(x=>x.open&&x.unpaid>0)}catch(e){}const sum=rv.reduce((a,x)=>a+Number(x.unpaid||0),0);
+    ${meHas("tech")&&(tech||ui.noRecv||!can("m.recv"))?(()=>{const {xs,sum}=myAsUnpaid();return `<section class="m-card"><h4 style="justify-content:flex-start;gap:6px">A/S 미수 <span class="mapt" style="font-weight:400;font-size:13px">${xs.length}건 · <b class="neg">${won0(sum)}원</b></span></h4>${myAsUnpaidRows(xs,true)}${xs.length>10?`<p class="mapt">외 ${xs.length-10}건</p>`:""}</section>`})():""}${!tech&&!ui.noRecv&&can("m.recv")?(()=>{let rv=[];try{rv=recvItems().filter(x=>x.open&&x.unpaid>0)}catch(e){}const sum=rv.reduce((a,x)=>a+Number(x.unpaid||0),0);
       const brk=rv.filter(x=>x.cs&&x.cs.promise_date&&x.cs.promise_date<td).length,due=rv.filter(x=>x.cs&&x.cs.next_date&&x.cs.next_date<=td).length;
       return `<section class="m-card"><h4>${meHas("sales")&&!isOffice()?"내 미수·채권":"미수·채권"}<a href="#" data-mgo="recv">전체 ›</a></h4><button type="button" class="m-rv" data-mgo="recv"><span><small>총 미수금 · ${rv.length}건</small><b class="neg">${won0(sum)}원</b></span><span class="m-rvs"><em class="${due?"r":""}">조치할 건 <b>${due}</b></em><em class="${brk?"r":""}">약속 지남 <b>${brk}</b></em></span></button></section>`})():""}
     <section class="m-card"><h4 class="hnth"><span class="nav" role="group"><button type="button" data-mnt="nt" class="${(ui.hnt||"nt")==="nt"?"on":""}">공지</button><button type="button" data-mnt="lib" class="${ui.hnt==="lib"?"on":""}">자료실</button></span><a href="#" id="mNtAll">전체 ›</a></h4><div id="mNt"><p class="mapt">불러오는 중…</p></div></section></div>`;
@@ -3497,7 +3497,7 @@ function renderHomeView(){const td=today(),tm=addDays(td,1),ym=thisMonth(),[m0,m
   const myDbSec=(()=>{if(!meHas("sales")||noLd||isOffice())return"";const ymm=thisMonth();const [a0,a1]=monthRange(ymm);const my=leads.filter(l=>l.sales===me.id&&l.recv_date&&l.recv_date>=a0&&l.recv_date<a1);
     return `<section class="hsec"><h3>내 DB 지역별 (${+ymm.slice(5)}월) <a href="#" data-hgo="leads" class="mapt">DB관리 ›</a></h3><div class="hsal">${leadAggTable(leadAgg(my,l=>regShort(l.address)),"지역",["n","o","m","e"],(a,b)=>regOrder(a[0])-regOrder(b[0]),"내 DB 지역별",null,"htbl")}</div></section>`})();
   if(tech&&myDbSec)h+=myDbSec;
-  if(tech&&meHas("tech")&&!isOffice()){const {xs,sum}=myAsUnpaid();h+=`<section class="hsec"><h3>내 A/S 미수 <span class="mapt">${xs.length}건 · <b class="neg">${won0(sum)}원</b></span></h3><div class="hlist">${myAsUnpaidRows(xs,false)||'<p class="mapt">미수 A/S가 없습니다.</p>'}${xs.length>10?`<p class="mapt">외 ${xs.length-10}건</p>`:""}</div></section>`}
+  if(tech&&meHas("tech")&&!isOffice()){const {xs,sum}=myAsUnpaid();h+=`<section class="hsec"><h3>A/S 미수 <span class="mapt">${xs.length}건 · <b class="neg">${won0(sum)}원</b></span></h3><div class="hlist">${myAsUnpaidRows(xs,false)||'<p class="mapt">미수 A/S가 없습니다.</p>'}${xs.length>10?`<p class="mapt">외 ${xs.length-10}건</p>`:""}</div></section>`}
   if(!tech){
     /* 이번 달 숫자 */
     const kM=contracts.filter(k=>inM(k.contract_date)&&k.stage!=="취소"),pay=payments.filter(p=>inM(p.pay_date)).reduce((a,p)=>a+Number(p.amount||0),0);
@@ -3514,7 +3514,7 @@ function renderHomeView(){const td=today(),tm=addDays(td,1),ym=thisMonth(),[m0,m
       rvSec=`<section class="hsec"><h3>미수·채권 <a href="#" data-hgo="recv" class="mapt">미수·채권관리 ›</a></h3><div class="hsal"><table class="htbl hrvt" aria-label="미수·채권 단계별"><thead><tr><th>관리 단계</th><th>건수</th><th>미수금</th></tr></thead><tbody>
         ${RSHOW.map(s=>{const xs=rOpen.filter(x=>x.stage===s);return `<tr data-hrs="${esc(s)}" role="button" tabindex="0" title="이 단계만 보기"><th><span class="tag rs-${esc(s)}">${esc(s)}</span></th><td>${xs.length||'<span class="mapt">0</span>'}</td><td>${xs.length?won0(sum(xs)):'<span class="mapt">0</span>'}</td></tr>`}).join("")}
         <tr class="tot" data-hgo="recv" role="button" tabindex="0"><th>총 미수금</th><td><b>${rOpen.length}</b></td><td><b class="neg">${won0(sum(rOpen))}원</b></td></tr></tbody></table></div></section>`}
-    if(noRv&&meHas("tech")){const {xs,sum}=myAsUnpaid();rvSec=`<section class="hsec"><h3>내 A/S 미수 <span class="mapt">${xs.length}건 · <b class="neg">${won0(sum)}원</b></span></h3><div class="hlist">${myAsUnpaidRows(xs,false)||'<p class="mapt">미수 A/S가 없습니다.</p>'}${xs.length>10?`<p class="mapt">외 ${xs.length-10}건</p>`:""}</div></section>`}
+    if(noRv&&meHas("tech")){const {xs,sum}=myAsUnpaid();rvSec=`<section class="hsec"><h3>A/S 미수 <span class="mapt">${xs.length}건 · <b class="neg">${won0(sum)}원</b></span></h3><div class="hlist">${myAsUnpaidRows(xs,false)||'<p class="mapt">미수 A/S가 없습니다.</p>'}${xs.length>10?`<p class="mapt">외 ${xs.length-10}건</p>`:""}</div></section>`}
     if(dbSec||rvSec)h+=dbSec&&rvSec?`<div class="hgrid">${dbSec}${rvSec}</div>`:dbSec+rvSec;
   }
   /* 공지·문자 */
