@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261216084614">
+<meta name="hc-build" content="20261216085115">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -3697,10 +3697,14 @@ async function fetchSink(){const {data,error}=await sb.from("sink_orders").selec
   if(isOffice()){const {data:p}=await sb.from("sink_prices").select("*");skPrices=Object.fromEntries((p||[]).map(x=>[x.order_id,x]))}}
 /* 싱크대 발주가 기준: 연결된 설치 작업(→ 계약 화면)의 '싱크대 품명 및 규격'을 발주 품목으로 맞춤 */
 function skTargetJob(o){if(!o||o.status==="취소"||o.status==="재고등록")return null;const k=o.contract_id&&ctrById(o.contract_id);return (k&&installOf(k))||skJobOf(o)}
-function skSpecForJob(jid){if(!skOrders||!jid)return null;const os=skOrders.filter(o=>{const j=skTargetJob(o);return j&&j.id===jid}).sort((a,b)=>String(a.order_date||"").localeCompare(String(b.order_date||""))||String(a.created_at||"").localeCompare(String(b.created_at||"")));
+/* 발주 → 작업 연결표 (한 번만 계산해 두고 재사용: 발주·작업 수가 많아도 멈추지 않게) */
+let _skJM=null,_skJMo=null,_skJMj=null,_skJMn=0;
+function skJobMap(){if(_skJM&&_skJMo===skOrders&&_skJMj===jobs&&_skJMn===skOrders.length)return _skJM;const m=new Map();
+  (skOrders||[]).forEach(o=>{const j=skTargetJob(o);if(j){if(!m.has(j.id))m.set(j.id,[]);m.get(j.id).push(o)}});_skJM=m;_skJMo=skOrders;_skJMj=jobs;_skJMn=(skOrders||[]).length;return m}
+function skSpecForJob(jid){if(!skOrders||!jid)return null;const os=(skJobMap().get(jid)||[]).filter(o=>o.status!=="취소"&&o.status!=="재고등록").slice().sort((a,b)=>String(a.order_date||"").localeCompare(String(b.order_date||""))||String(a.created_at||"").localeCompare(String(b.created_at||"")));
   if(!os.length)return null;return os.map(o=>String(o.spec_text||skSpecText(o.items)||"").trim()).filter(Boolean).join(", ")}
-async function skSyncJobs(){if(!skOrders||!isOffice())return 0;const since=addDays(today(),-120);const ids=new Set();
-  skOrders.forEach(o=>{if(String(o.order_date||"")<since)return;const j=skTargetJob(o);if(j)ids.add(j.id)});let n=0;
+async function skSyncJobs(){if(!skOrders||!isOffice())return 0;const since=addDays(today(),-120);const ids=new Set();_skJM=null;
+  skJobMap().forEach((os,jid)=>{if(os.some(o=>String(o.order_date||"")>=since))ids.add(jid)});let n=0;
   for(const id of ids){const j=jobs.find(x=>x.id===id);if(!j)continue;const t=skSpecForJob(id);if(t==null||t===String(j.sink_memo||""))continue;
     const {error}=await sb.from("jobs").update({sink_memo:t}).eq("id",id);if(!error){j.sink_memo=t;n++}}return n}
 function skSpecLock(jid){const t=skSpecForJob(jid);return t==null?null:t}
@@ -3845,7 +3849,8 @@ async function skAutoSync(jj,isNew,c){const memo=String(jj.sink_memo||"").trim()
   if(Object.keys(up).length){const {error:eU}=await sb.from("sink_orders").update(up).eq("id",o.id);
     if(!eU){skOrders=null;msg+=up.items||up.status?` · 싱크대 발주도 맞췄습니다${up.status?` (${skLbl(want)})`:""}`:" · 싱크대 발주 담당자를 3차 담당자로 맞췄습니다"}}
   return msg}
-function skJobOf(o){const k0=o.contract_id&&ctrById(o.contract_id);const cid=o.customer_id||(k0&&k0.customer_id)||((customers.find(x=>nk(x.name)===nk(o.site_name||""))||{}).id);if(!cid)return null;
+let _skCN=null,_skCNsrc=null;function skCustByName(n){if(_skCNsrc!==customers){_skCNsrc=customers;_skCN=new Map();customers.forEach(x=>{const k=nk(x.name);if(k&&!_skCN.has(k))_skCN.set(k,x.id)})}return _skCN.get(nk(n||""))||null}
+function skJobOf(o){const k0=o.contract_id&&ctrById(o.contract_id);const cid=o.customer_id||(k0&&k0.customer_id)||skCustByName(o.site_name);if(!cid)return null;
   const jd=j=>j.done_date||j.visit_date||"";const od=String(o.order_date||"");
   if(_skJobsSrc!==jobs){_skJobsSrc=jobs;_skJobsBy=new Map();jobs.forEach(j=>{if((j.kind==="install"||j.kind==="addon")&&j.status!=="취소"){if(!_skJobsBy.has(j.customer_id))_skJobsBy.set(j.customer_id,[]);_skJobsBy.get(j.customer_id).push(j)}});_skJobsBy.forEach(a=>a.sort((x,y)=>(jd(x)||"9999").localeCompare(jd(y)||"9999")))}
   const js=_skJobsBy.get(cid)||[];
