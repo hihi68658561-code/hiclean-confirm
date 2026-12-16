@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261216045842">
+<meta name="hc-build" content="20261216045936">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -5784,7 +5784,7 @@ new MutationObserver(()=>{if(!_permT)_permT=requestAnimationFrame(applyPerms)}).
 function permCell(r){const st=staff.find(x=>x.user_id===r.user_id);if(!st||!("perms" in st))return '<span class="mapt" title="phase1zz14.sql 실행 필요">-</span>';
   if(st.role==="admin")return '<span class="mapt">전부 사용</span>';
   const n=Object.keys(st.perms||{}).filter(k=>st.perms[k]===false&&PERM_BY[k]).length;
-  return `<button type="button" class="btn sm" data-perm="${st.user_id}">설정</button>${n?` <span class="tag pw">끈 칸 ${n}</span>`:' <span class="mapt">기본</span>'}`}
+  return `<button type="button" class="btn sm" data-perm="${st.user_id}">설정</button>${n?` <span class="tag pw">제외 ${n}</span>`:' <span class="mapt">기본</span>'}`}
 function permDlg(uid){const cur=staff.find(s=>s.user_id===uid);if(!cur)return;
   if(!("perms" in cur))return toast("직원별 권한을 쓰려면 Supabase SQL Editor에서 phase1zz14.sql을 실행하세요");
   let P=Object.assign({},cur.perms||{});const open=new Set();
@@ -5800,7 +5800,7 @@ function permDlg(uid){const cur=staff.find(s=>s.user_id===uid);if(!cur)return;
       if(isO)h+=ks.map(r=>{const rk=r[0];const ok=roleOk(r);const dim=g[3]!==null&&!gOn;
         return `<tr class="pf${P[rk]===false?" pchg":""}${dim?" pdim":""}"><td>${esc(r[1])}${P[rk]===false?' <span class="tag pw">끔</span>':""}</td>${ok?radios(rk,dim):'<td class="c"><input type="radio" disabled checked></td><td class="c"><span class="mapt">역할상 불가</span></td>'}</tr>`}).join("");
       return h}).join("");
-    return `<div class="phead" style="padding:0 0 10px;border:0"><b>${esc(cur.name||"")} · ${esc(ROLE[cur.role]||cur.role)}${(cur.extra_roles||[]).length?" +"+(cur.extra_roles||[]).map(x=>ROLE[x]||x).join("+"):""}</b>${chg?`<span class="tag pw">기본값에서 끈 칸 ${chg}개</span>`:""}<span style="flex:1"></span>
+    return `<div class="phead" style="padding:0 0 10px;border:0"><b>${esc(cur.name||"")} · ${esc(ROLE[cur.role]||cur.role)}${(cur.extra_roles||[]).length?" +"+(cur.extra_roles||[]).map(x=>ROLE[x]||x).join("+"):""}</b>${chg?`<span class="tag pw">제외 ${chg}개</span>`:""}<span style="flex:1"></span>
       <select id="pCopy" aria-label="다른 직원 권한 복사"><option value="">다른 직원 권한 복사…</option>${staff.filter(s=>s.active!==false&&s.user_id!==cur.user_id&&s.role!=="admin").map(s=>`<option value="${s.user_id}">${esc(s.name||"")} (${esc(ROLE[s.role]||"")})</option>`).join("")}</select><button type="button" class="btn sm" id="pReset">기본값</button></div>
       <div class="pmain"><table class="ptbl"><thead><tr><th>메뉴 <span style="font-weight:400">(누르면 기능이 펼쳐집니다)</span></th><th class="c">권한없음</th><th class="c">권한있음</th></tr></thead><tbody>${rows}</tbody></table></div>
       <p class="mapt" style="margin:8px 0 0">메뉴를 끄면 그 안의 기능도 모두 사라집니다. ‘역할상 불가’는 역할·추가 역할을 바꿔야 쓸 수 있습니다. 바꾼 권한은 그 직원이 새로고침하면 적용됩니다.</p>`};
