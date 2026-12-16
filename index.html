@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261216085115">
+<meta name="hc-build" content="20261216085651">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -3704,10 +3704,13 @@ function skJobMap(){if(_skJM&&_skJMo===skOrders&&_skJMj===jobs&&_skJMn===skOrder
 function skSpecForJob(jid){if(!skOrders||!jid)return null;const os=(skJobMap().get(jid)||[]).filter(o=>o.status!=="취소"&&o.status!=="재고등록").slice().sort((a,b)=>String(a.order_date||"").localeCompare(String(b.order_date||""))||String(a.created_at||"").localeCompare(String(b.created_at||"")));
   if(!os.length)return null;return os.map(o=>String(o.spec_text||skSpecText(o.items)||"").trim()).filter(Boolean).join(", ")}
 async function skSyncJobs(){if(!skOrders||!isOffice())return 0;const since=addDays(today(),-120);const ids=new Set();_skJM=null;
-  skJobMap().forEach((os,jid)=>{if(os.some(o=>String(o.order_date||"")>=since))ids.add(jid)});let n=0;
+  skJobMap().forEach((os,jid)=>{const lv=os.filter(o=>o.status!=="취소"&&o.status!=="재고등록");if(lv.length&&!lv.every(o=>skAutoEditable(o,jid))&&lv.some(o=>String(o.order_date||"")>=since))ids.add(jid)});let n=0;
   for(const id of ids){const j=jobs.find(x=>x.id===id);if(!j)continue;const t=skSpecForJob(id);if(t==null||t===String(j.sink_memo||""))continue;
     const {error}=await sb.from("jobs").update({sink_memo:t}).eq("id",id);if(!error){j.sink_memo=t;n++}}return n}
-function skSpecLock(jid){const t=skSpecForJob(jid);return t==null?null:t}
+/* 계약·작업 창에서 적어 자동으로 올라간 발주(아직 신규접수·주문완료, 발주 창에서 손대지 않음)는 계약·작업 창에서 계속 고칠 수 있음 */
+function skAutoEditable(o,jid){return o.memo==="작업 창에서 자동 등록"&&["신규접수","주문완료"].includes(o.status)&&(o.items||[]).length>0&&(o.items||[]).every(it=>it.job===jid)}
+function skLiveOrders(jid){return (skJobMap().get(jid)||[]).filter(o=>o.status!=="취소"&&o.status!=="재고등록")}
+function skSpecLock(jid){if(!skOrders||!jid)return null;const os=skLiveOrders(jid);if(!os.length||os.every(o=>skAutoEditable(o,jid)))return null;return skSpecForJob(jid)}
 function skSpec(it){const nm=String(it.name||"").replace(/^\d+\.\s*/,"");/* 직접입력 품목은 적은 글자 그대로 */if(/직접\s*입력/.test(nm)&&String(it.sup||"").trim())return skStar(it.sup).trim();const sz=[it.w,it.d,it.h].filter(v=>v!==""&&v!=null).join("*");
   /* 나인주방 품목명 모양으로: 싱크대→S, 작업대→T, 벽선반→벽, 왕대→대배수구 (예: S/1조/대배수구/좌우전30/600*700*830) */
   const code=/싱크대/.test(nm)?"S":/작업대/.test(nm)?"T":/^벽선반/.test(nm)?"벽":nm.replace(/\s*\/\s*/g,"/");
