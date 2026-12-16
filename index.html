@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261216085651">
+<meta name="hc-build" content="20261216085934">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -83,7 +83,7 @@ legend{font-weight:700;padding:0 4px;font-size:13.5px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 label.f,div.f{display:grid;gap:3px;font-size:12.5px;color:var(--mute);min-width:0}
 label.f input,label.f select,label.f textarea,div.f>input{padding:6px 8px;border:1px solid var(--line);border-radius:5px;background:var(--field);color:var(--fg);width:100%;min-width:0}
-label.f input[readonly],div.f>input[readonly]{background:transparent;border-style:dashed}
+label.f input[readonly],div.f>input[readonly],label.f textarea[readonly]{background:#eef0f3;color:#555;border-color:#dfe3e8}label.f select:disabled,label.f input:disabled{background:#eef0f3;color:#555}
 textarea{resize:vertical;min-height:52px}
 .mapt{font-size:12.5px;color:var(--mute);margin:0}
 .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -3710,6 +3710,14 @@ async function skSyncJobs(){if(!skOrders||!isOffice())return 0;const since=addDa
 /* 계약·작업 창에서 적어 자동으로 올라간 발주(아직 신규접수·주문완료, 발주 창에서 손대지 않음)는 계약·작업 창에서 계속 고칠 수 있음 */
 function skAutoEditable(o,jid){return o.memo==="작업 창에서 자동 등록"&&["신규접수","주문완료"].includes(o.status)&&(o.items||[]).length>0&&(o.items||[]).every(it=>it.job===jid)}
 function skLiveOrders(jid){return (skJobMap().get(jid)||[]).filter(o=>o.status!=="취소"&&o.status!=="재고등록")}
+let _skBack=null;
+function skLockInp(lk,jid){return `<label class="f"><span style="display:flex;align-items:center;gap:6px">싱크대 품명 및 규격<button type="button" class="btn sm" data-skedit="${esc(jid)}" style="padding:1px 8px;font-size:12px">수정</button></span><input name="sink_memo" type="text" value="${esc(lk)}" readonly class="lockin" title="싱크대 발주 창에서 고칩니다"></label>`}
+function skEditFor(jid){const os=skLiveOrders(jid).slice().sort((a,b)=>String(b.order_date||"").localeCompare(String(a.order_date||"")));const back=_skBack;
+  if(!os.length)return toast("연결된 싱크대 발주가 없습니다");
+  if(os.length===1)return sinkDlg(os[0],{back});
+  openDlg("싱크대 발주 고르기",`<p class="mapt" style="margin:0 0 8px">이 작업에 연결된 발주가 ${os.length}건입니다. 고칠 발주를 고르세요.</p>${os.map(o=>`<button type="button" class="btn" data-sko2="${o.id}" style="display:block;width:100%;text-align:left;margin:0 0 6px">${esc(ymd2(o.order_date||""))} · ${esc(skLbl(o.status))} · ${esc(o.spec_text||skSpecText(o.items)||"")}</button>`).join("")}`,[["닫기","",()=>{if(back)back();return true}]]);
+  document.querySelectorAll("#dlgB [data-sko2]").forEach(b=>b.onclick=()=>{const o=os.find(x=>x.id===b.dataset.sko2);if(o)sinkDlg(o,{back})})}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-skedit]");if(!b)return;e.preventDefault();e.stopPropagation();skEditFor(b.dataset.skedit)},true);
 function skSpecLock(jid){if(!skOrders||!jid)return null;const os=skLiveOrders(jid);if(!os.length||os.every(o=>skAutoEditable(o,jid)))return null;return skSpecForJob(jid)}
 function skSpec(it){const nm=String(it.name||"").replace(/^\d+\.\s*/,"");/* 직접입력 품목은 적은 글자 그대로 */if(/직접\s*입력/.test(nm)&&String(it.sup||"").trim())return skStar(it.sup).trim();const sz=[it.w,it.d,it.h].filter(v=>v!==""&&v!=null).join("*");
   /* 나인주방 품목명 모양으로: 싱크대→S, 작업대→T, 벽선반→벽, 왕대→대배수구 (예: S/1조/대배수구/좌우전30/600*700*830) */
@@ -4225,7 +4233,8 @@ function sinkInMatch(all){const open=[];(skOrders||[]).forEach(o=>{if(!["신규�
       toast(`입고 반영: 발주 ${Object.keys(byO).length}건 · 재고 ${st.length}줄`);reload(["jobs"],true);renderSinkView()}catch(e){toast("반영하지 못했습니다: "+(e.message||""));return true}}]]);
   bind();document.getElementById("dlg").classList.add("wide")}
 /* 발주서 창 (신규·수정). pre: {c, k} 계약에서 열 때 */
-function sinkDlg(o,pre){const off=isOffice();const isNew=!o;pre=pre||{};const stSrc=pre.stock?skStockItems().find(x=>x.key===pre.stock):null;
+function sinkDlg(o,pre){pre=pre||{};if(pre.back){const back=pre.back;setTimeout(()=>{const D=document.getElementById("dlg");if(D&&D.open)D.addEventListener("close",()=>setTimeout(back,60),{once:true})},0)}return sinkDlg0(o,pre)}
+function sinkDlg0(o,pre){const off=isOffice();const isNew=!o;pre=pre||{};const stSrc=pre.stock?skStockItems().find(x=>x.key===pre.stock):null;
   const ow0=off&&pre.c?skOwnerOf(pre.c.id,pre.k&&pre.k.id):null;o=o||{order_date:today(),owner:me.role==="sales"?me.id:(ow0?ow0.owner:null),owner_name:me.role==="sales"?(me.name||""):(ow0?ow0.owner_name:""),customer_id:pre.c?pre.c.id:null,contract_id:pre.k?pre.k.id:null,site_name:pre.c?pre.c.name:"",due_date:"",status:stSrc?"입고완료":"신규접수",in_date:stSrc?today():null,items:[stSrc?{...JSON.parse(JSON.stringify(stSrc.it)),qty:1,from_stock:stSrc.key}:{name:"",opt1:"",opt2:"",w:"",d:"",h:"",hole:"",wheel:"",qty:1,note:""}],memo:"",site_name:pre.site||(pre.c?pre.c.name:"")};
   const canEdit=off||(isNew||(o.status==="신규접수"&&o.owner===me.id));
   const skEmpty=it=>!(it.name||it.w||it.d||it.h||it.opt1||it.sup);const items=JSON.parse(JSON.stringify(o.items||[]));const lines=JSON.parse(JSON.stringify(((skPrices[o.id]||{}).lines)||[]));
@@ -4814,7 +4823,7 @@ function contractDlg(c,k,tpl,opts){ui.payEdit=null;
    <div class="g3">${inp("sales1","1차 선행자",k.sales1,"text",ro,'list="stList"')}${inp("sales2","2차 상담자",k.sales2,"text",ro,'list="stList"')}${isOffice()?inp("sales3","3차 계약자(담당자)",s3Text(k)||"","text",false,'list="s3List" placeholder="이름 입력 또는 목록에서 선택"'):inp("_s3","3차 계약자",s3Text(k),"text",true)}</div>
    <h3 class="ksec">제품내역</h3>
    <div class="g3">${inp("product","제품",k.product,"text",ro,'list="pdList"')}${inp("size","사이즈",k.size,"text",ro)}${inp("serial","시리얼",k.serial,"text",ro)}</div>
-   <div class="g3"><label class="f">수압식 추가 구매<select name="wash_added" ${ro?"disabled":""}><option value="0">아니오</option><option value="1" ${k.wash_added?"selected":""}>예</option></select></label>${sel("sink_status","싱크대 발주",["",...SINKS],(srcJ||{}).sink_status||"",sinkRo)}${(()=>{const lk=ij&&skSpecLock(ij.id);return lk!=null?inp("sink_memo","싱크대 품명 및 규격 <span class=\"mapt\">(싱크대발주에서 수정)</span>",lk,"text",true):inp("sink_memo","싱크대 품명 및 규격",(srcJ||{}).sink_memo,"text",sinkRo)})()}</div>
+   <div class="g3"><label class="f">수압식 추가 구매<select name="wash_added" ${ro?"disabled":""}><option value="0">아니오</option><option value="1" ${k.wash_added?"selected":""}>예</option></select></label>${sel("sink_status","싱크대 발주",["",...SINKS],(srcJ||{}).sink_status||"",sinkRo)}${(()=>{const lk=ij&&skSpecLock(ij.id);if(lk!=null){_skBack=()=>contractDlg(custById(c.id)||c,ctrById(k.id)||k);return skLockInp(lk,ij.id)}return inp("sink_memo","싱크대 품명 및 규격",(srcJ||{}).sink_memo,"text",sinkRo)})()}</div>
    <div class="g3"><div style="grid-column:span 2">${inp("parts","제공 부자재",(srcJ||{}).parts,"text",sinkRo)}</div><span></span></div>
    ${!isNew&&!ij?`<p class="mapt" style="margin:-4px 0 0">이 계약에 연결된 설치 작업이 없어 싱크대·부자재는 입력할 수 없습니다.</p>`:""}
    <h3 class="ksec">계약금액(부가세포함)</h3>
@@ -5306,7 +5315,7 @@ function jobDlg(j,c,kind,tpl,preset){
    <div class="g3" id="addonBox" ${j.kind==="addon"?"":"hidden"}>${inp("add_item","추가 품목 (예: 싱크대·수압식·부자재)",addonItem(j).product,"text",!(off||isNew),'list="addList"')}${inp("add_size","규격·수량",addonItem(j).size,"text",!(off||isNew))}<span></span></div>
    <datalist id="addList">${["싱크대","수압식 세척기","부자재","수전","선반","배수구"].map(x=>`<option value="${x}">`).join("")}</datalist>
    ${rmBoxHtml(j,c,off||isNew)}
-   <div class="g3" id="sinkBox" ${asLike(j)?"hidden":""}>${sel("sink_status","싱크대 발주",["",...SINKS],j.sink_status,!can)}${(()=>{const lk=!isNew&&j.id&&skSpecLock(j.id);return lk!=null&&lk!==false?inp("sink_memo","싱크대 품명 및 규격 <span class=\"mapt\">(싱크대발주에서 수정)</span>",lk,"text",true):inp("sink_memo","싱크대 품명 및 규격",j.sink_memo,"text",!can)})()}${inp("parts","제공 부자재",j.parts,"text",!can)}</div>
+   <div class="g3" id="sinkBox" ${asLike(j)?"hidden":""}>${sel("sink_status","싱크대 발주",["",...SINKS],j.sink_status,!can)}${(()=>{const lk=!isNew&&j.id&&skSpecLock(j.id);if(lk!=null&&lk!==false){const jid=j.id,jk=j.kind;_skBack=()=>jobDlg(jobs.find(x=>x.id===jid)||j,c,jk);return skLockInp(lk,jid)}return inp("sink_memo","싱크대 품명 및 규격",j.sink_memo,"text",!can)})()}${inp("parts","제공 부자재",j.parts,"text",!can)}</div>
    ${ui.noFiles?"":isNew?newCustFilesBox("jp",JOBPHOTO[j.kind]||"기타","사진 (선택)"):`<div id="jobFiles"></div>`}
    </div></div>`,
    [...(c?[["고객정보","gocust",()=>{openCustPopup(c,c2=>{const el=document.querySelector("#jf .dsum");if(el&&!document.querySelector("#jf.tmode")){const btn=document.getElementById("jcChange");el.outerHTML=jobCustBox(Object.assign({},j,{customer_name:c2.name,address:c2.address}),c2,j.product||{},false);if(btn){const d=document.querySelector("#jf .dsum");if(d)d.appendChild(btn)}}j.customer_name=c2.name;j.address=c2.address||j.address;
