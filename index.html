@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261216060855">
+<meta name="hc-build" content="20261216075406">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2296,7 +2296,7 @@ function asSortPicker(onDone){let cur=asGetSort().map(x=>({...x}));
 function renderAsView(){const _sv=snapScroll();renderAsView0();restoreScroll(_sv)}
 function renderAsView0(){
   _instMap=null;
-  if(!ui.am)ui.am=thisMonth();["arow","apt","aq","akpi"].forEach(k=>{if(ui[k]===undefined)ui[k]=""});
+  if(!ui.am)ui.am=thisMonth();["arow","apt","aq","akpi","atech"].forEach(k=>{if(ui[k]===undefined)ui[k]=""});
   const [st0,en0]=monthRange(ui.am);const inM=d=>d&&d>=st0&&d<en0;
   const all=jobs.filter(asLike);
   const rows=[];
@@ -2310,8 +2310,17 @@ function renderAsView0(){
   const mP=all.filter(j=>j.status!=="취소"&&asPayRows(j).some(p=>inM(p.pay_date)));let mCard=0,mCash=0;mP.forEach(j=>asPayRows(j).forEach(p=>{if(!inM(p.pay_date))return;const a=Number(p.amount||0);if(jpCard(p.method))mCard+=a;else mCash+=a}));
   const un=all.filter(j=>j.pay_status==="미수"&&j.status!=="취소");const unSum=un.reduce((a,j)=>a+asPay(j).unpaid,0);
   const op=all.filter(j=>["접수","배정","보류","입고수리"].includes(j.status));
+  /* 담당자별 미수 (기사가 여럿이면 첫 번째 기사 기준 → 합계가 위 미수금과 같음) */
+  const tech1=j=>{const t=(j.techs||[]).map(staffName).filter(Boolean)[0];if(t)return t;const n=String(j.tech_names||"").split(/[\s,/·]+/).filter(Boolean)[0];return n||"(미배정)"};
+  const byT={};un.forEach(j=>{const t=tech1(j);(byT[t]=byT[t]||{n:0,a:0});byT[t].n++;byT[t].a+=asPay(j).unpaid});
+  const tRows=Object.entries(byT).sort((a,b)=>b[1].a-a[1].a||a[0].localeCompare(b[0]));
+  if(ui.atech&&!byT[ui.atech])ui.atech="";
+  const techT=`<table class="sumt" aria-label="담당자별 미수"><thead><tr><th>담당자</th><th>미수 건수</th><th>미수금</th></tr></thead><tbody>
+    ${tRows.map(([t,v])=>`<tr><th>${esc(t)}</th><td class="cl ${ui.akpi==="unpaid"&&ui.atech===t?"on":""}" data-tech="${esc(t)}">${v.n}</td><td class="cl ${ui.akpi==="unpaid"&&ui.atech===t?"on":""}" data-tech="${esc(t)}" style="text-align:right"><span class="neg">${won0(v.a)}</span></td></tr>`).join("")||`<tr><td colspan="3" class="mapt">미수 건이 없습니다.</td></tr>`}
+    <tr><th>합계</th><td class="cl" data-tech=""><b>${un.length}</b></td><td class="cl" data-tech="" style="text-align:right"><b class="neg">${won0(unSum)}</b></td></tr></tbody></table>`;
   const KPI={rcv:["당월 접수",mR],pay:["당월 입금",mP],unpaid:["미수",un],open:["미처리",op]};
-  const src=ui.akpi&&KPI[ui.akpi]?KPI[ui.akpi][1].map(j=>({j,c:custById(j.customer_id)||{},m:asMoney(j),b:[KPI[ui.akpi][0]==="당월 접수"?"접수":KPI[ui.akpi][0]==="당월 입금"?"입금":KPI[ui.akpi][0]]})):rows;
+  if(ui.akpi!=="unpaid")ui.atech="";
+  const src=ui.akpi&&KPI[ui.akpi]?KPI[ui.akpi][1].filter(j=>!(ui.akpi==="unpaid"&&ui.atech)||tech1(j)===ui.atech).map(j=>({j,c:custById(j.customer_id)||{},m:asMoney(j),b:[KPI[ui.akpi][0]==="당월 접수"?"접수":KPI[ui.akpi][0]==="당월 입금"?"입금":KPI[ui.akpi][0]]})):rows;
   const rf=r=>r?ASTAT.find(y=>y[0]===r)[2]:()=>true;
   const cnt=(r,t)=>src.filter(x=>rf(r)(x.j)&&(t===null||asPt(x.j)===t)).length;
   const qq=ui.aq.trim().toLowerCase();
@@ -2326,7 +2335,7 @@ function renderAsView0(){
     <tr><th>합계</th>${[...APT.map(ptKey),"*"].map(t=>`<td class="cl ${ui.arow===""&&(ui.apt||"*")===t&&t!=="*"?"on":""}" data-r="" data-t="${t}"><b>${cnt("",t==="*"?null:t==="미정"?"":t)}</b></td>`).join("")}</tr></tbody></table>`;
   const cols=getCols("as");const shown=list.slice(0,ui.xAll?1e9:500);
   const tot={cost:0,trip:0,pfee:0,unpaid:0,card:0,cash:0};shown.forEach(x=>{tot.cost+=x.m.cost;tot.trip+=Number(x.j.trip_fee||0);tot.pfee+=Number(x.j.part_fee||0);tot.unpaid+=x.m.unpaid;tot.card+=x.m.card;tot.cash+=x.m.cash});
-  const label=[ui.akpi&&KPI[ui.akpi]?KPI[ui.akpi][0]:"",ui.arow?ASTAT.find(y=>y[0]===ui.arow)[1]:"",ui.apt].filter(Boolean).join(" · ");
+  const label=[ui.akpi&&KPI[ui.akpi]?KPI[ui.akpi][0]:"",ui.atech,ui.arow?ASTAT.find(y=>y[0]===ui.arow)[1]:"",ui.apt].filter(Boolean).join(" · ");
   view().innerHTML=`${hasAsx()||!all.length?"":`<div class="sec" style="max-width:none"><p class="warnbox">A/S 상세 칸(조치방법·출장비·부품비·거리·만족도·세금계산서)이 아직 없습니다. Supabase SQL Editor에서 <b>phase1q.sql</b>을 실행해 주세요.</p></div>`}
    <div class="sumwrap"><div style="display:grid;gap:8px;align-content:start"><div style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;font-size:18px">A/S관리</h2><span class="mapt">A/S·이전설치</span>
       <input id="aM" type="month" value="${esc(ui.am)}" aria-label="기준 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.am!==thisMonth()?`<button class="btn sm" type="button" id="aNow">이번 달</button>`:""}${isOffice()?`<button class="btn sm" type="button" id="aAna" title="A/S 항목·지역·설치년도·제품별 월간 분석">📊 A/S 분석</button>`:""}</div>
@@ -2335,7 +2344,7 @@ function renderAsView0(){
        <div class="kpi bad kc ${ui.akpi==="unpaid"?"on":""}" data-akpi="unpaid" role="button" tabindex="0"><span>미수금 (미수 ${un.length}건)</span><b>${won0(unSum)}원</b></div>
        <div class="kpi kc ${ui.akpi==="open"?"on":""}" data-akpi="open" role="button" tabindex="0"><span>미처리 (전체)</span><b>${op.length}건</b></div></div>
       <p class="mapt" style="margin:0">지난달부터 남은 미처리 건이 맨 위에, 그 아래로 당월 접수한 건, 당월 처리·입금된 건, 미수 건이 나옵니다.<br>숫자를 누르면 아래 목록이 그 건들로 바뀝니다.</p></div>
-     <div class="sumbox">${sumT}</div></div>
+     <div class="sumbox">${sumT}</div><div class="sumbox">${techT}</div></div>
    <div class="toolbar"><input id="aQ" type="search" placeholder="업체명(상호)·전화·시리얼·접수내용·담당자 검색" value="${esc(ui.aq)}">
      <div class="nav" role="group"><button type="button" id="aAll" class="${label?"":"on"}">전체</button></div>
      <span class="mapt">${label?esc(label)+" · ":""}${list.length}건</span>
@@ -2347,10 +2356,11 @@ function renderAsView0(){
   applyColW(cols,null,"as");bindColResize(cols,"as");
   view().querySelectorAll(".wtbox").forEach(hbar);
   const re=()=>renderAsView();
-  view().querySelectorAll(".sumt td.cl").forEach(td=>td.onclick=()=>{const t=td.dataset.t==="*"?"":td.dataset.t;const same=ui.arow===td.dataset.r&&ui.apt===t;ui.arow=same?"":td.dataset.r;ui.apt=same?"":t;re()});
+  view().querySelectorAll(".sumt td.cl[data-tech]").forEach(td=>td.onclick=()=>{const t=td.dataset.tech;const same=ui.akpi==="unpaid"&&ui.atech===t;ui.akpi=same&&t?"":"unpaid";ui.atech=same?"":t;ui.arow="";ui.apt="";re()});
+  view().querySelectorAll(".sumt td.cl:not([data-tech])").forEach(td=>td.onclick=()=>{const t=td.dataset.t==="*"?"":td.dataset.t;const same=ui.arow===td.dataset.r&&ui.apt===t;ui.arow=same?"":td.dataset.r;ui.apt=same?"":t;re()});
   document.getElementById("aM").onchange=e=>{if(e.target.value){ui.am=e.target.value;re()}};
   const an=document.getElementById("aNow");if(an)an.onclick=()=>{ui.am=thisMonth();re()};
-  const aa=document.getElementById("aAll");if(aa)aa.onclick=()=>{ui.arow="";ui.apt="";ui.akpi="";re()};
+  const aa=document.getElementById("aAll");if(aa)aa.onclick=()=>{ui.arow="";ui.apt="";ui.akpi="";ui.atech="";re()};
   view().querySelectorAll("[data-akpi]").forEach(el=>{const go=()=>{ui.akpi=ui.akpi===el.dataset.akpi?"":el.dataset.akpi;ui.arow="";ui.apt="";re()};el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
   document.getElementById("aCols").onclick=()=>colPicker(re,"as");
   document.getElementById("aSort").onclick=()=>asSortPicker(re);cfBind("as",re);
