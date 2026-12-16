@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261216053225">
+<meta name="hc-build" content="20261216060855">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -154,7 +154,7 @@ body.mob .ntlist{padding:12px}body.mob .toolbar:has(+ .sec .warnbox),body.mob #v
 .wt.dp td,.wt.dp th{padding:8px 10px}.wt.dp td.wrap{white-space:normal;min-width:260px}.wt.dp tr.dp-new td{background:#fffdf3}.wt.dp tr.dp-dim td{color:var(--mute)}
 .dp-ok{color:#2f9e44;font-weight:700}.dp-q{color:#e67700;font-weight:700}.dp-st{font-size:11.5px;font-weight:700;border-radius:10px;padding:2px 8px;white-space:nowrap}.dp-st.ok{background:#2f9e44;color:#fff}.dp-st.no{background:#fff4e6;color:#e67700;border:1px solid #ffc078}.dp-st.ex{background:#868e96;color:#fff}
 .dp-cfg{display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:center;margin-bottom:10px}.dp-cfg span{font-size:12.5px;color:var(--mute)}.dp-cfg code{font-size:12px;background:var(--line2,#f1f3f5);border-radius:6px;padding:5px 8px;word-break:break-all}
-.nacct{display:none}.pclo{display:none!important}#nav .nacct .btn{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:4px;white-space:nowrap;padding:4px 6px!important;flex:0 0 auto}#nav .nacct .btn[hidden]{display:none!important}#nav .nacct .ntbdg{line-height:18px}.pcver[hidden]{display:none!important}
+.nacct{display:none}dialog.hdlg{width:min(860px,96vw);max-height:88vh;padding:0;border:1px solid var(--line);border-radius:12px}dialog.hdlg::backdrop{background:rgba(0,0,0,.35)}.hdh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2}.hdb{padding:12px 16px;overflow:auto}.hlast{padding:10px 12px;background:#f4f7fb;border-radius:8px}.htbl-w{overflow-x:auto;margin-top:10px}.htbl2{width:100%;border-collapse:collapse;font-size:13px}.htbl2 th,.htbl2 td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.htbl2 th{background:#f4f6f8;font-weight:600;white-space:nowrap}.htbl2 td:nth-child(-n+3){white-space:nowrap}.htbl2 s{text-decoration:line-through}.tag.hact-신규{background:#eef2f7;color:#495057}.tag.hact-수정{background:#e7f1ff;color:#1f5fae}.tag.hact-삭제{background:#fdecec;color:#c92a2a}.hflt{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pclo{display:none!important}#nav .nacct .btn{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:4px;white-space:nowrap;padding:4px 6px!important;flex:0 0 auto}#nav .nacct .btn[hidden]{display:none!important}#nav .nacct .ntbdg{line-height:18px}.pcver[hidden]{display:none!important}
 @media (max-width:760px){body:not(.mob) header.top .tmore{display:none!important}body:not(.mob) .pcver{display:flex;order:2;margin-left:auto}body:not(.mob) #bMobV:not([hidden])~.pclo{display:inline-flex!important;order:2;margin-left:6px;color:#c92a2a;border-color:#f0c4c4}body:not(.mob) #nav .nacct [data-nx="bLogout"]{display:none!important}
   body:not(.mob) header.top h1{font-size:16px}body:not(.mob) header.top h1 .logo{height:24px}
   body:not(.mob) #nav .nacct{display:flex;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;align-items:center;gap:6px;grid-column:1/-1;width:100%;order:-1;border-bottom:1px solid var(--line);margin-bottom:6px;padding:2px 4px 8px;font-size:13px}}
@@ -1507,8 +1507,9 @@ function renderCustInfo(c){
     ${custFieldsHtml(c,ro)}
     <div class="bizrow"><span class="mapt">사업자등록증</span>${c.biz_doc?`<button type="button" class="btn sm" id="bBizOpen">보관된 등록증 보기</button>`:`<span class="mapt">보관된 파일 없음</span>`}
       ${ro?"":bizUploadBox("cBizUp")}</div></fieldset>
-    ${ro?`<p class="mapt">고객정보는 사무실·관리자와 담당자만 고칠 수 있습니다.</p>`:`<div class="actions"><button class="btn pri" type="submit">저장</button><span style="flex:1"></span>${isOffice()||me.role==="sales"?`<button class="btn" type="button" id="bCopyC">복사</button>`:""}${isAdmin()?`<button class="btn danger" type="button" id="bDelC">고객 삭제</button>`:""}</div>`}</form>`;
+    ${ro?`<p class="mapt">고객정보는 사무실·관리자와 담당자만 고칠 수 있습니다.</p>`:`<div class="actions"><button class="btn pri" type="submit">저장</button><button class="btn" type="button" id="bHistC">이력</button><span style="flex:1"></span>${isOffice()||me.role==="sales"?`<button class="btn" type="button" id="bCopyC">복사</button>`:""}${isAdmin()?`<button class="btn danger" type="button" id="bDelC">고객 삭제</button>`:""}</div>`}</form>`;
   const cc=document.getElementById("bCopyC");if(cc)cc.onclick=()=>newCustomer(c);
+  const hc=document.getElementById("bHistC");if(hc)hc.onclick=()=>histDlg("customers",c.id,"이력 · "+c.name);
   const bo=document.getElementById("bBizOpen");if(bo)bo.onclick=()=>openBizDoc(c.biz_doc);
   if(ro)return;
   bindBizUpload("cBizUp",async(fd,file)=>{const f=document.getElementById("cf");const set=(n,v)=>{const el=f.elements[n];if(el&&v&&!el.value.trim())el.value=v};
@@ -2772,7 +2773,7 @@ function leadDlg(l,pre){const isNew=!l;l=l||Object.assign({status:"",recv_date:t
   let cons=leadCons(l).map(x=>Object.assign({},x));
   const m=isNew?{ls:[],cs:[]}:leadMatches(l);
   const c0=l.customer_id&&custById(l.customer_id);
-  openDlg((isNew?"상담 등록":"상담")+(l.biz_name?" · "+esc(l.biz_name):""),`<div id="lf" style="display:grid;gap:10px">
+  histNext("leads",!isNew&&l.id);openDlg((isNew?"상담 등록":"상담")+(l.biz_name?" · "+esc(l.biz_name):""),`<div id="lf" style="display:grid;gap:10px">
    ${c0?`<p class="mapt dsum" style="margin:0">✔ 계약 전환됨 → 고객 <a href="#" id="lGo"><b>${esc(c0.name)}</b></a></p>`:""}
    ${m.cs.length||m.ls.length?`<p class="warnbox" style="margin:0">${m.cs.length?`업장명·주소·연락처 중 2가지 이상 같은 <b>등록 고객</b>: ${m.cs.slice(0,3).map(c=>esc(c.name)).join(", ")}${m.cs.length>3?" 외":""}<br>`:""}${m.ls.length?`같은 연락처의 <b>이전 상담</b> ${m.ls.length}건: ${m.ls.slice(0,3).map(x=>esc((x.recv_date||"")+" "+x.biz_name+(x.status?" ("+x.status+")":""))).join(", ")}`:""}</p>`:""}
    <h3 class="ksec">접수정보</h3>
@@ -4210,7 +4211,7 @@ function sinkDlg(o,pre){const off=isOffice();const isNew=!o;pre=pre||{};const st
   const pool=customers.filter(x=>isOffice()||x.owner===me.id||x.collector===me.id);
   const dl=(id,a)=>`<datalist id="${id}">${a.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`;const _skStd=off?skStdNames():[];
   _skDlgOid=isNew?null:o.id;
-  openDlg(isNew?(stSrc?"싱크대 발주 · 재고에서 사용":"싱크대 신규발주"):"싱크대 발주서 · "+esc(o.site_name||""),`<div id="skf" style="display:grid;gap:10px">
+  histNext("sink_orders",!isNew&&o.id);openDlg(isNew?(stSrc?"싱크대 발주 · 재고에서 사용":"싱크대 신규발주"):"싱크대 발주서 · "+esc(o.site_name||""),`<div id="skf" style="display:grid;gap:10px">
     ${o&&o.return_date?`<p class="warnbox" style="margin:0">↩ 철거회수 ${esc(ymd2(o.return_date))} · ${esc(o.return_mode||"")}${o.return_mode==="재사용"?" (싱크대 재고에 추가됨)":""}</p>`:""}
     ${canEdit?"":`<p class="warnbox" style="margin:0">주문이 들어간 발주는 사무실에서만 고칠 수 있습니다.</p>`}
     <div class="g3">${off?inp("owner_name","주문자(담당자)",o.owner_name,"text",false,'list="skOwnL"'):inp("_o","주문자",o.owner_name||me.name,"text",true)}${inp("order_date","발주일자",o.order_date,"date",!off)}${inp("due_date","입고요청일",o.due_date||"","date",!canEdit)}</div>
@@ -4438,7 +4439,7 @@ function stockUnitDlg(u,asUsed){const isNew=!u;const cm=stkCtrMap();const s=u?st
   u=u||{mfg_y:+td_.slice(2,4),mfg_m:+td_.slice(5,7),mfg_d:+td_.slice(8,10),model:"AT",ch:3,size:700,ty:"A",lip:1,drain:"R",no:"",in_date:td_,used:!!asUsed,grade:"",remark:"",status:""};
   const opt=(a,v)=>a.map(([k,l])=>`<option value="${esc(k)}" ${String(k)===String(v??"")?"selected":""}>${esc(l)}</option>`).join("");
   const nextNo=()=>{const mx=stkUnits.reduce((a,x)=>Math.max(a,Number(String(x.no||"").replace(/\D/g,""))||0),0);return String(mx+1).padStart(5,"0")};
-  openDlg(isNew?(asUsed?"중고세척기 입고":"초음파세척기 입고 등록"):"제품 · "+esc(u.serial||stkSerial(u)),`<div id="suf" style="display:grid;gap:10px">
+  histNext("stock_units",!isNew&&u.id);openDlg(isNew?(asUsed?"중고세척기 입고":"초음파세척기 입고 등록"):"제품 · "+esc(u.serial||stkSerial(u)),`<div id="suf" style="display:grid;gap:10px">
     <h3 class="ksec">생산 정보</h3>
     <div class="g3">${inp("mfg_y","제조 년(2자리)",u.mfg_y??"","number")}${inp("mfg_m","월",u.mfg_m??"","number")}${inp("mfg_d","일",u.mfg_d??"","number")}</div>
     <div class="g3"><label class="f">품명<select name="model">${opt([["CL","CL · Clean 1CH"],["ON","ON · Oncare 3CH"],["AT","AT · 올뉴트리플 3CH"],["DK","대광"],...(u.model&&!STK_MODELS[u.model]?[[u.model,u.model]]:[])],u.model)}</select></label>${sel("ch","채널",[["1","1채널"],["3","3채널"]],String(u.ch??""))}${inp("size","SIZE",u.size??"","number",false,'list="stSz"')}</div>
@@ -4573,7 +4574,7 @@ function washImport(fname,wb){let rows=null,hr=-1;for(const sn of wb.SheetNames)
       if(nxt){const {error}=await sb.from("stock_settings").upsert({key:"wash_auto_from",value:nxt});if(error)throw error}
       toast(`가져오기 완료: 입고 ${ins.length}줄 · 출고 ${outs.length}줄`);renderStockView()}catch(e){toast("가져오는 중 멈췄습니다: "+(e.message||""))}}]])}
 function washDlg(m,kind){const isNew=!m;m=m||{kind,move_date:today(),qty:kind==="조정"?0:1,product:"워시",site_name:"",phone:"",address:"",memo:""};const K=m.kind;
-  openDlg((isNew?"":"")+(K==="입고"?"수압식 입고":K==="조정"?"수압식 재고조정":"수압식 출고 (계약 없음)"),`<div id="wmf" style="display:grid;gap:10px">
+  histNext("wash_moves",!isNew&&m.id);openDlg((isNew?"":"")+(K==="입고"?"수압식 입고":K==="조정"?"수압식 재고조정":"수압식 출고 (계약 없음)"),`<div id="wmf" style="display:grid;gap:10px">
     <div class="g3">${inp("move_date",K==="출고"?"설치(출고)일자":"날짜",m.move_date,"date")}${inp("qty",K==="조정"?"조정 수량 (+/−)":"수량",m.qty,"number")}${sel("product","제품명",["워시","워시 (중고)"],m.product)}</div>
     ${K==="출고"?`<div class="g3">${inp("site_name","업체명",m.site_name,"text",false,'list="wCu"')}${inp("phone","전화번호",m.phone)}${inp("address","주소",m.address)}</div><datalist id="wCu">${customers.slice(0,3000).map(c=>`<option value="${esc(c.name)}">`).join("")}</datalist>`:""}
     <label class="f">${K==="조정"?"조정 사유":"내용·메모"}<input name="memo" value="${esc(m.memo)}" placeholder="${K==="조정"?"예: 재고 실사 맞춤":"예: 나인주방 입고"}"></label>
@@ -4622,7 +4623,7 @@ function openCustPopup(c,after){c=custById(c.id)||c;const d=document.getElementB
       openDlg(`계약 선택 · ${esc(c.name)}`,`<div class="cards">${ks.map(k=>`<div class="card click" data-pk="${k.id}"><div class="t"><span class="tag st-${esc(k.stage)}">${esc(k.stage)}</span>${esc([prodName(k.product),k.size].filter(Boolean).join(" "))}${k.serial?` · SN ${esc(k.serial)}`:""}</div><div class="d"><span>계약 ${esc(k.contract_date||"-")}</span><span class="money">${won0(k.amount)}원</span></div></div>`).join("")}</div>`,[["닫기"]]);
       document.querySelectorAll("#dlgB [data-pk]").forEach(el=>el.onclick=()=>contractDlg(c,ctrById(el.dataset.pk)))});
     if(js.length)mk("설치·A/S",()=>{if(js.length===1)return jobDlg(js[0],c,js[0].kind);
-      openDlg(`설치·A/S · ${esc(c.name)}`,`<div class="cards">${js.map(j=>jobCard(j,false)).join("")}</div>`,[["닫기"]]);bindJobCards(document.getElementById("dlgB"))})}}
+      openDlg(`설치·A/S · ${esc(c.name)}`,`<div class="cards">${js.map(j=>jobCard(j,false)).join("")}</div>`,[["닫기"]]);bindJobCards(document.getElementById("dlgB"))});{const hb=document.createElement("button");hb.type="button";hb.className="btn gocust";hb.textContent="이력";hb.onclick=()=>histDlg("customers",c.id,"이력 · "+c.name);L.appendChild(hb)}}}
   const docOK=!ro&&!ui.noFiles&&me.role!=="tech";
   f.innerHTML=(docOK?`<div class="nav cptabs" role="tablist"><button type="button" role="tab" class="on" data-cpt="info">고객정보</button><button type="button" role="tab" data-cpt="docs">사진·서류</button></div>`:"")
     +`<div id="cpInfo" style="display:grid;gap:10px">${custFieldsHtml(c,ro)}</div>`+(docOK?`<div id="cpDocs" style="display:none;gap:12px"></div>`:"");
@@ -4775,7 +4776,7 @@ function contractDlg(c,k,tpl,opts){ui.payEdit=null;
      <p class="mapt" id="jcHint" style="margin:0">두 글자 이상 입력하면 고객 목록이 나옵니다. 없는 고객은 아래 ‘새 고객 등록’으로 먼저 등록하세요.</p>
 `:"";
   const kRadios=intakeM?`<div class="kpick chk" role="radiogroup" aria-label="구분"><label><input type="radio" name="kkind" value="ctr" checked>계약</label>${KINDS.filter(x=>x!=="install").map(x=>`<label><input type="radio" name="kkind" value="${x}">${KLABEL[x]}</label>`).join("")}</div>`:"";
-  openDlg(pickM?"신규접수 · 계약":intakeM?"신규접수 · 계약 · "+esc(c.name):(isNew?(tpl?"신규계약 (복사)":"신규계약"):"계약")+" · "+esc(c.name),`<div id="kf" style="display:grid;gap:10px">${pickM?pickHtml:custInfoBox(c)}${kRadios}${isNew?"":transferNote(k)}${tpl?`<p class="warnbox" style="margin:0">복사한 계약입니다. 시리얼·계약일·진행단계·계약서·마감·입금은 새로 입력하세요.</p>`:""}
+  histNext("contracts",!isNew&&k&&k.id);openDlg(pickM?"신규접수 · 계약":intakeM?"신규접수 · 계약 · "+esc(c.name):(isNew?(tpl?"신규계약 (복사)":"신규계약"):"계약")+" · "+esc(c.name),`<div id="kf" style="display:grid;gap:10px">${pickM?pickHtml:custInfoBox(c)}${kRadios}${isNew?"":transferNote(k)}${tpl?`<p class="warnbox" style="margin:0">복사한 계약입니다. 시리얼·계약일·진행단계·계약서·마감·입금은 새로 입력하세요.</p>`:""}
    <h3 class="ksec">계약 정보</h3>
    <div class="g3">${inp("contract_date","계약일자",k.contract_date,"date",ro)}${sel("contract_type","구분",CTYPES,k.contract_type||"구매",ro)}${sel("stage","진행단계",STAGES,STAGES.includes(k.stage)?k.stage:"확정",ro)}</div>
    <div class="g3">${sel("contract_doc","계약서",DOCS.map(d=>[d,d==="사진"?"사진 수령(○)":d==="원본"?"원본 수령(●)":d]),k.contract_doc,ro)}${inp("trial_end","무료체험 종료일",k.trial_end,"date",ro)}${inp("free_trial","무료체험 메모",k.free_trial,"text",ro)}</div>
@@ -5242,7 +5243,7 @@ function jobDlg(j,c,kind,tpl,preset){
      <input type="hidden" name="custId" id="jcId"><div id="jcSel"></div><div id="jcRes" class="pickres"></div>
      <p class="mapt" id="jcHint">두 글자 이상 입력하면 고객 목록이 나옵니다. 없는 고객은 아래 ‘새 고객 등록’으로 먼저 등록하세요.</p>`
     :`<div id="jcWrap">${jobCustBox(j,c,p,isNew||isOffice())}</div>`;
-  openDlg(`${nTitle?"신규접수":kl(j)+" "+(isNew?(tpl?"접수 (복사)":"접수"):"작업")}${j.customer_name?" · "+esc(j.customer_name):""}`,`<div id="jf" style="display:grid;gap:10px">${tpl?`<p class="warnbox" style="margin:0">복사한 접수입니다. 방문일·상태·처리 내용은 새로 입력하세요. 사진은 복사되지 않습니다.</p>`:""}
+  histNext("jobs",!isNew&&j&&j.id);openDlg(`${nTitle?"신규접수":kl(j)+" "+(isNew?(tpl?"접수 (복사)":"접수"):"작업")}${j.customer_name?" · "+esc(j.customer_name):""}`,`<div id="jf" style="display:grid;gap:10px">${tpl?`<p class="warnbox" style="margin:0">복사한 접수입니다. 방문일·상태·처리 내용은 새로 입력하세요. 사진은 복사되지 않습니다.</p>`:""}
    ${pick}
    ${isNew||off?`<div class="kpick chk" role="radiogroup" aria-label="구분">${canCtr?`<label><input type="radio" name="kind" value="ctr" ${wantCtr?"checked":""}>계약</label>`:""}${KINDS.filter(k=>!(nTitle&&k==="install")&&(k!=="etc"||j.kind==="etc")).map(k=>`<label><input type="radio" name="kind" value="${k}" ${!wantCtr&&j.kind===k?"checked":""}>${KLABEL[k]}</label>`).join("")}<input name="kind_label" id="jKL" value="${esc(j.kind_label||"")}" placeholder="기타 구분 직접 입력 (예: 점검)" aria-label="기타 구분" style="display:${!wantCtr&&j.kind==="etc"?"inline-block":"none"};min-width:200px"></div>`:""}
    <p class="mapt" id="jCtrHint" style="margin:0;display:${wantCtr?"block":"none"}">고객을 고르면 계약 창이 바로 열립니다.</p>
@@ -5818,6 +5819,70 @@ function permDlg(uid){const cur=staff.find(s=>s.user_id===uid);if(!cur)return;
       if(error){toast("저장하지 못했습니다: "+error.message+(/set_staff_perms/.test(error.message)?" · phase1zz14.sql 실행이 필요합니다":""));return true}
       cur.perms=clean;if(me&&me.id===cur.user_id)me.perms=clean;toast(`${cur.name} 님 권한을 저장했습니다`);if(ui.view==="settings"||ui.view==="staff")render()}],["닫기"]]);
   draw()}
+/* ================= 수정 이력 ([이력] 버튼 · 최종이력 · 전체 이력) ================= */
+let _histNext=null;function histNext(tbl,id){_histNext=id&&!ui.noHist?{tbl,id:String(id)}:null}
+const HIST_TBL={customers:"고객",contracts:"계약",payments:"계약 입금",jobs:"설치·A/S",job_payments:"A/S 입금",leads:"DB관리",sink_orders:"싱크대발주",stock_units:"재고(제품)",wash_moves:"재고(수압식)",bank_deposits:"입금확인"};
+const HIST_F={name:"업체명",biz_name:"상호",ceo:"대표자",phone:"연락처",biz_no:"사업자번호",address:"주소",owner:"담당",owner_name:"담당",collector:"수금담당",collector_name:"수금담당",memo:"메모",grade:"등급",
+  customer_id:"고객",contract_id:"계약",contract_date:"계약일",stage:"진행단계",channel:"경로",referrer:"소개자",free_trial:"무료체험",product:"제품",size:"사이즈",options:"옵션",serial:"시리얼",wash_added:"수압식 추가",
+  amt_ultra:"초음파 금액",amt_wash:"수압식 금액",amt_parts:"부자재 금액",amount:"금액",pay_method:"결제방식",contract_doc:"계약서",capital:"캐피탈",cms:"CMS",tax:"세금계산서",settle_month:"정산월",kind:"구분",contract_type:"계약구분",
+  approval:"승인",chk_cust:"고객확인",chk_slip:"전표",chk_sales:"영업확인",chk_month:"확인월",trial_end:"체험종료일",transfer_from:"양도 원계약",settle_tag:"정산표시",sales3:"3차 담당",sales3_name:"3차 담당",biz_doc:"사업자등록증",
+  pay_date:"입금일",method:"수단",payer:"입금자",customer_name:"고객명",status:"상태",request_date:"접수일",visit_date:"방문일",visit_time:"방문시간",end_time:"종료시간",techs:"기사",tech_names:"기사",symptom:"증상",result:"처리내용",
+  cost:"비용",sink_status:"싱크 상태",sink_memo:"싱크 메모",parts:"부품",done_date:"완료일",pay_status:"납부",paid_type:"유·무상",pay_name:"입금자",pay_memo:"납부 메모",closed:"마감",action:"조치",trip_fee:"출장비",part_fee:"부품비",
+  distance:"거리",satisfaction:"만족도",tax_date:"계산서일",det_qty:"세제 수량",det_fee:"세제비",kind_label:"구분명",cancel_date:"취소일",pickup_date:"회수일",pickup_time:"회수시간",pickup_end:"회수 종료",pickup_techs:"회수 기사",
+  remove_scope:"철거 범위",remove_ref:"철거 연결",remove_sinks:"철거 싱크",as_item:"A/S 품목",recv_date:"접수일",item:"품목",source:"유입경로",receiver:"접수자",org:"소속",branch:"지점",contact_name:"연락자",contact_phone:"연락처",
+  open_info:"개업정보",note:"메모",sales:"영업담당",sales_name:"영업담당",progress:"진행",feedback_date:"피드백일",next_date:"다음 연락일",consults:"상담내역",order_date:"발주일",site_name:"현장명",due_date:"납기일",items:"품목",
+  in_date:"입고일",out_date:"출고일",supplier:"업체",spec_text:"규격",return_date:"회수일",return_mode:"회수방식",return_from:"회수처",mfg_y:"제조년",mfg_m:"제조월",mfg_d:"제조일",model:"모델",ch:"채널",ty:"타입",lip:"립",drain:"배수",
+  no:"번호",used:"중고",remark:"비고",move_date:"일자",qty:"수량",dep_at:"입금일시",bank:"은행",account:"계좌",depositor:"입금자",match_type:"연결 구분",match_id:"연결 건",pay_id:"입금 기록",handled_by:"처리자",handled_at:"처리일시",perms:"업무권한"};
+const HIST_MONEY=/^(amount|cost|amt_|trip_fee|part_fee|det_fee|capital)/;
+function histVal(k,v){if(v===null||v===undefined||v==="")return'<span class="mapt">(없음)</span>';
+  if(typeof v==="boolean")return v?"예":"아니오";
+  if(Array.isArray(v))return v.length?esc(v.map(x=>typeof x==="string"?(staffName(x)||x):typeof x==="object"&&x?(x.name||x.item||x.spec||JSON.stringify(x)):String(x)).join(", ")):'<span class="mapt">(없음)</span>';
+  if(typeof v==="object")return esc(JSON.stringify(v).slice(0,120));
+  if(typeof v==="number")return HIST_MONEY.test(k)?won0(v):String(v);
+  const s=String(v);
+  if(/^[0-9a-f]{8}-[0-9a-f]{4}-/.test(s)){const st=staffName(s);if(st)return esc(st);const c=custById(s);if(c)return esc(c.name);return'<span class="mapt">(연결)</span>'}
+  if(/^\d{4}-\d{2}-\d{2}T/.test(s))return histWhen(s);if(/^\d{4}-\d{2}-\d{2}$/.test(s))return esc(ymd2(s));
+  return esc(s.length>200?s.slice(0,200)+"…":s)}
+function histWhen(at){return at?esc(fmtDT(at).replace(/^20/,"").replace(/-/g,"/")):""}
+function histChanges(r){const ch=r.changes||{};const ks=Object.keys(ch);
+  if(r.act==="수정")return ks.map(k=>{const [a,b]=Array.isArray(ch[k])?ch[k]:[null,ch[k]];return `<div>${esc(HIST_F[k]||k)}: <s class="mapt">${histVal(k,a)}</s> → <b>${histVal(k,b)}</b></div>`}).join("")||'<span class="mapt">-</span>';
+  const pick=ks.filter(k=>HIST_F[k]&&!/_id$|^(techs|pickup_techs|remove_ref|transfer_from|match_id|pay_id)$/.test(k)).slice(0,8);
+  return `<div class="mapt">${r.act==="신규"?"등록":"삭제 직전 내용"}</div>`+pick.map(k=>`<div>${esc(HIST_F[k])}: ${histVal(k,ch[k])}</div>`).join("")}
+function histHost(){let d=document.getElementById("hdlg");if(d)return d;d=document.createElement("dialog");d.id="hdlg";d.className="hdlg";
+  d.innerHTML=`<div class="hdh"><b id="hdlgH">이력</b><button type="button" class="btn sm" id="hdlgX">닫기</button></div><div id="hdlgB" class="hdb"></div>`;document.body.appendChild(d);
+  d.querySelector("#hdlgX").onclick=()=>d.close();d.addEventListener("click",e=>{if(e.target===d)d.close()});return d}
+async function histDlg(tbl,id,title){const d=histHost();document.getElementById("hdlgH").textContent=title||("이력 · "+(HIST_TBL[tbl]||""));const B=document.getElementById("hdlgB");B.innerHTML=`<p class="mapt">불러오는 중…</p>`;if(!d.open)d.showModal();
+  const {data,error}=await sb.rpc("row_history",{p_tbl:tbl,p_id:String(id)});
+  if(error){B.innerHTML=`<p class="mapt">${/row_history/.test(error.message)?"이력 기능이 아직 설치되지 않았습니다. Supabase SQL Editor에서 phase1zz16.sql을 실행하세요.":"이력을 불러오지 못했습니다: "+esc(error.message)}</p>`;return}
+  const L=data&&data.last,F=data&&data.first;
+  let h=`<div class="hlast"><span class="mapt">최종이력</span> ${L?`<b>${histWhen(L.at)} · ${esc(L.user_name||"-")}</b>`:`<span class="mapt">기록 없음</span>`}${F?` <span class="mapt">— 등록 ${histWhen(F.at)} ${esc(F.user_name||"")}</span>`:""}</div>`;
+  if(!L)h+=`<p class="mapt" style="margin:6px 0 0">이력 기능을 설치하기 전에 저장된 내용은 기록이 없습니다.</p>`;
+  if(data&&data.full){const rows=data.rows||[];
+    h+=`<div class="htbl-w"><table class="htbl2"><thead><tr><th></th><th>작업일시</th><th>작업자</th><th>행위</th><th>바뀐 내용</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="mapt">${rows.length-i}</td><td>${histWhen(r.at)}</td><td>${esc(r.user_name||"-")}</td><td><span class="tag hact-${esc(r.act)}">${r.tbl!==tbl?esc(HIST_TBL[r.tbl]||r.tbl)+" ":""}${esc(r.act)}</span></td><td>${histChanges(r)}</td></tr>`).join("")||`<tr><td colspan="5" class="mapt">기록이 없습니다.</td></tr>`}</tbody></table></div>`}
+  B.innerHTML=h}
+/* 설정 > 수정 이력: 용량 · 전체 이력 보기 */
+async function histCfgBox(box){if(!box)return;const {data,error}=await sb.rpc("change_log_stats");
+  if(error){box.innerHTML=`<p class="mapt">${/change_log_stats/.test(error.message)?"아직 설치되지 않았습니다. Supabase SQL Editor에서 phase1zz16.sql을 실행하세요.":esc(error.message)}</p>`;return}
+  const mb=Number(data.bytes||0)/1048576;
+  box.innerHTML=`<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><span>보관: <b>영구</b></span><span>쌓인 건수 <b>${Number(data.n||0).toLocaleString()}건</b></span><span>용량 <b>${mb<1?(mb*1024).toFixed(0)+"KB":mb.toFixed(1)+"MB"}</b></span>${data.since?`<span class="mapt">${histWhen(data.since)}부터</span>`:""}<span style="flex:1"></span><button type="button" class="btn sm" id="hAll">전체 이력 보기</button></div>`;
+  document.getElementById("hAll").onclick=()=>histAllDlg()}
+async function histAllDlg(){const d=histHost();document.getElementById("hdlgH").textContent="전체 이력";const B=document.getElementById("hdlgB");
+  const f=ui.hall||(ui.hall={from:addDays(today(),-7),to:today(),who:"",tbl:""});
+  B.innerHTML=`<div class="hflt"><input type="date" id="hF" value="${f.from}"> ~ <input type="date" id="hT" value="${f.to}"><select id="hW"><option value="">직원 전체</option>${[...new Set(staff.map(s=>s.name).filter(Boolean)),"자동"].map(n=>`<option${f.who===n?" selected":""}>${esc(n)}</option>`).join("")}</select><select id="hK"><option value="">화면 전체</option>${Object.entries(HIST_TBL).map(([k,v])=>`<option value="${k}"${f.tbl===k?" selected":""}>${esc(v)}</option>`).join("")}</select><button type="button" class="btn sm pri" id="hGo">조회</button></div><div id="hRes"><p class="mapt">불러오는 중…</p></div>`;
+  if(!d.open)d.showModal();
+  const load=async()=>{f.from=document.getElementById("hF").value||today();f.to=document.getElementById("hT").value||today();f.who=document.getElementById("hW").value;f.tbl=document.getElementById("hK").value;
+    const R=document.getElementById("hRes");R.innerHTML=`<p class="mapt">불러오는 중…</p>`;
+    let q=sb.from("change_logs").select("*").gte("at",f.from+"T00:00:00+09:00").lt("at",addDays(f.to,1)+"T00:00:00+09:00").order("at",{ascending:false}).limit(500);
+    if(f.who)q=q.eq("user_name",f.who);if(f.tbl)q=q.eq("tbl",f.tbl);
+    const {data,error}=await q;if(error){R.innerHTML=`<p class="mapt">불러오지 못했습니다: ${esc(error.message)}</p>`;return}
+    const who=r=>{const ch=r.changes||{};const pick=k=>{const v=ch[k];return Array.isArray(v)?v[1]:v};
+      const rid=(r.ref_tbl==="contracts"||r.tbl==="contracts")?(r.ref_id||r.row_id):null,jid=(r.ref_tbl==="jobs"||r.tbl==="jobs")?(r.ref_id||r.row_id):null;
+      const k=rid&&ctrById(rid),j=jid&&jobs.find(x=>x.id===jid),l=r.tbl==="leads"&&leads.find(x=>x.id===r.row_id);
+      const c=custById(pick("customer_id")||"")||(r.tbl==="customers"?custById(r.row_id):null)||(k&&custById(k.customer_id))||(j&&custById(j.customer_id));
+      if(!c&&l)return esc(l.biz_name||l.contact_name||"");if(!c&&j)return esc(j.customer_name||"");return esc((c&&c.name)||pick("customer_name")||pick("site_name")||pick("biz_name")||pick("name")||pick("depositor")||"")};
+    R.innerHTML=`<p class="mapt" style="margin:6px 0">${data.length}건${data.length>=500?" (최근 500건까지)":""} · 줄을 누르면 그 건의 이력</p><div class="htbl-w"><table class="htbl2"><thead><tr><th>작업일시</th><th>작업자</th><th>화면</th><th>대상</th><th>행위</th><th>바뀐 내용</th></tr></thead><tbody>${data.map((r,i)=>`<tr data-hr="${i}" style="cursor:pointer"><td>${histWhen(r.at)}</td><td>${esc(r.user_name||"-")}</td><td>${esc(HIST_TBL[r.tbl]||r.tbl)}</td><td>${who(r)}</td><td><span class="tag hact-${esc(r.act)}">${esc(r.act)}</span></td><td>${histChanges(r)}</td></tr>`).join("")||`<tr><td colspan="6" class="mapt">기록이 없습니다.</td></tr>`}</tbody></table></div>`;
+    R.querySelectorAll("[data-hr]").forEach(tr=>tr.onclick=()=>{const r=data[+tr.dataset.hr];const t=r.ref_tbl||r.tbl,id=r.ref_id||r.row_id;histDlg(t,id).then(()=>{const b=document.getElementById("hdlgB");if(b)b.insertAdjacentHTML("afterbegin",`<p><button type="button" class="btn sm" id="hBack">← 전체 이력으로</button></p>`);const bk=document.getElementById("hBack");if(bk)bk.onclick=()=>histAllDlg()})})};
+  document.getElementById("hGo").onclick=load;load()}
 async function autoBackupBox(box){if(!box)return;const {data:info,error}=await sb.rpc("backup_info",{p_reset:false});
   if(error){box.innerHTML=`<p class="mapt">매일 자동 백업을 쓰려면 ① Edge Function <b>daily-backup</b> 배포 ② Supabase SQL Editor에서 <b>phase1zz8.sql</b> 실행이 필요합니다.</p>`;return}
   if(!info||!info.token){box.innerHTML=`<p class="mapt">자동 백업 설정을 읽지 못했습니다. phase1zz8.sql 실행 여부를 확인하세요.</p>`;return}
@@ -5978,6 +6043,7 @@ async function renderDepositView(){if(!bdeps)view().innerHTML=`<p class="mapt" s
   const stTag=d=>d.status==="확인"?`<span class="dp-st ok">입금확인</span>`:d.status==="제외"?`<span class="dp-st ex">제외</span>`:`<span class="dp-st no">미확인</span>`;
   const acts=d=>d.status==="미확인"?`${exB(d.id)?`<button type="button" class="btn sm pri" data-dpl="${d.id}" title="새로 넣지 않고 이미 등록된 입금과 연결만 합니다">연결</button>`:mm.get(d.id)&&mm.get(d.id).best?`<button type="button" class="btn sm pri" data-dpa="${d.id}">입금 처리</button>`:""}<button type="button" class="btn sm" data-dpp="${d.id}">${mm.get(d.id)&&mm.get(d.id).best?"다른 건":"검색"}</button><button type="button" class="btn sm" data-dpx="${d.id}">제외</button>`
     :d.status==="확인"?`<button type="button" class="btn sm" data-dpu="${d.id}">입금확인 취소</button>`:`<button type="button" class="btn sm" data-dpr="${d.id}">되돌리기</button>`;
+  const actsH=d=>acts(d)+`<button type="button" class="btn sm ghost" data-dph="${d.id}" title="이력">이력</button>`;
   const chips=["미확인","확인","제외","전체"].map(s=>`<button type="button" class="chip ${ui.dpst===s?"on":""}" data-dps="${s}">${s==="확인"?"입금확인":s} ${cnt(s)}</button>`).join("");
   if(mob){const [y,m]=ui.dpm.split("-").map(Number);
     view().innerHTML=`<div class="m-body"><div class="m-sb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="dpQq" type="search" autocomplete="off" placeholder="입금자·금액·업체명 찾기" value="${esc(ui.dpq||"")}"></div>
@@ -5994,7 +6060,7 @@ async function renderDepositView(){if(!bdeps)view().innerHTML=`<p class="mapt" s
     ${ui.dpst==="미확인"?`<p class="mapt" style="padding:4px 20px 0;margin:0">미확인은 기간과 상관없이 모두 보입니다.</p>`:""}
     <div class="wtbox" style="margin:10px 20px 20px;overflow-x:auto"><table class="wt dp"><thead><tr><th style="width:28px">${list.some(d=>d.status==="미확인")?`<input type="checkbox" id="dpAll" title="미확인 전체 선택" aria-label="미확인 전체 선택">`:""}</th><th>입금일시</th><th>계좌</th><th>입금자(적요)</th><th>내용</th><th class="num">입금액</th><th>매치상태</th><th>매치 연결</th><th></th><th>메모</th></tr></thead><tbody>
     ${list.map(d=>`<tr class="${d.status==="미확인"?"dp-new":d.status==="제외"?"dp-dim":""}"><td>${d.status==="미확인"?`<input type="checkbox" data-dpsel="${d.id}" aria-label="선택">`:""}</td><td style="white-space:nowrap">${esc(fmtDT(d.dep_at))}</td><td class="mapt">${esc(String(d.account||"").slice(-4))}</td><td><b>${esc(d.depositor||"")}</b></td><td class="mapt">${esc(d.bank||"")} 입금</td><td class="num"><b>${won0(d.amount)}</b></td><td>${stTag(d)}</td>
-      <td class="wrap">${d.status==="확인"?linkTxt(d):d.status==="미확인"?sugg(d):""}</td><td style="white-space:nowrap">${acts(d)}</td><td style="white-space:nowrap"><button type="button" class="btn sm" data-dpraw="${d.id}" title="받은 문자 원문 복사">문자 복사</button> <button type="button" class="btn sm ghost" data-dpmemo="${d.id}" title="메모">✎</button> <span class="mapt">${esc(d.memo||"")}</span></td></tr>`).join("")||`<tr><td colspan="10" class="mapt">해당하는 입금이 없습니다.</td></tr>`}</tbody></table></div>`}
+      <td class="wrap">${d.status==="확인"?linkTxt(d):d.status==="미확인"?sugg(d):""}</td><td style="white-space:nowrap">${d.status==="미확인"?acts(d):actsH(d)}</td><td style="white-space:nowrap"><button type="button" class="btn sm" data-dpraw="${d.id}" title="받은 문자 원문 복사">문자 복사</button> <button type="button" class="btn sm ghost" data-dpmemo="${d.id}" title="메모">✎</button> <span class="mapt">${esc(d.memo||"")}</span></td></tr>`).join("")||`<tr><td colspan="10" class="mapt">해당하는 입금이 없습니다.</td></tr>`}</tbody></table></div>`}
   const byId=id=>bdeps.find(d=>d.id===id);const V=view();
   /* 여러 건 골라서 한꺼번에 제외 */
   {const boxes=[...V.querySelectorAll("[data-dpsel]")];const all=document.getElementById("dpAll"),xb=document.getElementById("dpXSel"),xn=document.getElementById("dpXN");
@@ -6015,6 +6081,7 @@ async function renderDepositView(){if(!bdeps)view().innerHTML=`<p class="mapt" s
   V.querySelectorAll("[data-dpp]").forEach(b=>b.onclick=()=>depPick(byId(b.dataset.dpp)));
   V.querySelectorAll("[data-dpx]").forEach(b=>b.onclick=async()=>{const {error}=await sb.from("bank_deposits").update({status:"제외",handled_by:me.name||"",handled_at:new Date().toISOString()}).eq("id",b.dataset.dpx);if(error)return toast("바꾸지 못했습니다: "+error.message);toast("제외했습니다");depAfter()});
   V.querySelectorAll("[data-dpr]").forEach(b=>b.onclick=async()=>{const {error}=await sb.from("bank_deposits").update({status:"미확인",handled_by:"",handled_at:null}).eq("id",b.dataset.dpr);if(error)return toast("바꾸지 못했습니다: "+error.message);depAfter()});
+  V.querySelectorAll("[data-dph]").forEach(b=>b.onclick=()=>{const d=byId(b.dataset.dph);histDlg("bank_deposits",b.dataset.dph,"이력 · 입금 "+(d?(d.depositor||"")+" "+won0(d.amount)+"원":""))});
   V.querySelectorAll("[data-dpu]").forEach(b=>b.onclick=async()=>{const d=byId(b.dataset.dpu);const c=d.customer_id&&custById(d.customer_id);const lx=String(d.match_type||"").endsWith("_x");if(!(await askConfirm(lx?`${c?c.name+" ":""}입금과의 연결을 풀까요?\n계약·A/S의 입금 내역은 그대로 두고, 이 입금만 다시 미확인이 됩니다.`:`${c?c.name+"에 넣은 ":""}입금 ${won0(d.amount)}원을 취소할까요?\n그 건의 입금 내역에서도 지워지고, 이 입금은 다시 미확인이 됩니다.`)))return;if(await depUndo(d)){toast("입금확인을 취소했습니다");depAfter()}});
   V.querySelectorAll("[data-dpraw]").forEach(b=>b.onclick=async()=>{const d=byId(b.dataset.dpraw);const t=String(d.raw||"").replace(/\r/g,"").trim();if(!t)return toast("저장된 문자 원문이 없습니다");
     try{await navigator.clipboard.writeText(t);toast("문자 내용을 복사했습니다")}catch(_){openDlg("받은 문자",`<textarea id="dpRaw" rows="8" readonly style="width:100%">${esc(t)}</textarea><p class="mapt">전체 선택(Ctrl+A) 후 복사(Ctrl+C) 하세요.</p>`,[["닫기"]]);const e=document.getElementById("dpRaw");e.focus();e.select()}});
@@ -6097,6 +6164,7 @@ function renderSettings(){
   view().innerHTML=`<div class="sec"><fieldset><legend>확인서 설정</legend><label class="f">입금계좌 안내 문구<input id="sBank" value="${esc(S.bank)}"></label><div class="actions"><button class="btn pri" id="bSaveSet" type="button">저장</button></div></fieldset><fieldset><legend>빈 확인서</legend><p class="mapt" style="margin:0 0 8px">손으로 적을 빈 설치확인서 · A/S 확인서 양식을 인쇄합니다.</p><div class="actions" style="justify-content:flex-start"><button class="btn" type="button" id="bBlankIS">설치확인서 인쇄</button><button class="btn" type="button" id="bBlankAS">A/S 확인서 인쇄</button></div></fieldset>
     ${me.role==="admin"?`<fieldset><legend>입금 문자 연결 (기업은행)</legend><div id="depCfg"><p class="mapt">불러오는 중…</p></div></fieldset>`:""}
      ${isOffice()?`<fieldset><legend>앱 푸시 알림</legend><div id="pushBox"><p class="mapt">불러오는 중…</p></div></fieldset>
+     ${isAdmin()?`<fieldset><legend>수정 이력</legend><div id="histBox"><p class="mapt">불러오는 중…</p></div></fieldset>`:""}
      <fieldset><legend>매일 자동 백업</legend><div id="abBox"><p class="mapt">불러오는 중…</p></div></fieldset>
      <fieldset><legend>전체 백업 다운로드</legend><p class="mapt" style="margin:0 0 8px">고객·계약·A/S·입금·상담·싱크대·재고·문자 기록 등 프로그램의 모든 자료를 엑셀 파일 하나로 내려받습니다 (표마다 시트 하나).<br>한 달에 한 번 내려받아 회사 PC나 외장 저장장치에 보관해 두세요. 사진·확인서 파일 자체는 들어가지 않고 파일 목록만 들어갑니다.</p>
       <div class="actions" style="justify-content:flex-start;align-items:center"><button class="btn pri" type="button" id="bBackup">전체 백업 내려받기</button><span class="mapt" id="bkInfo">${(()=>{try{const d=localStorage.getItem("hc_last_backup");return d?"이 PC에서 마지막으로 내려받은 날: "+esc(d):""}catch(_){return""}})()}</span></div></fieldset>
@@ -6104,7 +6172,7 @@ function renderSettings(){
       <div class="actions" style="justify-content:flex-start;align-items:center;flex-wrap:wrap"><input id="pbM" type="month" value="${(()=>{const t=today();const y=+t.slice(0,4),m=+t.slice(5,7);return m===1?(y-1)+"-12":y+"-"+String(m-1).padStart(2,"0")})()}" aria-label="백업할 달" style="padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">
         <label class="chip"><input type="checkbox" id="pbN" checked>공지 이미지 포함</label><button class="btn pri" type="button" id="bPhotoBk">사진 백업 내려받기</button><span class="mapt" id="pbInfo"></span></div></fieldset>`:""}</div>`;
   document.getElementById("bBlankIS").onclick=()=>doPrint(sheetIS({},{}));document.getElementById("bBlankAS").onclick=()=>doPrint(sheetAS({},{}));
-  {const bb=document.getElementById("bBackup");if(bb)bb.onclick=e=>fullBackup(e.currentTarget)}{const dc=document.getElementById("depCfg");if(dc)depCfgBox(dc)}{const ab=document.getElementById("abBox");if(ab&&isAdmin())autoBackupBox(ab)}{const pb=document.getElementById("pushBox");if(pb&&isAdmin())pushCfgBox(pb)}
+  {const bb=document.getElementById("bBackup");if(bb)bb.onclick=e=>fullBackup(e.currentTarget)}{const dc=document.getElementById("depCfg");if(dc)depCfgBox(dc)}{const ab=document.getElementById("abBox");if(ab&&isAdmin())autoBackupBox(ab)}{const hb=document.getElementById("histBox");if(hb&&isAdmin())histCfgBox(hb)}{const pb=document.getElementById("pushBox");if(pb&&isAdmin())pushCfgBox(pb)}
   const pbk=document.getElementById("bPhotoBk");if(pbk)pbk.onclick=e=>photoBackup(e.currentTarget,val("pbM"),document.getElementById("pbN").checked);
   document.getElementById("bSaveSet").onclick=async()=>{const b=val("sBank").trim();if(!b)return;const {error}=await sb.from("settings").update({bank:b}).eq("id",1);if(error)return toast("저장하지 못했습니다");S.bank=b;toast("저장했습니다")};
 }
@@ -6318,6 +6386,7 @@ function val(id){const el=document.getElementById(id);return el?el.value:""}
 function openDlg(h,b,btns){
   const d=document.getElementById("dlg");d.classList.remove("wide");document.getElementById("dlgH").innerHTML=h;document.getElementById("dlgB").innerHTML=b;
   const f=document.getElementById("dlgF");f.innerHTML="";
+  {const H=_histNext;_histNext=null;if(H){const i=btns.map(b=>/gocust/.test(b[1]||"")).lastIndexOf(true);btns=btns.slice();btns.splice(i+1,0,["이력","gocust",()=>{histDlg(H.tbl,H.id,"이력 · "+(document.getElementById("dlgH").textContent||""));return true}])}}
   /* 창 닫는 버튼('취소'·'닫기')은 '닫기'로 통일, 주황색, 저장(주 버튼) 바로 왼쪽에 */
   {const cl=btns.filter(b=>!b[2]&&(b[0]==="취소"||b[0]==="닫기"));if(cl.length){btns=btns.filter(b=>!cl.includes(b));const pi=btns.map(b=>/\bpri\b/.test(b[1]||"")).lastIndexOf(true);btns.splice(pi<0?btns.length:pi,0,["닫기","close"])}}
   btns.forEach(([t,cls,fn])=>{const x=document.createElement("button");x.className="btn "+(cls||"");x.textContent=t;x.onclick=async ev=>{ev.preventDefault();if(fn){const keep=await fn();if(keep===true)return}d.close()};f.appendChild(x)});
