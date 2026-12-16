@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261216051310">
+<meta name="hc-build" content="20261216053225">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -154,8 +154,8 @@ body.mob .ntlist{padding:12px}body.mob .toolbar:has(+ .sec .warnbox),body.mob #v
 .wt.dp td,.wt.dp th{padding:8px 10px}.wt.dp td.wrap{white-space:normal;min-width:260px}.wt.dp tr.dp-new td{background:#fffdf3}.wt.dp tr.dp-dim td{color:var(--mute)}
 .dp-ok{color:#2f9e44;font-weight:700}.dp-q{color:#e67700;font-weight:700}.dp-st{font-size:11.5px;font-weight:700;border-radius:10px;padding:2px 8px;white-space:nowrap}.dp-st.ok{background:#2f9e44;color:#fff}.dp-st.no{background:#fff4e6;color:#e67700;border:1px solid #ffc078}.dp-st.ex{background:#868e96;color:#fff}
 .dp-cfg{display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:center;margin-bottom:10px}.dp-cfg span{font-size:12.5px;color:var(--mute)}.dp-cfg code{font-size:12px;background:var(--line2,#f1f3f5);border-radius:6px;padding:5px 8px;word-break:break-all}
-.nacct{display:none}#nav .nacct .btn{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:4px;white-space:nowrap;padding:4px 6px!important;flex:0 0 auto}#nav .nacct .btn[hidden]{display:none!important}#nav .nacct .ntbdg{line-height:18px}.pcver[hidden]{display:none!important}
-@media (max-width:760px){body:not(.mob) header.top .tmore{display:none!important}body:not(.mob) .pcver{display:flex;order:2;margin-left:auto}
+.nacct{display:none}.pclo{display:none!important}#nav .nacct .btn{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:4px;white-space:nowrap;padding:4px 6px!important;flex:0 0 auto}#nav .nacct .btn[hidden]{display:none!important}#nav .nacct .ntbdg{line-height:18px}.pcver[hidden]{display:none!important}
+@media (max-width:760px){body:not(.mob) header.top .tmore{display:none!important}body:not(.mob) .pcver{display:flex;order:2;margin-left:auto}body:not(.mob) #bMobV:not([hidden])~.pclo{display:inline-flex!important;order:2;margin-left:6px;color:#c92a2a;border-color:#f0c4c4}body:not(.mob) #nav .nacct [data-nx="bLogout"]{display:none!important}
   body:not(.mob) header.top h1{font-size:16px}body:not(.mob) header.top h1 .logo{height:24px}
   body:not(.mob) #nav .nacct{display:flex;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;align-items:center;gap:6px;grid-column:1/-1;width:100%;order:-1;border-bottom:1px solid var(--line);margin-bottom:6px;padding:2px 4px 8px;font-size:13px}}
 .wt.aana{font-size:12px;table-layout:fixed}.wt.aana th,.wt.aana td{border-right:1px solid #e3e6ea}.wt.aana td,.wt.aana th{overflow:hidden;text-overflow:ellipsis}.wt.aana th,.wt.aana td{padding:4px 6px;text-align:center;white-space:nowrap}.wt.aana tbody th{text-align:left;background:#f4f6f8;position:sticky;left:0;z-index:1}.wt.aana thead th.ah{position:sticky;left:0;z-index:3}.wt.aana thead th.cum{background:#e3f1df}.wt.aana thead th.mo1{background:#dfe7f5}.wt.aana thead th.mo2{background:#fbe4d5}.wt.aana thead th.ah{background:#e03131;color:#fff}
@@ -548,6 +548,7 @@ header.top #nav{order:4;flex:0 0 auto;width:calc(100% + 2*max(16px,env(safe-area
     <nav class="nav" id="nav"></nav>
     <span class="sp"></span>
     <div class="m-ver pcver" id="bMobV" role="group" aria-label="화면 보기" hidden><button type="button" class="on" aria-pressed="true">PC</button><button type="button" data-ver="mobile">모바일</button></div>
+    <button type="button" class="m-rf m-lo pclo" id="pcLo" aria-label="로그아웃" title="로그아웃"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M14 7l5 5-5 5"/><path d="M19 12H9"/></svg></button>
     <button class="btn ghost tmore" id="bMore" type="button" aria-expanded="false" aria-controls="tacts">메뉴 ▾</button>
     <div class="tacts" id="tacts">
     <button class="btn ghost ntbell" id="bBell" type="button" hidden aria-label="알림">🔔 알림 <b class="ntbdg" hidden></b></button>
@@ -6113,6 +6114,7 @@ function renderSettings(){
   b.onclick=e=>{e.stopPropagation();set(!m.classList.contains("open"))};document.addEventListener("click",e=>{if(m.classList.contains("open")&&(!m.contains(e.target)||e.target.closest("button")))set(false)});
   document.addEventListener("keydown",e=>{if(e.key==="Escape")set(false)})})();
 (()=>{const h=document.querySelector("header.top h1");h.style.cursor="pointer";h.title="홈으로";h.onclick=()=>{if(!me)return;ui.view="home";ui._fresh=true;render()}})();
+document.getElementById("pcLo").onclick=()=>document.getElementById("bLogout").click();
 document.getElementById("bImport").onclick=()=>document.getElementById("fileIn").click();
 document.getElementById("fileIn").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
