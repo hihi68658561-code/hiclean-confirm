@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261216024635">
+<meta name="hc-build" content="20261216045842">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2168,9 +2168,7 @@ function renderPaySec(k){
      <p class="mapt">승인취소는 금액을 음수로 넣으세요(예: -4440000). 입금은 바로 저장됩니다.</p>`:""}</div>`;
   if(!can||ctrLite())return;
   /* 입금 내역이 바뀌면 결제방식을 입금 수단으로 자동 맞춤 (카드+현금 → '카드+현금', 승인취소로 0이 된 카드는 뺌) */
-  const autoPM=async()=>{const net={};paysOf(k).forEach(p=>{const m=p.method==="입금"?"현금":p.method==="승인취소"?"카드":p.method;net[m]=(net[m]||0)+Number(p.amount||0)});
-    const has=m=>(net[m]||0)>0;let v="";if(has("캐피탈"))v="캐피탈";else if(has("CMS"))v="CMS";else if(has("카드")&&has("현금"))v="카드+현금";else if(has("카드"))v="카드";else if(has("현금"))v="현금";
-    if(!v||v===k.pay_method||k.pay_method==="분납")return;const {error}=await sb.from("contracts").update({pay_method:v}).eq("id",k.id);if(error)return;k.pay_method=v;
+  const autoPM=async()=>{const v=await ctrAutoPM(k);if(!v)return;
     const sl=document.querySelector('#dlg select[name="pay_method"]');if(sl){sl.value=v;sl.dispatchEvent(new Event("change",{bubbles:true}))}toast(`결제방식을 ‘${v}’(으)로 바꿨습니다`)};
   const after=async()=>{await reload(["payments"],true);renderPaySec(k);await autoPM()};
   document.getElementById("pAdd").onclick=async()=>{let a=Number(val("pA")||0);const m=val("pM");if(!a)return toast("금액을 입력하세요");if(m==="승인취소"&&a>0)a=-a;
@@ -5924,10 +5922,15 @@ async function depLink(d,e){const {error}=await sb.from("bank_deposits").update(
   if(error){toast("연결하지 못했습니다: "+error.message);return false}return true}
 async function fetchDeps(){const {data,error}=await sb.from("bank_deposits").select("*").order("dep_at",{ascending:false}).limit(2000);if(error){ui.noDeps=true;bdeps=[];return bdeps}ui.noDeps=false;bdeps=data||[];return bdeps}
 const depDate=d=>{const t=d.dep_at?new Date(d.dep_at):null;if(!t||isNaN(t))return today();return new Date(t.getTime()+9*3600e3).toISOString().slice(0,10)};
+/* 계약 입금 내역에 맞춰 결제방식 자동 맞춤. 바꾼 값을 돌려줌 */
+async function ctrAutoPM(k){const net={};paysOf(k).forEach(p=>{const m=p.method==="입금"?"현금":p.method==="승인취소"?"카드":p.method;net[m]=(net[m]||0)+Number(p.amount||0)});
+  const has=m=>(net[m]||0)>0;let v="";if(has("캐피탈"))v="캐피탈";else if(has("CMS"))v="CMS";else if(has("카드")&&has("현금"))v="카드+현금";else if(has("카드"))v="카드";else if(has("현금"))v="현금";
+  if(!v||v===k.pay_method||k.pay_method==="분납")return "";const {error}=await sb.from("contracts").update({pay_method:v}).eq("id",k.id);if(error)return "";k.pay_method=v;return v}
 async function depApply(d,x){const pd=depDate(d);let pid=null,err=null;
-  if(x.t==="ctr"){const r=await sb.from("payments").insert({contract_id:x.k.id,customer_id:x.k.customer_id,pay_date:pd,method:"입금",payer:d.depositor||"",amount:Number(d.amount||0),memo:"입금확인(은행 문자)"}).select("id").single();err=r.error;pid=r.data&&r.data.id}
+  if(x.t==="ctr"){const r=await sb.from("payments").insert({contract_id:x.k.id,customer_id:x.k.customer_id,pay_date:pd,method:"현금",payer:d.depositor||"",amount:Number(d.amount||0),memo:"입금확인(은행 문자)"}).select("id").single();err=r.error;pid=r.data&&r.data.id}
   else{const r=await sb.from("job_payments").insert({job_id:x.j.id,customer_id:x.j.customer_id,pay_date:pd,method:"계좌이체",payer:d.depositor||"",amount:Number(d.amount||0),memo:"입금확인(은행 문자)"}).select("id").single();err=r.error;pid=r.data&&r.data.id}
   if(err){toast("입금을 넣지 못했습니다: "+err.message);return false}
+  if(x.t==="ctr"){try{await reload(["payments"],true);const k=contracts.find(z=>z.id===x.k.id)||x.k;await ctrAutoPM(k)}catch(e){}}
   if(x.t==="as"){await reload(["jpays"],true);const j=jobs.find(z=>z.id===x.j.id)||x.j;const dv=jpDerive(jpaysOf(j),Number(j.cost||0),j.pay_status);if(dv)await sb.from("jobs").update(dv).eq("id",j.id)}
   const {error:e2}=await sb.from("bank_deposits").update({status:"확인",match_type:x.t,match_id:x.t==="ctr"?x.k.id:x.j.id,customer_id:(x.c&&x.c.id)||null,pay_id:pid,handled_by:me.name||"",handled_at:new Date().toISOString()}).eq("id",d.id);
   if(e2){toast("입금은 넣었지만 확인 표시를 못했습니다: "+e2.message);return false}return true}
