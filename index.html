@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261218082909">
+<meta name="hc-build" content="20261218085150">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1670,6 +1670,12 @@ async function signUrls(paths){const now=Date.now();const need=[...new Set(paths
   if(need.length){const {data,error}=await sb.storage.from("bizdocs").createSignedUrls(need,3600);
     if(!error&&data)data.forEach(d=>{if(d&&d.signedUrl&&!d.error){const u=/^https?:/.test(d.signedUrl)?d.signedUrl:SB_URL+"/storage/v1"+d.signedUrl;_surl[d.path]={url:u,exp:now+3600000}}})}
   return Object.fromEntries(paths.map(p=>[p,(_surl[p]||{}).url||""]))}
+/* 계약서 사진을 올리면: 그 고객의 계약 중 계약서 '미수령'(빈칸)인 것을 '사진 수령(○)'으로. 나중에 만드는 계약도 기본값 '사진' */
+const _ctrPhotoCust=new Set();
+function hasCtrPhoto(cid){return !!cid&&(_ctrPhotoCust.has(cid)||(fileIdx[cid]||[]).some(f=>f.kind==="계약서"))}
+async function ctrDocFromPhoto(cid){_ctrPhotoCust.add(cid);const ks=contracts.filter(k=>k.customer_id===cid&&k.stage!=="취소"&&(!k.contract_doc||k.contract_doc==="미수령"));if(!ks.length)return 0;
+  const {error}=await sb.from("contracts").update({contract_doc:"사진"}).in("id",ks.map(k=>k.id));if(error)return 0;ks.forEach(k=>k.contract_doc="사진");
+  toast(`계약서 사진을 올려서 계약 ${ks.length}건을 '사진 수령(○)'으로 바꿨습니다`);return ks.length}
 async function uploadCustFiles(custId,list,kind,prog,jobId){
   let ok=0,fail=[];const code=FCODE[kind]||"etc";
   for(let i=0;i<list.length;i++){const f0=list[i];if(prog)prog(`올리는 중… ${i+1}/${list.length}`);
@@ -1678,6 +1684,7 @@ async function uploadCustFiles(custId,list,kind,prog,jobId){
       const up=await sb.storage.from("bizdocs").upload(path,f,{contentType:f.type||"application/octet-stream",upsert:false});if(up.error)throw up.error;
       const row={customer_id:custId,path,kind,name:f0.name.slice(0,120),mime:f.type||"",size:f.size};if(jobId)row.job_id=jobId;const {error}=await sb.from("customer_files").insert(row);if(error)throw error;ok++}
     catch(e){fail.push(f0.name+": "+(e.message||"실패"))}}
+  if(kind==="계약서"&&ok>0)await ctrDocFromPhoto(custId);
   return{ok,fail};
 }
 function fileErrHint(fail){const m=fail.join(" ");return /job_id|kind_check/i.test(m)?" — Supabase에서 phase1k.sql을 실행해 주세요":/customer_files|bucket|not found|relation/i.test(m)?" — Supabase에서 phase1i.sql, phase1j.sql을 실행해 주세요":""}
@@ -4807,7 +4814,7 @@ function ctrMoveDlg(c,k){openDlg(`계약 고객 변경 · ${esc(c.name)}`,`<div 
 function contractDlg(c,k,tpl,opts){ui.payEdit=null;
   const isNew=!k;const pickM=!!(opts&&opts.pick&&isNew&&!c);const intakeM=pickM||!!(opts&&opts.intake&&isNew&&!tpl);const pool=pickM?customers.filter(x=>isOffice()||x.owner===me.id):[];
   if(!k&&tpl){k=Object.assign({},tpl,{serial:"",trial_end:null,contract_date:today(),stage:"미정",contract_doc:"미수령",chk_cust:"",chk_slip:"",chk_sales:"",tax:{},settle_month:"",import_raw:null,memo:tpl.memo||""});delete k.id;delete k.created_at;delete k.updated_at;delete k.created_by}
-  k=k||{stage:"미정",contract_type:"구매",contract_date:today(),sales3:me.role==="sales"?me.id:((c&&c.owner)||null),contract_doc:"미수령",pay_method:"",capital:{},cms:{},tax:{}};
+  k=k||{stage:"미정",contract_type:"구매",contract_date:today(),sales3:me.role==="sales"?me.id:((c&&c.owner)||null),contract_doc:c&&hasCtrPhoto(c.id)?"사진":"미수령",pay_method:"",capital:{},cms:{},tax:{}};
   const ro=c?!canEditCust(c):!(isOffice()||me.role==="sales");const cap=k.capital||{},cms=k.cms||{};
   const refreshK=c2=>{const el=document.querySelector("#kf .dsum");if(el)el.outerHTML=custInfoBox(c2);document.getElementById("dlgH").textContent=(isNew?(tpl?"신규계약 (복사)":"신규계약"):"계약")+" · "+c2.name;
     const s3=document.querySelector('#kf [name="sales3"]');if(s3&&!isNew&&(custContracts(c2.id)[0]||{}).id===k.id){const v=custS3(c2);if(v)s3.value=v};kMove(c2)};
