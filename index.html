@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261218064807">
+<meta name="hc-build" content="20261218080238">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -4540,6 +4540,8 @@ function stockUnitDlg(u,asUsed){const isNew=!u;const cm=stkCtrMap();const s=u?st
     const st=box.querySelector('[name=status]');if(st&&!st.disabled)st.value="";
     const set=(k,val,force)=>{const el=box.querySelector(`[name="${k}"]`);if(el&&!el.readOnly&&(force||!String(el.value).trim())){el.value=val;el.dispatchEvent(new Event("input"))}};
     set("mfg_y",v.slice(2,4),false);set("mfg_m",String(+v.slice(5,7)),false);set("mfg_d",String(+v.slice(8,10)),true)});
+  /* 상태를 '생산예정'으로 바꾸면: 아직 생산 전이라 제조 '일'은 비워 둠 (직접 적는 것은 가능) */
+  {const st=box.querySelector('[name=status]'),dd=box.querySelector('[name=mfg_d]');if(st&&dd){st.addEventListener("change",()=>{if(st.value==="생산예정"&&!dd.readOnly){dd.value="";dd.dispatchEvent(new Event("input"))}})}}
   const ms=box.querySelector('[name=model]');ms.addEventListener("change",()=>{const M=STK_MODELS[ms.value];if(M)box.querySelector('[name=ch]').value=String(M.ch);box.querySelector('[name=ch]').dispatchEvent(new Event("input"))})}
 /* 엑셀 업로드: 생산부 기입 목록 (년·월·일·품명·채널·SIZE·TY·유턱·배수·No.·출고일자·설치업장·Remark·Serial No.·CODE) */
 function stockImport(fname,wb){let rows=null,hr=-1;
