@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261218081402">
+<meta name="hc-build" content="20261218082909">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -4417,11 +4417,13 @@ function stockUltraHtml(){const cm=stkCtrMap();const units=stkUnits.map(u=>({u,s
     tb+=`<tr class="sneed"><th colspan="2">생산 필요</th>${sizes.map(s=>STK_TY.map(t=>{const v=tgt(m,s,t)-cnt(m,s,t,1);return `<td class="num${t==="A"?" szs":""}${v>0?" need":""}" title="적정 재고 − 유턱(우·좌) 재고">${v>0?"- "+v:""}</td>`}).join("")).join("")}<td></td></tr>`}});
   const allT=sizes.map(s=>STK_TY.map(t=>fresh.filter(x=>x.u.size===s&&x.u.ty===t).length));
   const usedIn=live.filter(x=>x.u.used).length;
-  const ug={};live.filter(x=>x.u.used).forEach(x=>{const k=x.u.model==="DK"?"대광":stkSpec(x.u);ug[k]=(ug[k]||0)+1});/* 대광 중고는 한 줄로 */
+  const ug={},ugU={};live.filter(x=>x.u.used).forEach(x=>{const k=x.u.model==="DK"?"대광":stkSpec(x.u);ug[k]=(ug[k]||0)+1;if(!ugU[k])ugU[k]=x.u});
+  /* 중고 내역 순서: 클린1 → 올뉴3 → 온케어3 → 그 밖, 같은 제품은 사이즈 작은 순, 대광은 맨 아래 */
+  const UMO={CL:0,AT:1,ON:2};const ugSort=(a,b)=>{const A=ugU[a[0]]||{},B=ugU[b[0]]||{};return (a[0]==="대광")-(b[0]==="대광")||(UMO[A.model]??9)-(UMO[B.model]??9)||(Number(A.size)||0)-(Number(B.size)||0)||a[0].localeCompare(b[0],"ko")};/* 대광 중고는 한 줄로 */
   const side=`<div class="sside"><div class="ssin"><table class="stafft slegend"><thead><tr><th colspan="2">TYPE 정리</th></tr></thead><tbody>
       <tr><th>품명</th><td>ON : Oncare<br>AT : 올뉴트리플<br>CL : 클린365</td></tr><tr><th>채널</th><td>1 : 1채널 · 3 : 3채널</td></tr>
       <tr><th>TYPE</th><td>A : 세로 700<br>B : 세로 600<br>C : 세로 특수 사이즈</td></tr><tr><th>턱</th><td>유턱 : 1 · 무턱 : 0</td></tr><tr><th>배수</th><td>우 : R · 좌 : L</td></tr></tbody></table>
-    <div class="susedbox"><table class="stafft sused"><thead><tr class="uclk" data-uspec="" role="button" tabindex="0" title="중고 재고 전체 보기"><th>중고 내역</th><th class="num">${usedIn}</th></tr></thead><tbody>${Object.entries(ug).sort((a,b)=>(a[0]==="대광")-(b[0]==="대광")||b[1]-a[1]).map(([k,n])=>`<tr class="uclk${ui.sfil&&ui.sfil.spec===k?" on":""}" data-uspec="${esc(k)}" role="button" tabindex="0" title="이 중고 제품 보기" ${k==="대광"?'style="font-weight:700;background:#e9ecef"':""}><td>${esc(k)}</td><td class="num">${n}</td></tr>`).join("")||`<tr><td colspan="2" class="mapt">중고 재고 없음</td></tr>`}</tbody></table></div>
+    <div class="susedbox"><table class="stafft sused"><thead><tr class="uclk" data-uspec="" role="button" tabindex="0" title="중고 재고 전체 보기"><th>중고 내역</th><th class="num">${usedIn}</th></tr></thead><tbody>${Object.entries(ug).sort(ugSort).map(([k,n])=>`<tr class="uclk${ui.sfil&&ui.sfil.spec===k?" on":""}" data-uspec="${esc(k)}" role="button" tabindex="0" title="이 중고 제품 보기" ${k==="대광"?'style="font-weight:700;background:#e9ecef"':""}><td>${esc(k)}</td><td class="num">${n}</td></tr>`).join("")||`<tr><td colspan="2" class="mapt">중고 재고 없음</td></tr>`}</tbody></table></div>
     ${(()=>{const pl=units.filter(x=>x.u.status==="생산예정").length;return pl?`<div class="splanbox" role="button" tabindex="0" id="sPlan">생산입고 등록요망 <b>${pl}</b></div>`:""})()}</div></div>`;
   const mat=`<div class="srow"><div class="wrapx vis" style="padding-top:6px;min-width:0;max-width:100%"><div class="wtbox" style="max-height:none;width:fit-content;max-width:100%"><table class="wt sm"><thead><tr><th colspan="3">구분</th>${sizes.map(s=>`<th colspan="3" class="szs">${s}</th>`).join("")}<th rowspan="2">합계</th></tr>
       <tr><th>제품</th><th>턱</th><th>배수</th>${sizes.map(()=>STK_TY.map(t=>`<th title="${STK_TYNAME[t]}" class="${t==="A"?"szs":""}">${t}</th>`).join("")).join("")}</tr></thead><tbody>${tb}
@@ -4570,9 +4572,9 @@ function stockImport(fname,wb){let rows=null,hr=-1;
       toast(`업로드 완료: 새로 ${neu.length}대 · 갱신 ${upd.length}대`);renderStockView()}catch(e){toast("가져오는 중 멈췄습니다: "+(e.message||""))}}]])}
 /* ---------- 중고 ---------- */
 function stockUsedHtml(){const cm=stkCtrMap();const units=stkUnits.filter(u=>u.used).map(u=>({u,s:stkState(u,cm)}));
-  const live=units.filter(x=>x.s.st==="in");const g={};live.forEach(x=>{const k=stkSpec(x.u);g[k]=(g[k]||0)+1});
+  const live=units.filter(x=>x.s.st==="in");const g={},gU={};live.forEach(x=>{const k=stkSpec(x.u);g[k]=(g[k]||0)+1;if(!gU[k])gU[k]=x.u});const UMO={CL:0,AT:1,ON:2};const gSort=(a,b)=>{const A=gU[a[0]]||{},B=gU[b[0]]||{};return (A.model==="DK")-(B.model==="DK")||(UMO[A.model]??9)-(UMO[B.model]??9)||(Number(A.size)||0)-(Number(B.size)||0)||a[0].localeCompare(b[0],"ko")};
   const sum=`<div class="sec" style="max-width:none;padding-bottom:0"><div class="usedsum"><div class="kpi bad"><span>중고 재고</span><b>${live.length}대</b><small>출고 ${units.filter(x=>x.s.st==="out").length}대</small></div>
-    <table class="stafft" style="max-width:520px"><thead><tr><th>중고 내역 (재고)</th><th class="num">대수</th></tr></thead><tbody>${Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<tr><td>${esc(k)}</td><td class="num">${n}</td></tr>`).join("")||`<tr><td colspan="2" class="mapt">중고 재고가 없습니다.</td></tr>`}</tbody></table></div></div>`;
+    <table class="stafft" style="max-width:520px"><thead><tr><th>중고 내역 (재고)</th><th class="num">대수</th></tr></thead><tbody>${Object.entries(g).sort(gSort).map(([k,n])=>`<tr><td>${esc(k)}</td><td class="num">${n}</td></tr>`).join("")||`<tr><td colspan="2" class="mapt">중고 재고가 없습니다.</td></tr>`}</tbody></table></div></div>`;
   return sum+stockListHtml(units,true)}
 /* ---------- 수압식 ---------- */
 function washAuto(){const from=stkSet.wash_auto_from||"";const out=[];contracts.forEach(k=>{if(!k.wash_added||k.stage==="취소")return;const ij=installOf(k);if(!ij||ij.status!=="완료")return;const c=custById(k.customer_id)||{};
