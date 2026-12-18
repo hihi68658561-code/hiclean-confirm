@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261218080831">
+<meta name="hc-build" content="20261218081134">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -5877,7 +5877,8 @@ const HIST_MONEY=/^(amount|cost|amt_|trip_fee|part_fee|det_fee|capital)/;
 function histVal(k,v){if(v===null||v===undefined||v==="")return'<span class="mapt">(없음)</span>';
   if(typeof v==="boolean")return v?"예":"아니오";
   if(Array.isArray(v))return v.length?esc(v.map(x=>typeof x==="string"?(staffName(x)||x):typeof x==="object"&&x?(x.name||x.item||x.spec||JSON.stringify(x)):String(x)).join(", ")):'<span class="mapt">(없음)</span>';
-  if(typeof v==="object")return esc(JSON.stringify(v).slice(0,120));
+  if(typeof v==="object"){const ps=Object.entries(v).filter(([,x])=>x!==null&&x!==""&&x!==false&&!(Array.isArray(x)&&!x.length));
+    if(!ps.length)return'<span class="mapt">(없음)</span>';return ps.map(([sk,x])=>`${esc(HIST_F[sk]||sk)} ${typeof x==="object"?esc(JSON.stringify(x).slice(0,60)):histVal(sk,x)}`).join(" · ")}
   if(typeof v==="number")return HIST_MONEY.test(k)?won0(v):String(v);
   const s=String(v);
   if(/^[0-9a-f]{8}-[0-9a-f]{4}-/.test(s)){const st=staffName(s);if(st)return esc(st);const c=custById(s);if(c)return esc(c.name);return'<span class="mapt">(연결)</span>'}
@@ -5901,7 +5902,8 @@ function histBindDet(root){root.querySelectorAll("[data-hdet]").forEach(b=>b.onc
 function histChanges(r){const ch=r.changes||{};const ks=Object.keys(ch);
   if(r.act==="수정")return histFlat(r).map(([L,a,b,k])=>`<div>${esc(L)}: <s class="mapt">${histVal(k,a)}</s> → <b>${histVal(k,b)}</b></div>`).join("")||'<span class="mapt">-</span>';
   const pick=ks.filter(k=>HIST_F[k]&&!/_id$|^(techs|pickup_techs|remove_ref|transfer_from|match_id|pay_id)$/.test(k)).slice(0,8);
-  return `<div class="mapt">${r.act==="신규"?"등록":"삭제 직전 내용"}</div>`+pick.map(k=>`<div>${esc(HIST_F[k])}: ${histVal(k,ch[k])}</div>`).join("")}
+  const empty=v=>v==null||v===""||(Array.isArray(v)&&!v.length)||(isObj(v)&&!Object.values(v).some(x=>x!==null&&x!==""&&x!==false));
+  return `<div class="mapt">${r.act==="신규"?"등록":"삭제 직전 내용"}</div>`+pick.filter(k=>!empty(ch[k])).map(k=>`<div>${esc(HIST_F[k])}: ${histVal(k,ch[k])}</div>`).join("")}
 function histHost(){let d=document.getElementById("hdlg");if(d)return d;d=document.createElement("dialog");d.id="hdlg";d.className="hdlg";
   d.innerHTML=`<div class="hdh"><b id="hdlgH">이력</b><button type="button" class="btn sm" id="hdlgX">닫기</button></div><div id="hdlgB" class="hdb"></div>`;document.body.appendChild(d);
   d.querySelector("#hdlgX").onclick=()=>d.close();d.addEventListener("click",e=>{if(e.target===d)d.close()});return d}
