@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261218081134">
+<meta name="hc-build" content="20261218081402">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -5114,7 +5114,10 @@ function asReqText(j,c,note){const fv=n=>{const e=document.querySelector(`#jf [n
   const d=fv("as_idate");const ue=document.querySelector('#jf [name="as_used"]');const idt=ue&&ue.checked?"중고구매":d?d.slice(2).replace(/-/g,"-"):"";
   const pt=fv("paid_type"),tf=Number(fv("trip_fee")||0),pf=Number(fv("part_fee")||0);
   const man=v=>v%10000===0?(v/10000)+"만원":won0(v)+"원";
-  const cost=pt==="무상"?"무상":"출장비 "+man(tf||50000)+" + 부품비"+(pf?" "+man(pf):"");
+  /* 유상·무상을 고르지 않았으면 설치일 기준: 접수일이 설치일로부터 1년 이내면 무상, 넘으면 출장비 (제주 10만원) */
+  let free=pt==="무상";if(!pt&&d&&!(ue&&ue.checked)){const base=fv("request_date")||j.request_date||today();const lim=new Date(d+"T00:00:00");lim.setFullYear(lim.getFullYear()+1);free=new Date(base+"T00:00:00")<=lim}
+  const jeju=/제주/.test([(c&&c.address)||"",j.address||""].join(" "));
+  const cost=free?"무상":"출장비 "+man(tf||(jeju?100000:50000))+" + 부품비"+(pf?" "+man(pf):"");
   return [((document.querySelector('#jf input[name=kind]:checked')||{}).value||j.kind)==="move"?"<이전 설치 신규 접수>":"<AS 신규접수>","","1. 업체명 : "+((c&&c.name)||j.customer_name||""),"2. 전화번호 : "+((c&&(c.phone||c.phone2))||""),"3. 주소 : "+((c&&c.address)||j.address||""),
     "4. 제품명 : "+[prodName(fv("as_product")),fv("as_size"),fv("as_serial")].filter(Boolean).join(" "),"5. 설치일자 : "+idt,"6. 고장내용 : "+fv("symptom").replace(/\s+/g," "),
     "7. AS비용 : "+cost,"8. 특이사항 : "+String(note||"").replace(/\s+/g," ").trim(),"9. 처리내용 : ","10. 수리비용 : ","11. 어플설치 : ","12. 세제구입 : ","13. 이동거리 : ","14. 제품만족도 : ","15. 작업시간 : "].join("\n")}
