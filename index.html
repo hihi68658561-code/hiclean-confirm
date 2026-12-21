@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221072432">
+<meta name="hc-build" content="20261221072705">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1015,7 +1015,7 @@ function mobSched(){if(ui.schTeam===undefined||!sevCanSee())ui.schTeam=me.role==
     <section class="m-card"><h4>${+d.slice(5,7)}월 ${+d.slice(8)}일 (${W[wd(d)]})<span class="mapt">${list.length}건</span></h4>${list.map(j=>mobJobRow(j,ui.mall)).join("")||`<p class="mapt">잡힌 일정이 없습니다.</p>`}</section>
     ${(()=>{/* 주간일정 (기사별 건수) */const mon=addDays(d,-((wd(d)+6)%7));const ds=[];for(let i=0;i<7;i++)ds.push(addDays(mon,i));
       const S=schData(ds[0],addDays(ds[6],1));const {groups,entries}=S;const refOf=x=>[KHOL[x],...notes.filter(n=>n.day===x&&!n.user_id).map(n=>n.note)].filter(Boolean);
-      const short=n=>String(n).length>3?String(n).slice(0,3):n;if(!groups.length)return"";
+      const short=n=>String(n).length>3?String(n).slice(0,3):n;if(!groups.length)return me.role==="sales"&&!isOffice()?`<section class="m-card"><h4>주간일정 <span class="mapt">${ymd2(ds[0])} ~ ${ymd2(ds[6]).slice(3)}</span></h4><p class="mapt">이번 주 내 고객 설치 일정이 없습니다.</p></section>`:"";
       return `<section class="m-card" style="padding:10px 8px"><h4 style="padding:0 6px">주간일정 <span class="mapt">${ymd2(ds[0])} ~ ${ymd2(ds[6]).slice(3)}</span></h4><div style="overflow-x:auto"><table class="mswk"><thead><tr><th></th>${groups.map(g=>`<th>${esc(short(g.name))}</th>`).join("")}</tr></thead><tbody>
         ${ds.map(x=>{const r=refOf(x);const hol=wd(x)===0||!!KHOL[x];return `<tr class="${x===d?"on":""} ${x===td?"td":""}"><th data-mdx="${x}" class="${hol?"sun":wd(x)===6?"sat":""}">${+x.slice(8)} ${W[wd(x)]}${r.length?`<i title="${esc(r.join(", "))}">•</i>`:""}</th>${groups.map(g=>{const e=entries(g,x);const nj=e.filter(z=>z.j).length;const lv=e.some(z=>z.n&&LEAVE.test(z.n.note));return `<td data-mdx="${x}" class="${lv?"lv":""}">${nj?`<b>${nj}</b>`:lv?"휴":e.some(z=>z.n)?"📝":""}</td>`}).join("")}</tr>`}).join("")}</tbody></table></div>
         <p class="mapt vhelp" style="margin:6px 6px 0">숫자 = 기사별 작업 건수 · 휴 = 연차·휴무 · 📝 = 메모 · 날짜를 누르면 위에 그날 일정이 나옵니다</p></section>`})()}</div>
@@ -2546,6 +2546,9 @@ function schData(st0,en0){const inM=d=>d&&d>=st0&&d<en0;
   /* 접속한 기사의 일정을 맨 앞에 */
   {const mi=allGroups.findIndex(g=>g.id===me.id);if(mi>0)allGroups.unshift(allGroups.splice(mi,1)[0])}
   const ext=[];
+  /* 영업(사무실 아님): 본인 건을 맡은 설치 담당자 칸만 */
+  const salesOnly=me.role==="sales"&&!isOffice();
+  if(salesOnly)for(let i=allGroups.length-1;i>=0;i--){if(!used.has(allGroups[i].id))allGroups.splice(i,1)}
   const groups=allGroups.filter(g=>!hid.has(g.id));
   const off=isOffice();
   const entries=(g,d)=>{const js=g.id==="_ext"?ext.filter(j=>schDay(j)===d):mj.filter(j=>schDay(j)===d&&gk(j).includes(g.id));
