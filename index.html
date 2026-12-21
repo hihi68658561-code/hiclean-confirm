@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221050609">
+<meta name="hc-build" content="20261221050912">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -440,7 +440,7 @@ dialog .df{justify-content:center}#dlgF:has(.btn:not(.close):not(.pri))::after{c
 }
 .schips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .wt.sch.sev th.sgh.sg0{background:#E6F1FB;color:#0C447C}.wt.sch.sev th.sgh.sg1{background:#EAF3DE;color:#27500A}.wt.sch.sev th.sgh.sg2{background:#FAEEDA;color:#633806}.wt.sch.sev th.sgh.sg3{background:#EEEDFE;color:#3C3489}
-.wt.sch.sev td.sk{font-weight:400}.wt.sch.sev .vchip{display:inline-block;padding:1px 8px;border-radius:9px;font-size:12px;white-space:nowrap}
+.wt.sch.sev{table-layout:fixed}.wt.sch.sev td,.wt.sch.sev th{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wt.sch.sev td.snm{min-width:0}.wt.sch.sev th.sgh{letter-spacing:4px}.wt.sch.sev td.sk{font-weight:400}.wt.sch.sev .vchip{display:inline-block;padding:1px 8px;border-radius:9px;font-size:12px;white-space:nowrap}
 .vchip.sevk-방문{background:#E6F1FB;color:#0C447C}.vchip.sevk-결제{background:#EAF3DE;color:#27500A}.vchip.sevk-기타{background:#EFEFEF;color:#444}
 .wt.sch.sev td.vreg,.wt.sch.sev td.stm{color:#6b7280}.wt.sch.sev td.snm{font-weight:600}
 .wt.sch.sev td.sres{background:transparent!important;font-weight:600}.wt.sch.sev td.sres.ok{color:#3B6D11}.wt.sch.sev td.sres.hold{color:#B26A00}.wt.sch.sev td.sres.no{color:#878787;font-weight:400}
@@ -2648,7 +2648,7 @@ function renderSalesSched(){if(!ui.sm)ui.sm=thisMonth();const [st0,en0]=monthRan
      <input id="sM" type="month" value="${esc(ui.sm)}" aria-label="기준 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.sm!==thisMonth()?`<button class="btn sm" type="button" id="sNow">이번 달</button>`:""}${sevTabs()}
      <span style="flex:1"></span>${off?`<div class="schips">${all.map(g=>`<label class="chip"><input type="checkbox" data-vhide="${g.id}" ${hid.has(g.id)?"":"checked"}>${esc(g.name)}</label>`).join("")}</div>`:""}</div>
    <p class="mapt" style="margin:6px 0 6px;padding:0 20px">빈 칸을 누르면 그 날짜·영업자로 일정(방문·결제·기타)을 등록합니다. 일정을 누르면 수정할 수 있습니다.${off?"":" 본인 일정만 보입니다."}</p>
-   <div class="wrapx vis"><div class="wtbox"><table class="wt sch sev"><thead><tr><th rowspan="2" class="sf1">일자</th><th rowspan="2" class="sf2">요일</th><th rowspan="2" class="sf3">참조</th>${groups.map((g,i)=>`<th colspan="5" class="sgh gs sg${i%4}">${esc(g.name)}</th>`).join("")}</tr>
+   <div class="wrapx vis"><div class="wtbox"><table class="wt sch sev" style="width:${48+40+110+groups.length*(66+58+58+180+56)}px"><colgroup><col style="width:48px"><col style="width:40px"><col style="width:110px">${groups.map(()=>`<col style="width:66px"><col style="width:58px"><col style="width:58px"><col style="width:180px"><col style="width:56px">`).join("")}</colgroup><thead><tr><th rowspan="2" class="sf1">일자</th><th rowspan="2" class="sf2">요일</th><th rowspan="2" class="sf3">참조</th>${groups.map((g,i)=>`<th colspan="5" class="sgh gs sg${i%4}">${esc(g.name)}</th>`).join("")}</tr>
      <tr>${groups.map(()=>sub.map((s,i)=>`<th class="${i===2?"stm":""} ${i===0?"gs":""}">${s}</th>`).join("")).join("")}</tr></thead><tbody>${body}</tbody></table></div></div>
    ${groups.length?"":`<p class="mapt" style="padding:0 20px">표시할 영업자가 없습니다. ‘직원’ 화면에서 영업 역할(또는 추가 역할 영업)을 가진 직원이 있어야 합니다.</p>`}`;
   view().querySelectorAll(".wtbox").forEach(hbar);
