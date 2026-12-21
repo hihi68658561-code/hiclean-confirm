@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221061936">
+<meta name="hc-build" content="20261221062715">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -166,7 +166,7 @@ body.mob .ntlist{padding:12px}body.mob .toolbar:has(+ .sec .warnbox),body.mob #v
 input.skwarn{border-color:#f59f00!important;background:#fff9db!important}
 .btn.recvb,#dlg .btn.recvb{background:#e03131!important;border-color:#e03131!important;color:#fff!important;font-weight:700}.btn.recvb:hover{background:#c92a2a!important}
 .smkv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;background:#fffbe6;border:1px solid #ffe58f;border-radius:10px;padding:10px}.smkv[hidden]{display:none}
-.hmon{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.hmon>.kpis{flex:1 1 560px}.hsal{overflow-x:auto}.hrvt tbody tr[data-hrs],.hrvt tr.tot{cursor:pointer}.hrvt tbody tr[data-hrs]:hover td,.hrvt tbody tr[data-hrs]:hover th{background:#f1f5fb}.hrvt th{text-align:left}.hnth{display:flex;align-items:center;gap:8px}.hnth .nav button{font-size:14px}.hnth a{margin-left:auto}.hsal .hsalt{display:block;font-size:13px;margin:0 0 6px;color:var(--mute)}
+.hmon{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.hmon>.kpis{flex:1 1 560px}.hsal{overflow-x:auto}.hrvt tbody tr[data-hrs],.hrvt tr.tot{cursor:pointer}.hrvt tbody tr[data-hrs]:hover td,.hrvt tbody tr[data-hrs]:hover th{background:#f1f5fb}.hrvt th{text-align:left}.hnth{display:flex;align-items:center;gap:8px}.htop2{grid-template-columns:minmax(0,1fr) minmax(300px,440px)!important;align-items:stretch}.htop2 .hcol{display:flex;flex-direction:column;gap:14px;min-width:0}.htop2 .hcol>.hsec{margin:0}.htop2 .hk{grid-template-columns:repeat(5,minmax(0,1fr))!important}.htop2 .hcolr{position:relative;min-height:240px}.htop2 .hcolin{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px}.htop2 .hside{flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin:0}.htop2 .hside .hlist{overflow:auto;min-height:0}@media (max-width:1000px){.htop2{grid-template-columns:1fr!important}.htop2 .hcolin{position:static}.htop2 .hcolr{min-height:0}.htop2 .hk{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}}.hnth .nav button{font-size:14px}.hnth a{margin-left:auto}.hsal .hsalt{display:block;font-size:13px;margin:0 0 6px;color:var(--mute)}
 .lagg td{text-align:right;min-width:44px}.lagg tr.tot th,.lagg tr.tot td{background:#f8f9fa}.m-card .lagg{width:100%}
 .liblist{display:grid;gap:8px;padding:12px 20px 20px;max-width:1100px}.libit{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .libic{font-size:26px;flex:none}.libb{flex:1;min-width:0;display:grid;gap:3px}.libt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.libm{margin:0;font-size:13px;white-space:pre-wrap;color:#444}.liba{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
@@ -3648,9 +3648,16 @@ function renderHomeView(){const td=today(),tm=addDays(td,1),ym=thisMonth(),[m0,m
   const w=["일","월","화","수","목","금","토"][new Date(td+"T00:00:00").getDay()];
   let h=`<div class="home"><div class="hhead"><h2>${esc(me.name||"")}님, 안녕하세요</h2><span class="mapt">${td.slice(0,4)}년 ${+td.slice(5,7)}월 ${+td.slice(8,10)}일 (${w})</span></div>`;
   /* 할 일 */
-  if(!ui.hnt)ui.hnt="nt";const ntSec=`<section class="hsec"><h3 class="hnth"><span class="nav" role="group"><button type="button" data-hnt="nt" class="${ui.hnt==="nt"?"on":""}">공지사항</button><button type="button" data-hnt="lib" class="${ui.hnt==="lib"?"on":""}">자료실</button></span><a href="#" id="hNtAll" class="mapt">전체 보기</a></h3><div class="hlist" id="hNotice"><p class="mapt">불러오는 중…</p></div></section>`;
+  const ntSec=`<section class="hsec hside"><h3 class="hnth">공지사항<a href="#" id="hNtAll" class="mapt">전체 보기</a></h3><div class="hlist" id="hNotice"><p class="mapt">불러오는 중…</p></div></section><section class="hsec hside"><h3 class="hnth">자료실<a href="#" id="hLibAll" class="mapt">전체 보기</a></h3><div class="hlist" id="hLib"><p class="mapt">불러오는 중…</p></div></section>`;
   h+=`<div class="htop"><section class="hsec"><h3>오늘 할 일</h3><div class="kpis hk">${card("t-today","오늘 일정",tJobs.length+"건",tJobs.filter(j=>j.status==="완료").length?`완료 ${tJobs.filter(j=>j.status==="완료").length}건`:"")}${card("t-tom","내일 일정",nJobs.length+"건")}
-    ${tech?"":card("work","미배정 접수",unasg.length+"건","기사 배정 필요",unasg.length?"bad":"")}${tech?"":card("leads","연락할 DB",leadDue.length+"건","다음 연락일 오늘까지",leadDue.length?"bad":"")}${tech||noRv?"":card("recv-due","조치할 채권",rDue.length+"건",rBroke.length?`약속일 지난 건 ${rBroke.length}건`:"",rDue.length||rBroke.length?"bad":"")}</div></section>${ntSec}</div>`;
+    ${tech?"":card("work","미배정 접수",unasg.length+"건","기사 배정 필요",unasg.length?"bad":"")}${tech?"":card("leads","연락할 DB",leadDue.length+"건","다음 연락일 오늘까지",leadDue.length?"bad":"")}${tech||noRv?"":card("recv-due","조치할 채권",rDue.length+"건",rBroke.length?`약속일 지난 건 ${rBroke.length}건`:"",rDue.length||rBroke.length?"bad":"")}</div></section>`;
+  const todaySec=h.slice(h.lastIndexOf('<div class="htop">')+'<div class="htop">'.length);h=h.slice(0,h.lastIndexOf('<div class="htop">'));
+  /* 이번 달 숫자 (오늘 할 일 바로 아래, 같은 칸 크기) */
+  let monSec="";if(!tech){const kM=contracts.filter(k=>inM(k.contract_date)&&k.stage!=="취소"),pay=payments.filter(p=>inM(p.pay_date)).reduce((a,p)=>a+Number(p.amount||0),0);
+    const inst=jobs.filter(j=>j.kind==="install"&&j.status==="완료"&&inM(j.done_date)).length,asIn=jobs.filter(j=>j.kind==="as"&&inM(j.request_date)&&j.status!=="취소"),asDone=jobs.filter(j=>j.kind==="as"&&j.status==="완료"&&inM(j.done_date)).length;
+    const lM=noLd?[]:leads.filter(l=>inM(l.recv_date)),lConv=lM.filter(l=>l.status==="오더"||l.customer_id).length;
+    monSec=`<section class="hsec"><h3>이번 달 (${+ym.slice(5)}월)</h3><div class="kpis hk">${card(ctrLite()?"":"ctrm","계약",kM.length+"건",won0(kM.reduce((a,k)=>a+Number(k.amount||0),0))+"원")}${card(ctrLite()?"":"ctrm","입금",won0(pay)+"원")}${card("work","설치 완료",inst+"건")}${noAsForMe()?"":card("asm","A/S",asIn.length+"건 접수",`완료 ${asDone}건${(()=>{const n=jobs.filter(j=>j.status==="입고수리").length;return n?` · 입고수리 ${n}건`:""})()}`)}${noLd?"":card("leads","DB 접수",lM.length+"건",`계약 전환 ${lConv}건 (${lM.length?Math.round(lConv*100/lM.length):0}%)`)}</div></section>`}
+  h+=`<div class="htop htop2"><div class="hcol">${todaySec}${monSec}</div><div class="hcol hcolr"><div class="hcolin">${ntSec}</div></div></div>`;
   /* 일정 */
   h+=`<div class="hgrid"><section class="hsec"><h3>오늘 일정 <span class="mapt">${tJobs.length}건</span></h3><div class="hlist">${tJobs.map(homeJobRow).join("")||`<p class="mapt">오늘 잡힌 일정이 없습니다.</p>`}</div></section>
     <section class="hsec"><h3>내일 일정 <span class="mapt">${nJobs.length}건</span></h3><div class="hlist">${nJobs.map(homeJobRow).join("")||`<p class="mapt">내일 잡힌 일정이 없습니다.</p>`}</div></section></div>`;
@@ -3665,7 +3672,6 @@ function renderHomeView(){const td=today(),tm=addDays(td,1),ym=thisMonth(),[m0,m
     const inst=jobs.filter(j=>j.kind==="install"&&j.status==="완료"&&inM(j.done_date)).length,asIn=jobs.filter(j=>j.kind==="as"&&inM(j.request_date)&&j.status!=="취소"),asDone=jobs.filter(j=>j.kind==="as"&&j.status==="완료"&&inM(j.done_date)).length;
     const lM=noLd?[]:leads.filter(l=>inM(l.recv_date)),lConv=lM.filter(l=>l.status==="오더"||l.customer_id).length;
     const salAgg=noLd||!isOffice()?null:leadAgg(lM,l=>staffName(l.sales)||l.sales_name||"(미배정)");
-    h+=`<section class="hsec"><h3>이번 달 (${+ym.slice(5)}월)</h3><div class="hmon"><div class="kpis hk">${card(ctrLite()?"":"ctrm","계약",kM.length+"건",won0(kM.reduce((a,k)=>a+Number(k.amount||0),0))+"원")}${card(ctrLite()?"":"ctrm","입금",won0(pay)+"원")}${card("work","설치 완료",inst+"건")}${noAsForMe()?"":card("asm","A/S",asIn.length+"건 접수",`완료 ${asDone}건${(()=>{const n=jobs.filter(j=>j.status==="입고수리").length;return n?` · 입고수리 ${n}건`:""})()}`)}${noLd?"":card("leads","DB 접수",lM.length+"건",`계약 전환 ${lConv}건 (${lM.length?Math.round(lConv*100/lM.length):0}%)`)}</div></div></section>`;
     if(!ui.hdb)ui.hdb="sal";
     const dbSec=!salAgg?myDbSec:`<section class="hsec"><h3 class="hnth"><span class="nav" role="group" aria-label="DB 보기"><button type="button" data-hdb="sal" class="${ui.hdb==="sal"?"on":""}">담당자별 DB</button><button type="button" data-hdb="reg" class="${ui.hdb==="reg"?"on":""}">지역별 DB</button></span><span class="mapt" style="margin-left:auto">${+ym.slice(5)}월 · <a href="#" data-hgo="leads" class="mapt">DB관리 ›</a></span></h3><div class="hsal">${ui.hdb==="reg"
       ?leadAggTable(leadAgg(lM,l=>regShort(l.address)),"지역",["n","o","m","e","u"],(a,b)=>regOrder(a[0])-regOrder(b[0]),"지역별 DB",null,"htbl")
@@ -3686,16 +3692,18 @@ function renderHomeView(){const td=today(),tm=addDays(td,1),ym=thisMonth(),[m0,m
   view().querySelectorAll("[data-hgo]").forEach(el=>{el.onclick=e=>{e.preventDefault();go(el.dataset.hgo)};el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go(el.dataset.hgo)}}});
   view().querySelectorAll("[data-hj]").forEach(b=>b.onclick=()=>{const j=jobs.find(x=>x.id===b.dataset.hj);if(j)jobDlg(j)});
   view().querySelectorAll("[data-hrs]").forEach(b=>b.onclick=()=>{ui.view="recv";ui.rkpi="";ui.rage="";ui.rown="";ui.rkind="";ui.rstage=b.dataset.hrs;ui._fresh=true;render()});
-  const hNtLoad=async()=>{const box=document.getElementById("hNotice");if(!box)return;view().querySelectorAll("[data-hnt]").forEach(b=>b.classList.toggle("on",b.dataset.hnt===ui.hnt));
-    const all_=document.getElementById("hNtAll");if(all_)all_.onclick=e=>{e.preventDefault();ui.view="notice";ui.ntab=ui.hnt==="lib"?"lib":"nt";ui._fresh=true;render()};
-    if(ui.hnt==="lib"){box.innerHTML=`<p class="mapt">불러오는 중…</p>`;const fs=await fetchLib();if(!document.getElementById("hNotice"))return;
+  const hLibLoad=async()=>{const box=document.getElementById("hLib");if(!box)return;
+    const la=document.getElementById("hLibAll");if(la)la.onclick=e=>{e.preventDefault();ui.view="notice";ui.ntab="lib";ui._fresh=true;render()};
+    {const fs=await fetchLib();if(!document.getElementById("hLib"))return;
       box.innerHTML=ui.noLib?`<p class="mapt">자료실이 아직 설치되지 않았습니다.</p>`:fs.slice(0,5).map(f=>`<button type="button" class="hrow" data-hf="${f.id}" title="내려받기"><span>${libIcon(f)}</span><b class="hname">${esc(f.title||f.file_name)}</b>${f.category?`<span class="tag">${esc(f.category)}</span>`:""}<span class="mapt">${esc(ymd2(fmtD(f.created_at)))}</span></button>`).join("")||`<p class="mapt">올린 자료가 없습니다.</p>`;
-      box.querySelectorAll("[data-hf]").forEach(b=>b.onclick=()=>{const f=libFiles.find(x=>x.id===b.dataset.hf);if(f)libDownload(f)});return}
+      box.querySelectorAll("[data-hf]").forEach(b=>b.onclick=()=>{const f=libFiles.find(x=>x.id===b.dataset.hf);if(f)libDownload(f)})}};
+  const hNtLoad=async()=>{const box=document.getElementById("hNotice");if(!box)return;
+    const all_=document.getElementById("hNtAll");if(all_)all_.onclick=e=>{e.preventDefault();ui.view="notice";ui.ntab="nt";ui._fresh=true;render()};
     const ns=await fetchNotices();if(!document.getElementById("hNotice"))return;
     const list=ns.slice().sort((a,b)=>(b.pinned-a.pinned)||String(b.created_at).localeCompare(String(a.created_at))).slice(0,5);
     box.innerHTML=ui.noNotice?`<p class="mapt">공지사항 기능이 아직 설치되지 않았습니다.</p>`:list.map(n=>`<button type="button" class="hrow" data-hn="${n.id}">${n.pinned?`<span class="tag ntpin">고정</span>`:""}<b class="hname">${esc(n.title)}</b><span class="mapt">${esc(ymd2(fmtD(n.created_at)))}</span></button>`).join("")||`<p class="mapt">등록된 공지가 없습니다.</p>`;
     box.querySelectorAll("[data-hn]").forEach(b=>b.onclick=()=>{if(ui.nopen===undefined)ui.nopen=new Set();ui.nopen.add(b.dataset.hn);ui.view="notice";ui.ntab="nt";ui._fresh=true;render()})};
-  view().querySelectorAll("[data-hnt]").forEach(b=>b.onclick=()=>{ui.hnt=b.dataset.hnt;hNtLoad()});hNtLoad();
+  hNtLoad();hLibLoad();
   view().querySelectorAll("[data-hdb]").forEach(b=>b.onclick=()=>{ui.hdb=b.dataset.hdb;renderHomeView()});
   /* 줄 이름 옆에 내역: 담당자 → (경북2, 경남1) / 지역 → (이성진1, 고길용1) */
   {const ymH=thisMonth();const [h0,h1]=monthRange(ymH);const LM=noLd?[]:leads.filter(l=>l.recv_date&&l.recv_date>=h0&&l.recv_date<h1);const salOfH=l=>staffName(l.sales)||l.sales_name||"(미배정)";
