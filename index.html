@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221050022">
+<meta name="hc-build" content="20261221050609">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -438,7 +438,14 @@ dialog .df{justify-content:center}#dlgF:has(.btn:not(.close):not(.pri))::after{c
 #jpTbl tr.pedit{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"d m" "p a" "n n" "b b"}#jpTbl tr.pedit input,#jpTbl tr.pedit select{width:100%;box-sizing:border-box}#jpTbl tr.pedit td:nth-child(6){text-align:right}
 .payin .payadd>*{min-width:0;width:100%;box-sizing:border-box}.paysum{gap:6px 14px}
 }
-.schips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.lvis{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fafbfd}.lvis .m-it{width:100%}.schtab{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}.schtab button{border:0;background:var(--panel,#fff);padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;color:#495057}.schtab button+button{border-left:1px solid var(--line)}.schtab button.on{background:#1f5fae;color:#fff;font-weight:600}.wt.sch td.k-sev-방문{background:#d9e8fb;color:#0c447c}.wt.sch td.k-sev-결제{background:#d3f0dc;color:#1d6b3a}.wt.sch td.k-sev-기타{background:#e9ecef;color:#495057}.badge.sevk-방문{background:#d9e8fb;color:#0c447c}.badge.sevk-결제{background:#d3f0dc;color:#1d6b3a}.badge.sevk-기타{background:#e9ecef;color:#495057}
+.schips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wt.sch.sev th.sgh.sg0{background:#E6F1FB;color:#0C447C}.wt.sch.sev th.sgh.sg1{background:#EAF3DE;color:#27500A}.wt.sch.sev th.sgh.sg2{background:#FAEEDA;color:#633806}.wt.sch.sev th.sgh.sg3{background:#EEEDFE;color:#3C3489}
+.wt.sch.sev td.sk{font-weight:400}.wt.sch.sev .vchip{display:inline-block;padding:1px 8px;border-radius:9px;font-size:12px;white-space:nowrap}
+.vchip.sevk-방문{background:#E6F1FB;color:#0C447C}.vchip.sevk-결제{background:#EAF3DE;color:#27500A}.vchip.sevk-기타{background:#EFEFEF;color:#444}
+.wt.sch.sev td.vreg,.wt.sch.sev td.stm{color:#6b7280}.wt.sch.sev td.snm{font-weight:600}
+.wt.sch.sev td.sres{background:transparent!important;font-weight:600}.wt.sch.sev td.sres.ok{color:#3B6D11}.wt.sch.sev td.sres.hold{color:#B26A00}.wt.sch.sev td.sres.no{color:#878787;font-weight:400}
+.wt.sch.sev td.vplus{color:#c3c9d1!important;text-align:center}.wt.sch.sev tr.stoday:not(.shol) td.sres{background:#FFFBEA!important}.wt.sch.sev td.se:hover{background:#f3f7fd}
+.wt.sch.sev tr.stoday:not(.shol) td:not(.sday){background:#FFFBEA}.lvis{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fafbfd}.lvis .m-it{width:100%}.schtab{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}.schtab button{border:0;background:var(--panel,#fff);padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;color:#495057}.schtab button+button{border-left:1px solid var(--line)}.schtab button.on{background:#1f5fae;color:#fff;font-weight:600}.wt.sch td.k-sev-방문{background:#d9e8fb;color:#0c447c}.wt.sch td.k-sev-결제{background:#d3f0dc;color:#1d6b3a}.wt.sch td.k-sev-기타{background:#e9ecef;color:#495057}.badge.sevk-방문{background:#d9e8fb;color:#0c447c}.badge.sevk-결제{background:#d3f0dc;color:#1d6b3a}.badge.sevk-기타{background:#e9ecef;color:#495057}
 @media (max-width:760px){.schips{flex-basis:100%}}
 .sklg tr.lgsub td{background:#eef1f5}.sklg tr.lgopen td{background:#fafbfc}
 #cfmMsg{white-space:pre-line}
@@ -2628,9 +2635,9 @@ function renderSalesSched(){if(!ui.sm)ui.sm=thisMonth();const [st0,en0]=monthRan
   const ev=sevs.filter(e=>e.day>=st0&&e.day<en0);const mn=notes.filter(n=>n.day>=st0&&n.day<en0&&!n.user_id);
   const entries=(g,d)=>ev.filter(e=>e.user_id===g.id&&e.day===d).sort(sevSort);
   const resCls=r=>r==="완료"||r==="계약"?"ok":r==="취소"?"no":r==="보류"?"hold":"";
-  const cell5=(g,d,e)=>{if(!e)return `<td class="se gs" data-vadd="${g.id}|${d}"></td>`+`<td class="se" data-vadd="${g.id}|${d}"></td>`.repeat(4);
+  const cell5=(g,d,e)=>{if(!e)return `<td class="se gs" data-vadd="${g.id}|${d}"></td>`+`<td class="se" data-vadd="${g.id}|${d}"></td>`.repeat(2)+`<td class="se vplus" data-vadd="${g.id}|${d}">+</td><td class="se" data-vadd="${g.id}|${d}"></td>`;
     const c=e.customer_id&&custById(e.customer_id);const nm=e.biz_name||(c&&c.name)||"";
-    return `<td class="sk gs k-sev-${["방문","결제"].includes(e.kind)?e.kind:"기타"}" data-vev="${e.id}">${esc(e.kind)}</td><td data-vev="${e.id}">${esc(schRegion(e.address||(c&&c.address)||""))}</td><td class="stm" data-vev="${e.id}">${esc(e.time_text||"")}</td><td class="snm" data-vev="${e.id}" title="${esc([nm,e.memo].filter(Boolean).join(" · "))}">${esc(nm)}</td><td class="sres ${resCls(e.result)}" data-vev="${e.id}">${esc(e.result||"")}</td>`};
+    return `<td class="sk gs" data-vev="${e.id}"><span class="vchip sevk-${["방문","결제"].includes(e.kind)?e.kind:"기타"}">${esc(e.kind)}</span></td><td class="vreg" data-vev="${e.id}">${esc(schRegion(e.address||(c&&c.address)||""))}</td><td class="stm" data-vev="${e.id}">${esc(e.time_text||"")}</td><td class="snm" data-vev="${e.id}" title="${esc([nm,e.memo].filter(Boolean).join(" · "))}">${esc(nm)}</td><td class="sres ${resCls(e.result)}" data-vev="${e.id}">${esc(e.result||"")}</td>`};
   const body=days.map(d=>{const dt=new Date(d+"T00:00:00");const wd=dt.getDay();const dn=mn.filter(n=>n.day===d);const work=dn.some(n=>/휴일근로|휴일 근로|근무/.test(n.note));const hol=!work&&(wd===0||wd===6||!!KHOL[d]||dn.some(n=>/휴일|공휴|휴무/.test(n.note)));
     const per=groups.map(g=>entries(g,d));const n0=Math.max(0,...per.map(a=>a.length));const R=Math.max(1,n0+(n0>0||!hol?1:0));const cls=`${hol?"shol":work?"swork":""} ${d===td?"stoday":""}`;
     let h="";for(let r=0;r<R;r++){h+=`<tr class="${cls} ${r===0?"sfirst":""}">${r===0?`<td class="sday sf1" rowspan="${R}">${dt.getDate()}일</td><td class="sday sf2" rowspan="${R}">${WDAY[wd]}</td><td class="sref sf3" rowspan="${R}" ${off?`data-sref="${d}"`:""}>${[KHOL[d]&&!dn.some(n=>n.note.includes(KHOL[d]))?`<span class="khol">${esc(KHOL[d])}</span>`:"",...dn.map(n=>esc(n.note))].filter(Boolean).join("<br>")}</td>`:""}${groups.map((g,i)=>cell5(g,d,per[i][r])).join("")}</tr>`}
