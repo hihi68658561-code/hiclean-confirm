@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221030248">
+<meta name="hc-build" content="20261221042049">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2556,8 +2556,8 @@ function renderSchedView0(){
     return h}).join("");
   const sub=["작업구분","지역","작업시작","작업종료","업체명(상호)","영업담당","결과"];
   view().innerHTML=`${ui.noNotes||!hasEnd()?`<div class="sec" style="max-width:none"><p class="warnbox">일정표의 작업종료 시간과 메모(연차·참조)를 쓰려면 Supabase SQL Editor에서 <b>phase1r.sql</b>을 실행해 주세요.</p></div>`:""}
-   <div class="toolbar" style="flex-wrap:wrap">${sevTabs()}<h2 style="margin:0;font-size:18px">${y}년 ${m}월 설치팀 업무일정표</h2>
-     <input id="sM" type="month" value="${esc(ui.sm)}" aria-label="기준 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.sm!==thisMonth()?`<button class="btn sm" type="button" id="sNow">이번 달</button>`:""}
+   <div class="toolbar" style="flex-wrap:wrap"><h2 style="margin:0;font-size:18px">${y}년 ${m}월 업무일정표</h2>
+     <input id="sM" type="month" value="${esc(ui.sm)}" aria-label="기준 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.sm!==thisMonth()?`<button class="btn sm" type="button" id="sNow">이번 달</button>`:""}${sevTabs()}
      <span style="flex:1"></span><div class="schips">${allGroups.map(g=>[g.id,g.name]).map(([id,n])=>`<label class="chip"><input type="checkbox" data-shide="${id}" ${hid.has(id)?"":"checked"}>${esc(n)}</label>`).join("")}</div></div>
    <p class="mapt" style="margin:6px 0 6px;padding:0 20px">${off?"빈 칸을 누르면 그 날짜·기사로 작업을 접수하거나 연차 같은 메모를 넣을 수 있습니다. 참조 칸을 누르면 그날 메모(휴일근로·회사 휴무 등)를 적습니다.":"작업을 누르면 내용을 볼 수 있습니다."}</p>
    <div class="wrapx vis"><div class="wtbox"><table class="wt sch"><thead><tr><th rowspan="2" class="sf1">일자</th><th rowspan="2" class="sf2">요일</th><th rowspan="2" class="sf3">참조</th>${groups.map((g,i)=>`<th colspan="7" class="sgh gs sg${i%4}">${esc(g.name)}</th>`).join("")}</tr>
@@ -2630,8 +2630,8 @@ function renderSalesSched(){if(!ui.sm)ui.sm=thisMonth();const [st0,en0]=monthRan
     return h}).join("");
   const sub=["구분","지역","시간","업장명","결과"];
   view().innerHTML=`${ui.noSev?`<div class="sec" style="max-width:none"><p class="warnbox">영업팀 일정표를 쓰려면 Supabase에서 <b>phase1zz17.sql</b>을 실행해 주세요.</p></div>`:""}
-   <div class="toolbar" style="flex-wrap:wrap">${sevTabs()}<h2 style="margin:0;font-size:18px">${y}년 ${m}월 영업팀 업무일정표</h2>
-     <input id="sM" type="month" value="${esc(ui.sm)}" aria-label="기준 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.sm!==thisMonth()?`<button class="btn sm" type="button" id="sNow">이번 달</button>`:""}
+   <div class="toolbar" style="flex-wrap:wrap"><h2 style="margin:0;font-size:18px">${y}년 ${m}월 업무일정표</h2>
+     <input id="sM" type="month" value="${esc(ui.sm)}" aria-label="기준 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.sm!==thisMonth()?`<button class="btn sm" type="button" id="sNow">이번 달</button>`:""}${sevTabs()}
      <span style="flex:1"></span>${off?`<div class="schips">${all.map(g=>`<label class="chip"><input type="checkbox" data-vhide="${g.id}" ${hid.has(g.id)?"":"checked"}>${esc(g.name)}</label>`).join("")}</div>`:""}</div>
    <p class="mapt" style="margin:6px 0 6px;padding:0 20px">빈 칸을 누르면 그 날짜·영업자로 일정(방문·결제·기타)을 등록합니다. 일정을 누르면 수정할 수 있습니다.${off?"":" 본인 일정만 보입니다."}</p>
    <div class="wrapx vis"><div class="wtbox"><table class="wt sch sev"><thead><tr><th rowspan="2" class="sf1">일자</th><th rowspan="2" class="sf2">요일</th><th rowspan="2" class="sf3">참조</th>${groups.map((g,i)=>`<th colspan="5" class="sgh gs sg${i%4}">${esc(g.name)}</th>`).join("")}</tr>
