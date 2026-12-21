@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221071114">
+<meta name="hc-build" content="20261221071202">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -892,7 +892,7 @@ function mobMine(){const myNames=[me.name,...(((staff||[]).find(x=>x.user_id===m
 const mobTechOnly=()=>meHas("tech")&&!isOffice();
 /* 모바일 일정 한 줄: 화면이 좁아 글자를 줄임 (추가설치→추.설, 이전설치→이.설, 완료→완 …)
    이름: 사무실·관리자 = 영업담당 / 설치자 (A/S는 기사), 영업 = 설치자, A/S 기사 = 3차 담당자 */
-const MKS={addon:"추.설",move:"이.설"};const MST={완료:"완",취소:"취",보류:"보",입고수리:"입고",예정:"예정"};
+const MKS={addon:"추.설",move:"이.설"};const MST={완료:"완",취소:"취",보류:"보",입고수리:"입고",예정:"예"};
 function mobJobRow(j,showWho){const c=custById(j.customer_id);const w=whoOf(j)||"미배정";const off=isOffice();
   /* A/S 기사 계정(사무실 아님): 3차 담당자 */
   const techView=!off&&meHas("tech")&&!meHas("sales");
