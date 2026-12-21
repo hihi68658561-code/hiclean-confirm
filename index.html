@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221072221">
+<meta name="hc-build" content="20261221072432">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -961,11 +961,11 @@ function mobHome(){const td=today(),mine=mobMine(),tech=mobTechOnly();
     const al=document.getElementById("mNtAll");if(al)al.onclick=e=>{e.preventDefault();ui.view="notice";ui.ntab=lib?"lib":"nt";ui._fresh=true;render()};
     const box=document.getElementById("mNt");if(!box)return;
     if(lib){box.innerHTML=`<p class="mapt">불러오는 중…</p>`;const fs=await fetchLib();if(!document.getElementById("mNt"))return;if(al)al.hidden=fs.length<=3;
-      box.innerHTML=ui.noLib?`<p class="mapt">자료실이 아직 설치되지 않았습니다.</p>`:fs.slice(0,3).map(f=>`<button type="button" class="m-it" data-mf="${f.id}"><span>${libIcon(f)}</span><b class="m-n" style="font-weight:500">${esc(f.title||f.file_name)}</b><span class="m-t">${esc(ymd2(fmtD(f.created_at)))}</span></button>`).join("")||`<p class="mapt">올린 자료가 없습니다.</p>`;
+      box.innerHTML=ui.noLib?`<p class="mapt">자료실이 아직 설치되지 않았습니다.</p>`:fs.slice(0,3).map(f=>`<button type="button" class="m-it" data-mf="${f.id}"><span>${libIcon(f)}</span><b class="m-n" style="font-weight:500">${esc(f.title||f.file_name)}</b></button>`).join("")||`<p class="mapt">올린 자료가 없습니다.</p>`;
       box.querySelectorAll("[data-mf]").forEach(b=>b.onclick=()=>{const f=libFiles.find(x=>x.id===b.dataset.mf);if(f)libDownload(f)});return}
     let ns=[];try{ns=await fetchNotices()}catch(e){}if(!document.getElementById("mNt"))return;
     const all=ns.slice().sort((a,b)=>(b.pinned-a.pinned)||String(b.created_at).localeCompare(String(a.created_at)));if(al)al.hidden=all.length<=3;
-    box.innerHTML=all.length?all.slice(0,3).map(n=>`<button type="button" class="m-it" data-mn="${n.id}"><b class="m-n" style="font-weight:500">${n.pinned?"📌 ":""}${esc(n.title)}</b><span class="m-t">${esc(ymd2(fmtD(n.created_at)))}</span></button>`).join(""):`<p class="mapt">등록된 공지가 없습니다.</p>`;
+    box.innerHTML=all.length?all.slice(0,3).map(n=>`<button type="button" class="m-it" data-mn="${n.id}"><b class="m-n" style="font-weight:500">${n.pinned?"📌 ":""}${esc(n.title)}</b></button>`).join(""):`<p class="mapt">등록된 공지가 없습니다.</p>`;
     box.querySelectorAll("[data-mn]").forEach(b=>b.onclick=()=>{if(ui.nopen===undefined)ui.nopen=new Set();ui.nopen.add(b.dataset.mn);ui.view="notice";ui.ntab="nt";ui._fresh=true;render()})};
   view().querySelectorAll("[data-mnt]").forEach(b=>b.onclick=()=>{ui.hnt=b.dataset.mnt;mNtLoad()});mNtLoad()}
 function mobBindJobs(){view().querySelectorAll("[data-mj]").forEach(b=>b.onclick=()=>{const j=jobs.find(x=>x.id===b.dataset.mj);if(j)jobDlg(j)})}
