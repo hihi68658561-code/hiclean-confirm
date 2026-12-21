@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221042731">
+<meta name="hc-build" content="20261221043316">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2604,6 +2604,13 @@ let sevs=[];
 async function fetchSev(){try{const r=await fetchAll("sales_events");ui.noSev=false;return r}catch(e){ui.noSev=true;return[]}}
 const SEV_KIND=["방문","결제","기타"];
 const SEV_RES=["완료","계약","보류","취소"];
+/* 업장 검색 대상: 사무실(추가 역할 포함)은 고객·DB 전체, 영업은 본인 배정 고객 + 본인 DB */
+function sevPool(uid){const full=isOffice()||hasRole(me,"office");const who=full?null:me.id;const nm=staffName(who)||"";
+  const mineC=c=>!who||c.owner===who||custContracts(c.id).some(k=>k.sales3===who)||(nm&&(c.owner_name===nm));
+  const mineL=l=>!who||l.sales===who||(nm&&l.sales_name===nm);
+  const cs=(full?customers:customers.filter(mineC)).map(c=>({t:"고객",id:c.id,name:c.name,sub:[c.ceo,c.phone||c.phone2,c.address].filter(Boolean).join(" · "),address:c.address||"",q:custSearchText(c)}));
+  const ls=(leads||[]).filter(l=>!l.customer_id&&(full||mineL(l))).map(l=>({t:"DB",id:l.id,name:l.biz_name||l.contact_name||"",sub:[l.ceo,l.phone||l.contact_phone,l.address].filter(Boolean).join(" · "),address:l.address||"",q:[l.biz_name,l.ceo,l.contact_name,l.phone,l.contact_phone,l.address].join(" ")}));
+  return cs.concat(ls).filter(x=>x.name)}
 function sevSalesPeople(){const off=isOffice();if(!off)return [{id:me.id,name:me.name||""}];
   const used=new Set(sevs.map(e=>e.user_id));
   return staff.filter(s=>(s.active&&hasRole(s,"sales"))||used.has(s.user_id)).map(s=>({id:s.user_id,name:s.name}))}
@@ -2623,7 +2630,7 @@ function renderSalesSched(){if(!ui.sm)ui.sm=thisMonth();const [st0,en0]=monthRan
   const resCls=r=>r==="완료"||r==="계약"?"ok":r==="취소"?"no":r==="보류"?"hold":"";
   const cell5=(g,d,e)=>{if(!e)return `<td class="se gs" data-vadd="${g.id}|${d}"></td>`+`<td class="se" data-vadd="${g.id}|${d}"></td>`.repeat(4);
     const c=e.customer_id&&custById(e.customer_id);const nm=e.biz_name||(c&&c.name)||"";
-    return `<td class="sk gs k-sev-${esc(e.kind)}" data-vev="${e.id}">${esc(e.kind)}</td><td data-vev="${e.id}">${esc(schRegion(e.address||(c&&c.address)||""))}</td><td class="stm" data-vev="${e.id}">${esc(e.time_text||"")}</td><td class="snm" data-vev="${e.id}" title="${esc([nm,e.memo].filter(Boolean).join(" · "))}">${esc(nm)}</td><td class="sres ${resCls(e.result)}" data-vev="${e.id}">${esc(e.result||"")}</td>`};
+    return `<td class="sk gs k-sev-${["방문","결제"].includes(e.kind)?e.kind:"기타"}" data-vev="${e.id}">${esc(e.kind)}</td><td data-vev="${e.id}">${esc(schRegion(e.address||(c&&c.address)||""))}</td><td class="stm" data-vev="${e.id}">${esc(e.time_text||"")}</td><td class="snm" data-vev="${e.id}" title="${esc([nm,e.memo].filter(Boolean).join(" · "))}">${esc(nm)}</td><td class="sres ${resCls(e.result)}" data-vev="${e.id}">${esc(e.result||"")}</td>`};
   const body=days.map(d=>{const dt=new Date(d+"T00:00:00");const wd=dt.getDay();const dn=mn.filter(n=>n.day===d);const work=dn.some(n=>/휴일근로|휴일 근로|근무/.test(n.note));const hol=!work&&(wd===0||wd===6||!!KHOL[d]||dn.some(n=>/휴일|공휴|휴무/.test(n.note)));
     const per=groups.map(g=>entries(g,d));const n0=Math.max(0,...per.map(a=>a.length));const R=Math.max(1,n0+(n0>0||!hol?1:0));const cls=`${hol?"shol":work?"swork":""} ${d===td?"stoday":""}`;
     let h="";for(let r=0;r<R;r++){h+=`<tr class="${cls} ${r===0?"sfirst":""}">${r===0?`<td class="sday sf1" rowspan="${R}">${dt.getDate()}일</td><td class="sday sf2" rowspan="${R}">${WDAY[wd]}</td><td class="sref sf3" rowspan="${R}" ${off?`data-sref="${d}"`:""}>${[KHOL[d]&&!dn.some(n=>n.note.includes(KHOL[d]))?`<span class="khol">${esc(KHOL[d])}</span>`:"",...dn.map(n=>esc(n.note))].filter(Boolean).join("<br>")}</td>`:""}${groups.map((g,i)=>cell5(g,d,per[i][r])).join("")}</tr>`}
@@ -2655,20 +2662,25 @@ function sevDlg(e,pre){const isNew=!e;pre=pre||{};const v=e||Object.assign({day:
   if(ui.noSev)return toast("영업팀 일정표를 쓰려면 Supabase에서 phase1zz17.sql을 실행해 주세요");
   const nm=staffName(v.user_id)||"";
   openDlg((isNew?"영업 일정 등록":"영업 일정")+" · "+esc(`${md(v.day)} (${wday(v.day)})${nm?" · "+nm:""}`),`<div id="vf" style="display:grid;gap:10px">
-    <div class="g3">${inp("day","날짜",v.day,"date",ro)}${inp("time_text","시간 (예: 14:00, 오전)",v.time_text,"text",ro)}${sel("kind","구분",SEV_KIND.map(k=>[k,k]),v.kind,ro)}</div>
-    <div class="g3"><div style="grid-column:span 2">${inp("biz_name","업장명 (고객 이름을 적으면 주소를 채웁니다)",v.biz_name||((v.customer_id&&custById(v.customer_id))||{}).name||"","text",ro,'list="vcust" autocomplete="off"')}</div>
+    <div class="g3">${inp("day","날짜",v.day,"date",ro)}${inp("time_text","시간 (예: 14:00, 오전)",v.time_text,"text",ro)}${(()=>{const std=["방문","결제"].includes(v.kind);return `<div>${sel("kind","구분",SEV_KIND.map(k=>[k,k]),std?v.kind:"기타",ro)}<input name="kind_etc" type="text" placeholder="기타 내용 직접 입력 (예: 교육)" value="${esc(std||v.kind==="기타"?"":v.kind)}" ${ro?"readonly":""} style="margin-top:6px;${std?"display:none":""}"></div>`})()}</div>
+    <div class="g3"><div style="grid-column:span 2;position:relative">${inp("biz_name","업장명 (검색 or 직접입력)",v.biz_name||((v.customer_id&&custById(v.customer_id))||{}).name||"","text",ro,'autocomplete="off" placeholder="업장명·대표자·전화번호·주소로 검색"')}<input type="hidden" name="customer_id" value="${esc(v.customer_id||"")}"><div id="vRes" class="pickres" style="position:absolute;left:0;right:0;z-index:5;background:var(--panel,#fff);box-shadow:0 6px 18px rgba(0,0,0,.12);border-radius:8px"></div></div>
       ${off?sel("user_id","영업자",ppl.map(p=>[p.id,p.name]),v.user_id,ro):`<input type="hidden" name="user_id" value="${esc(v.user_id)}">${inp("_who","영업자",nm,"text",true)}`}</div>
-    <datalist id="vcust">${customers.slice(0,4000).map(c=>`<option value="${esc(c.name)}">`).join("")}</datalist>
     ${inp("address","주소",v.address,"text",ro)}
     <div class="g3">${sel("result","결과",[["",""],...SEV_RES.map(k=>[k,k])],v.result,ro)}<div style="grid-column:span 2">${inp("memo","메모",v.memo,"text",ro)}</div></div></div>`,
     ro?[["닫기"]]:[["취소"],...(isNew?[]:[["삭제","danger",async()=>{if(!(await askConfirm("이 일정을 삭제할까요?")))return true;const {error}=await sb.from("sales_events").delete().eq("id",e.id);if(error)return toast("삭제하지 못했습니다: "+error.message);toast("삭제했습니다");await reload(["sev"],true);render()}]]),
      ["저장","pri",async()=>{const f=fdata("vf");const biz=(f.get("biz_name")||"").trim();const day=f.get("day");if(!day){toast("날짜를 입력하세요");return true}
-       if(!biz&&f.get("kind")!=="기타"){toast("업장명을 입력하세요");return true}
-       const c=customers.find(x=>x.name===biz);
-       const row={day,user_id:f.get("user_id")||me.id,kind:f.get("kind")||"방문",time_text:(f.get("time_text")||"").trim(),biz_name:biz,address:(f.get("address")||"").trim()||(c&&c.address)||"",customer_id:c?c.id:null,result:f.get("result")||"",memo:(f.get("memo")||"").trim(),updated_at:new Date().toISOString()};
+       let kind=f.get("kind")||"방문";if(kind==="기타")kind=(f.get("kind_etc")||"").trim()||"기타";
+       if(!biz&&["방문","결제"].includes(kind)){toast("업장명을 입력하세요");return true}
+       const c=custById(f.get("customer_id")||"")||customers.find(x=>x.name===biz);
+       const row={day,user_id:f.get("user_id")||me.id,kind,time_text:(f.get("time_text")||"").trim(),biz_name:biz,address:(f.get("address")||"").trim()||(c&&c.address)||"",customer_id:c?c.id:null,result:f.get("result")||"",memo:(f.get("memo")||"").trim(),updated_at:new Date().toISOString()};
        const {error}=isNew?await sb.from("sales_events").insert(row):await sb.from("sales_events").update(row).eq("id",e.id);
        if(error){toast("저장하지 못했습니다: "+error.message);return true}toast("저장했습니다");await reload(["sev"],true);render()}]]);
-  if(!ro){const b=document.querySelector('#vf [name="biz_name"]'),a=document.querySelector('#vf [name="address"]');if(b&&a)b.addEventListener("change",()=>{const c=customers.find(x=>x.name===b.value.trim());if(c&&!a.value.trim())a.value=c.address||""})}}
+  if(!ro){const q=s=>document.querySelector('#vf [name="'+s+'"]');const b=q("biz_name"),a=q("address"),cid=q("customer_id"),R=document.getElementById("vRes"),ks=q("kind"),ke=q("kind_etc"),us=q("user_id");
+    ks.addEventListener("change",()=>{ke.style.display=ks.value==="기타"?"":"none";if(ks.value==="기타")ke.focus()});
+    const show=()=>{const t=nk(b.value);if(!t){R.innerHTML="";return}const pool=sevPool(us&&us.tagName==="SELECT"?us.value:null);const hit=pool.filter(x=>nk(x.q).includes(t)).slice(0,20);
+      R.innerHTML=hit.map((x,i)=>`<button type="button" data-vi="${i}"><b>${esc(x.name)} <span class="tag" style="font-weight:400">${x.t}</span></b><small class="mapt">${esc(x.sub)}</small></button>`).join("")||`<p class="mapt" style="margin:4px 8px">찾는 업장이 없으면 그대로 직접 입력하세요.</p>`;
+      R.querySelectorAll("[data-vi]").forEach(el=>el.onmousedown=ev=>{ev.preventDefault();const x=hit[+el.dataset.vi];b.value=x.name;a.value=x.address||a.value;cid.value=x.t==="고객"?x.id:"";R.innerHTML=""})};
+    b.addEventListener("input",()=>{cid.value="";show()});b.addEventListener("focus",show);b.addEventListener("blur",()=>setTimeout(()=>{R.innerHTML=""},150))}}
 /* 모바일: 영업팀 일정 (날짜별 목록) */
 function mobSalesSched(){const td=today();if(!ui.mvd)ui.mvd=td;const d=ui.mvd;const W=["일","월","화","수","목","금","토"];const wd=x=>new Date(x+"T00:00:00").getDay();
   const mon=addDays(d,-((wd(d)+6)%7));const days=[];for(let i=0;i<7;i++)days.push(addDays(mon,i));const off=isOffice();
@@ -2678,7 +2690,7 @@ function mobSalesSched(){const td=today();if(!ui.mvd)ui.mvd=td;const d=ui.mvd;co
   const week=`<section class="m-card" style="padding:10px 8px"><h4 style="padding:0 6px">주간일정 <span class="mapt">${ymd2(days[0])} ~ ${ymd2(days[6]).slice(3)}</span></h4><div style="overflow-x:auto"><table class="mswk"><thead><tr><th></th>${groups.map(g=>`<th>${esc(short(g.name))}</th>`).join("")}</tr></thead><tbody>
     ${days.map(x=>`<tr class="${x===d?"on":""} ${x===td?"td":""}"><th data-mvx="${x}" class="${wd(x)===0||KHOL[x]?"sun":wd(x)===6?"sat":""}">${+x.slice(8)} ${W[wd(x)]}</th>${groups.map(g=>{const n=es(g,x).length;return `<td data-mvx="${x}">${n?`<b>${n}</b>`:""}</td>`}).join("")}</tr>`).join("")}</tbody></table></div></section>`;
   const daySec=groups.map(g=>{const xs=es(g,d);return `<section class="m-card"><h4>${esc(g.name)} <span class="mapt">${xs.length?xs.length+"건":"일정 없음"}</span><button type="button" class="btn sm" data-mva="${g.id}" style="margin-left:auto">＋</button></h4>
-    ${xs.map(e=>{const c=e.customer_id&&custById(e.customer_id);return `<button type="button" class="m-it" data-mve="${e.id}"><span class="m-t">${esc(e.time_text||"-")}</span><span class="badge kbadge sevk-${esc(e.kind)}">${esc(e.kind)}</span><span class="jreg">${esc(schRegion(e.address||(c&&c.address)||""))}</span><b class="m-n">${esc(e.biz_name||(c&&c.name)||"")}</b>${e.result?`<span class="${e.result==="취소"||e.result==="보류"?"m-hold":"m-ok"}">${esc(e.result)}</span>`:""}</button>`}).join("")}</section>`}).join("");
+    ${xs.map(e=>{const c=e.customer_id&&custById(e.customer_id);return `<button type="button" class="m-it" data-mve="${e.id}"><span class="m-t">${esc(e.time_text||"-")}</span><span class="badge kbadge sevk-${["방문","결제"].includes(e.kind)?e.kind:"기타"}">${esc(e.kind)}</span><span class="jreg">${esc(schRegion(e.address||(c&&c.address)||""))}</span><b class="m-n">${esc(e.biz_name||(c&&c.name)||"")}</b>${e.result?`<span class="${e.result==="취소"||e.result==="보류"?"m-hold":"m-ok"}">${esc(e.result)}</span>`:""}</button>`}).join("")}</section>`}).join("");
   view().innerHTML=`<div class="m-body"><div style="display:flex;justify-content:center;margin:4px 0 8px">${sevTabs()}</div><div class="m-mon"><button type="button" data-mvw="-7" aria-label="이전 주">‹</button><b>${+d.slice(5,7)}월 ${+d.slice(8)}일 (${W[wd(d)]})</b><button type="button" data-mvw="7" aria-label="다음 주">›</button></div>
     ${off?`<div class="m-chips m-kc">${all.map(g=>`<button type="button" class="${hid.has(g.id)?"":"on"}" data-mvh="${g.id}">${esc(g.name)}</button>`).join("")}${d!==td?`<button type="button" data-mvx="${td}">오늘</button>`:""}</div>`:d!==td?`<div class="m-chips m-kc"><button type="button" data-mvx="${td}">오늘</button></div>`:""}
     ${week}${daySec||`<p class="mapt m-more">표시할 영업자가 없습니다.</p>`}</div>`;
