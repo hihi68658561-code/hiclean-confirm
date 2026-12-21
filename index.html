@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221050912">
+<meta name="hc-build" content="20261221051244">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2635,7 +2635,7 @@ function renderSalesSched(){if(!ui.sm)ui.sm=thisMonth();const [st0,en0]=monthRan
   const ev=sevs.filter(e=>e.day>=st0&&e.day<en0);const mn=notes.filter(n=>n.day>=st0&&n.day<en0&&!n.user_id);
   const entries=(g,d)=>ev.filter(e=>e.user_id===g.id&&e.day===d).sort(sevSort);
   const resCls=r=>r==="완료"||r==="계약"?"ok":r==="취소"?"no":r==="보류"?"hold":"";
-  const cell5=(g,d,e)=>{if(!e)return `<td class="se gs" data-vadd="${g.id}|${d}"></td>`+`<td class="se" data-vadd="${g.id}|${d}"></td>`.repeat(2)+`<td class="se vplus" data-vadd="${g.id}|${d}">+</td><td class="se" data-vadd="${g.id}|${d}"></td>`;
+  const cell5=(g,d,e)=>{if(!e)return `<td class="se gs" data-vadd="${g.id}|${d}"></td>`+`<td class="se" data-vadd="${g.id}|${d}"></td>`.repeat(2)+`<td class="se vplus" data-vadd="${g.id}|${d}"></td><td class="se" data-vadd="${g.id}|${d}"></td>`;
     const c=e.customer_id&&custById(e.customer_id);const nm=e.biz_name||(c&&c.name)||"";
     return `<td class="sk gs" data-vev="${e.id}"><span class="vchip sevk-${["방문","결제"].includes(e.kind)?e.kind:"기타"}">${esc(e.kind)}</span></td><td class="vreg" data-vev="${e.id}">${esc(schRegion(e.address||(c&&c.address)||""))}</td><td class="stm" data-vev="${e.id}">${esc(e.time_text||"")}</td><td class="snm" data-vev="${e.id}" title="${esc([nm,e.memo].filter(Boolean).join(" · "))}">${esc(nm)}</td><td class="sres ${resCls(e.result)}" data-vev="${e.id}">${esc(e.result||"")}</td>`};
   const body=days.map(d=>{const dt=new Date(d+"T00:00:00");const wd=dt.getDay();const dn=mn.filter(n=>n.day===d);const work=dn.some(n=>/휴일근로|휴일 근로|근무/.test(n.note));const hol=!work&&(wd===0||wd===6||!!KHOL[d]||dn.some(n=>/휴일|공휴|휴무/.test(n.note)));
