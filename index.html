@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221051244">
+<meta name="hc-build" content="20261221060546">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -438,7 +438,7 @@ dialog .df{justify-content:center}#dlgF:has(.btn:not(.close):not(.pri))::after{c
 #jpTbl tr.pedit{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"d m" "p a" "n n" "b b"}#jpTbl tr.pedit input,#jpTbl tr.pedit select{width:100%;box-sizing:border-box}#jpTbl tr.pedit td:nth-child(6){text-align:right}
 .payin .payadd>*{min-width:0;width:100%;box-sizing:border-box}.paysum{gap:6px 14px}
 }
-.schips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.schips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hlp{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-left:6px;border-radius:50%;border:1.5px solid #8a94a6;background:#fff;color:#5f6b7a;font:700 12px/1 sans-serif;cursor:pointer;vertical-align:middle;padding:0;flex:none}.hlp:hover{background:#eef2f7;border-color:#1f5fae;color:#1f5fae}.hlppop{position:absolute;z-index:9999;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:10px 12px;font-size:13px;line-height:1.6;color:#333}
 .wt.sch.sev th.sgh.sg0{background:#E6F1FB;color:#0C447C}.wt.sch.sev th.sgh.sg1{background:#EAF3DE;color:#27500A}.wt.sch.sev th.sgh.sg2{background:#FAEEDA;color:#633806}.wt.sch.sev th.sgh.sg3{background:#EEEDFE;color:#3C3489}
 .wt.sch.sev{table-layout:fixed}.wt.sch.sev td,.wt.sch.sev th{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wt.sch.sev td.snm{min-width:0}.wt.sch.sev th.sgh{letter-spacing:4px}.wt.sch.sev td.sk{font-weight:400}.wt.sch.sev .vchip{display:inline-block;padding:1px 8px;border-radius:9px;font-size:12px;white-space:nowrap}
 .vchip.sevk-방문{background:#E6F1FB;color:#0C447C}.vchip.sevk-결제{background:#EAF3DE;color:#27500A}.vchip.sevk-기타{background:#EFEFEF;color:#444}
@@ -1173,7 +1173,7 @@ async function mobStock(){if(!stkUnits)view().innerHTML=`<p class="mapt" style="
     if(!ui.mwk||!["out","mout","in"].includes(ui.mwk))ui.mwk="mout";const L={out:outs,mout:mOut,in:ins.slice().sort((a,b)=>String(b.move_date||"").localeCompare(String(a.move_date||"")))}[ui.mwk];
     view().innerHTML=`<div class="m-body">${sb_("mwQ","업체명·전화·주소 찾기",ui.mwq)}${seg}
       <div class="m-sum"><button type="button" class="${""}" disabled><b>${inSum-outSum}</b>현 재고</button>${[["mout",`${m}월 출고`],["out","전체 출고"],["in","입고·조정"]].map(([k,l])=>`<button type="button" class="${ui.mwk===k?"on":""}" data-mwk="${k}"><b>${k==="mout"?S(mOut):k==="out"?outSum:inSum}</b>${l}</button>`).join("")}</div>
-      <p class="mapt" style="margin:-2px 2px 8px">수압식 추가 구매 계약은 설치가 완료되면 자동으로 출고에 들어갑니다.</p><div id="mwL"></div></div><button type="button" class="m-fab" id="mwNew">＋ 입고</button>`;
+      <p class="mapt vhelp" style="margin:-2px 2px 8px">수압식 추가 구매 계약은 설치가 완료되면 자동으로 출고에 들어갑니다.</p><div id="mwL"></div></div><button type="button" class="m-fab" id="mwNew">＋ 입고</button>`;
     const q=document.getElementById("mwQ");const draw=()=>{ui.mwq=q.value;const qq=csN(q.value.trim());let arr=qq?[...outs,...ins]:L;if(qq)arr=arr.filter(x=>csN([x.site_name,x.phone,x.address,x.product,x.memo].join(" ")).includes(qq));
       document.getElementById("mwL").innerHTML=arr.slice(0,150).map((x,i)=>{const isIn=x.kind!=="출고"&&!x.auto;return `<div class="m-jc"><button type="button" class="m-jb" data-mw="${i}"><span class="h"><span class="m-t">${esc(ymd2(x.move_date)||"-")}</span><span class="m-lt ${isIn?"v":"o"}">${isIn?(x.kind==="조정"?"재고조정":"입고"):"출고"}</span><b class="m-n">${esc(isIn?(x.memo||x.product||""):x.site_name||"")}</b><b>${Number(x.qty||0)}대</b></span>
         ${isIn?"":`<span class="d m-1l">${esc([x.product,x.phone,x.auto?"계약":"직접"].filter(Boolean).join(" · "))}</span>`}</button></div>`}).join("")||`<p class="mapt m-more">${qq?"찾는 기록이 없습니다.":"기록이 없습니다."}</p>`;
@@ -2070,7 +2070,7 @@ function renderCtrView0(){
       <div class="kpis"><div class="kpi kc ${ui.ckpi==="ctr"?"on":""}" data-kpi="ctr" role="button" tabindex="0"><span>${all?"전체":"당월"} 계약</span><b>${mC.length}건 · ${won0(mC.reduce((a,k)=>a+Number(k.amount||0),0))}원</b></div>
        <div class="kpi kc ${ui.ckpi==="pay"?"on":""}" data-kpi="pay" role="button" tabindex="0"><span>${all?"전체":"당월"} 입금</span><b>${won0(mCard+mOther)}원</b><small>카드 ${won0(mCard)} · 현금+캐피탈 ${won0(mOther)}</small></div>
        <div class="kpi bad kc ${ui.ckpi==="unpaid"?"on":""}" data-kpi="unpaid" role="button" tabindex="0"><span>미수금 (미수 ${un.length}건)</span><b>${won0(unSum)}원</b></div></div>
-      <p class="mapt" style="margin:0">${all?"월마감되지 않은 계약이 기간 상관없이 모두 나옵니다.":"당월 설치한 건(설치 전이면 계약일 기준), 당월 최종결제된 건, 그리고 해결되지 않은 미수 건이 함께 나옵니다."}<br>숫자를 누르면 아래 목록이 그 건들로 바뀝니다.</p></div>
+      <p class="mapt vhelp" style="margin:0">${all?"월마감되지 않은 계약이 기간 상관없이 모두 나옵니다.":"당월 설치한 건(설치 전이면 계약일 기준), 당월 최종결제된 건, 그리고 해결되지 않은 미수 건이 함께 나옵니다."}<br>숫자를 누르면 아래 목록이 그 건들로 바뀝니다.</p></div>
      <div class="sumbox">${sumT}</div></div>
    <div class="toolbar"><input id="cQ" type="search" placeholder="업체명(상호)·대표자·전화·시리얼·담당 검색" value="${esc(ui.cq)}">
      <div class="nav" role="group"><button type="button" id="cAll" class="${ui.crow||ui.cct||ui.ckpi?"":"on"}">전체</button></div>
@@ -2359,7 +2359,7 @@ function renderAsView0(){
        <div class="kpi kc ${ui.akpi==="pay"?"on":""}" data-akpi="pay" role="button" tabindex="0"><span>당월 입금</span><b>${won0(mCard+mCash)}원</b><small>카드 ${won0(mCard)} · 현금 ${won0(mCash)}</small></div>
        <div class="kpi bad kc ${ui.akpi==="unpaid"?"on":""}" data-akpi="unpaid" role="button" tabindex="0"><span>미수금 (미수 ${un.length}건)</span><b>${won0(unSum)}원</b></div>
        <div class="kpi kc ${ui.akpi==="open"?"on":""}" data-akpi="open" role="button" tabindex="0"><span>미처리 (전체)</span><b>${op.length}건</b></div></div>
-      <p class="mapt" style="margin:0">지난달부터 남은 미처리 건이 맨 위에, 그 아래로 당월 접수한 건, 당월 처리·입금된 건, 미수 건이 나옵니다.<br>숫자를 누르면 아래 목록이 그 건들로 바뀝니다.</p></div>
+      <p class="mapt vhelp" style="margin:0">지난달부터 남은 미처리 건이 맨 위에, 그 아래로 당월 접수한 건, 당월 처리·입금된 건, 미수 건이 나옵니다.<br>숫자를 누르면 아래 목록이 그 건들로 바뀝니다.</p></div>
      <div class="sumbox">${sumT}</div><div class="sumbox">${techT}</div></div>
    <div class="toolbar"><input id="aQ" type="search" placeholder="업체명(상호)·전화·시리얼·접수내용·담당자 검색" value="${esc(ui.aq)}">
      <div class="nav" role="group"><button type="button" id="aAll" class="${label?"":"on"}">전체</button></div>
@@ -2491,7 +2491,7 @@ function mobSchedPc(){if(ui.schTeam===undefined)ui.schTeam=me.role==="sales"?"sa
   const add=(g,x)=>{if(!(off||canNewJob(null)))return;const uid=g.id;if(uid.startsWith("n:"))return jobDlg(null,null,"install",null,{visit_date:x,tech_names:uid.slice(2)});if(uid==="_out")return jobDlg(null,null,"install",null,{visit_date:x});schAdd(uid,x)};
   const week=`<section class="m-card" style="padding:10px 8px"><h4 style="padding:0 6px">주간일정 <span class="mapt">${ymd2(days[0])} ~ ${ymd2(days[6]).slice(3)}</span></h4><div style="overflow-x:auto"><table class="mswk"><thead><tr><th></th>${groups.map(g=>`<th>${esc(short(g.name))}</th>`).join("")}</tr></thead><tbody>
     ${days.map(x=>{const r=refOf(x);const hol=wd(x)===0||!!KHOL[x];return `<tr class="${x===d?"on":""} ${x===td?"td":""}"><th data-mpx="${x}" class="${hol?"sun":wd(x)===6?"sat":""}">${+x.slice(8)} ${W[wd(x)]}${r.length?`<i title="${esc(r.join(", "))}">•</i>`:""}</th>${groups.map(g=>{const c=cntOf(g,x);const lv=c.n.some(n=>LEAVE.test(n.n.note));return `<td data-mpx="${x}" data-mpg="${esc(g.id)}" class="${lv?"lv":""}">${c.j?`<b>${c.j}</b>`:lv?"휴":c.n.length?"📝":""}</td>`}).join("")}</tr>`}).join("")}</tbody></table></div>
-    <p class="mapt" style="margin:6px 6px 0">숫자 = 작업 건수 · 휴 = 연차·휴무 · 📝 = 메모 · 날짜를 누르면 아래에 그날 일정</p></section>`;
+    <p class="mapt vhelp" style="margin:6px 6px 0">숫자 = 작업 건수 · 휴 = 연차·휴무 · 📝 = 메모 · 날짜를 누르면 아래에 그날 일정</p></section>`;
   const r=refOf(d);
   const daySec=groups.filter(g=>entries(g,d).length).map(g=>{const es=entries(g,d);const nj=es.filter(z=>z.j).length;
     return `<section class="m-card" id="mpg-${esc(g.id)}"><h4>${esc(g.name)} <span class="mapt">${nj?nj+"건":"일정 없음"}</span>${off||canNewJob(null)?`<button type="button" class="btn sm" data-mpa="${esc(g.id)}" style="margin-left:auto">＋</button>`:""}</h4>
@@ -2566,7 +2566,7 @@ function renderSchedView0(){
    <div class="toolbar" style="flex-wrap:wrap"><h2 style="margin:0;font-size:18px">${y}년 ${m}월 업무일정표</h2>
      <input id="sM" type="month" value="${esc(ui.sm)}" aria-label="기준 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.sm!==thisMonth()?`<button class="btn sm" type="button" id="sNow">이번 달</button>`:""}${sevTabs()}
      <span style="flex:1"></span><div class="schips">${allGroups.map(g=>[g.id,g.name]).map(([id,n])=>`<label class="chip"><input type="checkbox" data-shide="${id}" ${hid.has(id)?"":"checked"}>${esc(n)}</label>`).join("")}</div></div>
-   <p class="mapt" style="margin:6px 0 6px;padding:0 20px">${off?"빈 칸을 누르면 그 날짜·기사로 작업을 접수하거나 연차 같은 메모를 넣을 수 있습니다. 참조 칸을 누르면 그날 메모(휴일근로·회사 휴무 등)를 적습니다.":"작업을 누르면 내용을 볼 수 있습니다."}</p>
+   <p class="mapt vhelp" style="margin:6px 0 6px;padding:0 20px">${off?"빈 칸을 누르면 그 날짜·기사로 작업을 접수하거나 연차 같은 메모를 넣을 수 있습니다. 참조 칸을 누르면 그날 메모(휴일근로·회사 휴무 등)를 적습니다.":"작업을 누르면 내용을 볼 수 있습니다."}</p>
    <div class="wrapx vis"><div class="wtbox"><table class="wt sch"><thead><tr><th rowspan="2" class="sf1">일자</th><th rowspan="2" class="sf2">요일</th><th rowspan="2" class="sf3">참조</th>${groups.map((g,i)=>`<th colspan="7" class="sgh gs sg${i%4}">${esc(g.name)}</th>`).join("")}</tr>
      <tr>${groups.map(()=>sub.map((s,i)=>`<th class="${i===2||i===3?"stm":""} ${i===0?"gs":""}">${s}</th>`).join("")).join("")}</tr></thead><tbody>${body}</tbody></table></div></div>
    ${groups.length?"":`<p class="mapt">표시할 기사가 없습니다. ‘직원’ 화면에서 기사를 등록하세요.</p>`}`;
@@ -2647,7 +2647,7 @@ function renderSalesSched(){if(!ui.sm)ui.sm=thisMonth();const [st0,en0]=monthRan
    <div class="toolbar" style="flex-wrap:wrap"><h2 style="margin:0;font-size:18px">${y}년 ${m}월 업무일정표</h2>
      <input id="sM" type="month" value="${esc(ui.sm)}" aria-label="기준 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.sm!==thisMonth()?`<button class="btn sm" type="button" id="sNow">이번 달</button>`:""}${sevTabs()}
      <span style="flex:1"></span>${off?`<div class="schips">${all.map(g=>`<label class="chip"><input type="checkbox" data-vhide="${g.id}" ${hid.has(g.id)?"":"checked"}>${esc(g.name)}</label>`).join("")}</div>`:""}</div>
-   <p class="mapt" style="margin:6px 0 6px;padding:0 20px">빈 칸을 누르면 그 날짜·영업자로 일정(방문·결제·기타)을 등록합니다. 일정을 누르면 수정할 수 있습니다.${off?"":" 본인 일정만 보입니다."}</p>
+   <p class="mapt vhelp" style="margin:6px 0 6px;padding:0 20px">빈 칸을 누르면 그 날짜·영업자로 일정(방문·결제·기타)을 등록합니다. 일정을 누르면 수정할 수 있습니다.${off?"":" 본인 일정만 보입니다."}</p>
    <div class="wrapx vis"><div class="wtbox"><table class="wt sch sev" style="width:${48+40+110+groups.length*(66+58+58+180+56)}px"><colgroup><col style="width:48px"><col style="width:40px"><col style="width:110px">${groups.map(()=>`<col style="width:66px"><col style="width:58px"><col style="width:58px"><col style="width:180px"><col style="width:56px">`).join("")}</colgroup><thead><tr><th rowspan="2" class="sf1">일자</th><th rowspan="2" class="sf2">요일</th><th rowspan="2" class="sf3">참조</th>${groups.map((g,i)=>`<th colspan="5" class="sgh gs sg${i%4}">${esc(g.name)}</th>`).join("")}</tr>
      <tr>${groups.map(()=>sub.map((s,i)=>`<th class="${i===2?"stm":""} ${i===0?"gs":""}">${s}</th>`).join("")).join("")}</tr></thead><tbody>${body}</tbody></table></div></div>
    ${groups.length?"":`<p class="mapt" style="padding:0 20px">표시할 영업자가 없습니다. ‘직원’ 화면에서 영업 역할(또는 추가 역할 영업)을 가진 직원이 있어야 합니다.</p>`}`;
@@ -2864,7 +2864,7 @@ function renderLeadView0(){
        <div class="kpi kc ${ui.lkpi==="ord"?"on":""}" data-lkpi="ord" role="button" tabindex="0"><span>계약(오더)</span><b>${ord.length}건</b><small>전환율 ${conv}%</small></div>
        <div class="kpi bad kc ${ui.lkpi==="due"?"on":""}" data-lkpi="due" role="button" tabindex="0"><span>연락할 건 (오늘까지)</span><b>${due.length}건</b></div>
        <div class="kpi kc ${ui.lkpi==="care"?"on":""}" data-lkpi="care" role="button" tabindex="0"><span>관리 중 (전체)</span><b>${care.length}건</b></div></div>
-      <p class="mapt" style="margin:0">접수일자 기준으로 그달 상담 건이 나옵니다. ‘다음 연락일’이 오늘이거나 지난 건은 ‘연락할 건’에 모입니다.<br>숫자를 누르면 아래 목록이 그 건들로 바뀝니다.</p></div>
+      <p class="mapt vhelp" style="margin:0">접수일자 기준으로 그달 상담 건이 나옵니다. ‘다음 연락일’이 오늘이거나 지난 건은 ‘연락할 건’에 모입니다.<br>숫자를 누르면 아래 목록이 그 건들로 바뀝니다.</p></div>
      <div class="sumbox">${sumT}</div><div class="sumbox">${salT}</div><div class="sumbox">${leadAggTable(leadAgg(mon,l=>regShort(l.address)),"지역",["n","o","e","m","u"],(a,b)=>regOrder(a[0])-regOrder(b[0]),"지역별 집계")}</div></div>
    <div class="toolbar"><input id="lQ" type="search" placeholder="업장명·대표자·연락처·주소·소속·상담내용 검색" value="${esc(ui.lq)}">
      <div class="nav" role="group"><button type="button" id="lAll" class="${label||cfActive("lead")?"":"on"}" title="표·카드·열 필터를 모두 풀고 전체를 봅니다">전체</button></div><span class="mapt">${label?esc(label)+" · ":""}${list.length}건</span>
@@ -3148,7 +3148,7 @@ case"next":return (x.cs&&x.cs.next_date)||"";case"idate":case"ym":return x.idate
        <div class="kpi bad kc ${ui.rkpi==="broke"?"on":""}" data-rkpi="broke" role="button" tabindex="0"><span>약속일 지난 건</span><b>${broke.length}건</b></div></div>
       <div class="rstages">${stages.map(s=>`<button type="button" class="chip ${ui.rstage===s.s?"on":""}" data-rst="${esc(s.s)}"><span class="tag rs-${esc(s.s)}">${esc(s.s)}</span> ${s.n}건</button>`).join("")}</div>
       <div class="ageb">${ages.map(a=>`<button type="button" class="agerow ${ui.rage===a.k?"on":""}" data-age="${a.k}"><span>${a.l}</span><span class="agebar"><i style="width:${Math.round(a.amt*100/maxA)}%" class="${a.k}"></i></span><span class="num">${won0(a.amt)}</span><small class="mapt">${a.n}건</small></button>`).join("")}</div>
-      <p class="mapt" style="margin:0">채권연령은 설치일 기준입니다(설치 전이면 계약일). 당월 설치는 ‘당월매출’, 약속일이 1일 지나면 ‘관리’로 자동 표시됩니다. 불량·법적조치 등은 직접 지정하세요. 미수금이 0원이 되면 회수완료가 됩니다.</p></div>
+      <p class="mapt vhelp" style="margin:0">채권연령은 설치일 기준입니다(설치 전이면 계약일). 당월 설치는 ‘당월매출’, 약속일이 1일 지나면 ‘관리’로 자동 표시됩니다. 불량·법적조치 등은 직접 지정하세요. 미수금이 0원이 되면 회수완료가 됩니다.</p></div>
      <div class="sumbox">${ownT}</div></div>
    <div class="toolbar"><input id="rQ" type="search" placeholder="업체명(상호)·담당자·진행단계·전화·관리이력 검색" value="${esc(ui.rq)}">
      <div class="nav" role="group"><button type="button" id="rAll" class="${label?"":"on"}">전체</button></div><span class="mapt">${label?esc(label)+" · ":""}${list.length}건</span>
@@ -4112,7 +4112,7 @@ function renderSinkStock(){const st=skStockItems();const live=st.filter(x=>x.rem
        ${L.rows.map(r=>r.sub?`<tr class="lgsub"><td></td><td style="text-align:center"><b>${esc(r.mon.replace("-","/"))} 계</b></td><td></td><td class="num"><b>${n2(r.inq)}</b></td><td class="num"><b>${n2(r.outq)}</b></td><td class="num"><b>${Number(r.bal).toLocaleString("ko-KR")}</b></td></tr>`
          :`<tr data-sko="${r.o.id}"><td><a href="#" onclick="return false" style="color:var(--accent)">${esc(r.d.replace(/-/g,"/"))}</a></td><td>${esc(r.who)}</td><td class="wrap">${r.plan?`<span class="tag sk-신규접수">출고예정</span> `:""}${esc(r.memo.replace(/^출고예정( · )?/,""))}</td><td class="num">${n2(r.inq)}</td><td class="num">${n2(r.outq)}</td><td class="num">${Number(r.bal).toLocaleString("ko-KR")}</td></tr>`).join("")}
        ${L.rows.length?`<tr class="lgsub"><td></td><td style="text-align:center"><b>기간 합계</b></td><td></td><td class="num"><b>${n2(L.tin)}</b></td><td class="num"><b>${n2(L.tout)}</b></td><td class="num"><b>${Number(L.bal).toLocaleString("ko-KR")}</b></td></tr>`:`<tr><td colspan="6" class="mapt">이 기간에 입고·출고가 없습니다.</td></tr>`}</tbody></table></div>
-      <p class="mapt" style="margin:8px 0 0">일자를 누르면 그 발주서가 열립니다. 출고는 고객 발주의 출고일자 기준이고, 아직 출고 전이면 발주일자로 ‘출고예정’이라고 표시합니다. ‘품명 및 규격’ 글자가 같은 것끼리 한 품목으로 묶습니다.</p>`})()}</div>`;
+      <p class="mapt vhelp" style="margin:8px 0 0">일자를 누르면 그 발주서가 열립니다. 출고는 고객 발주의 출고일자 기준이고, 아직 출고 전이면 발주일자로 ‘출고예정’이라고 표시합니다. ‘품명 및 규격’ 글자가 같은 것끼리 한 품목으로 묶습니다.</p>`})()}</div>`;
   bindSkTabs();
   /* 품목별 현황·재고 목록·입고예정·출고대기·재고 사용 내역을 위쪽 탭으로 (아래로 길게 쌓이지 않게) */
   {const sec=view().querySelector(".sec");const panes=[];let cur=null;[...sec.children].forEach(el=>{if(el.matches("h3.ksec")){cur={t:el.textContent.replace(/\s*\(.*\)\s*$/,""),box:document.createElement("div")};cur.box.className="skpane";panes.push(cur);el.remove();sec.appendChild(cur.box)}else if(cur)cur.box.appendChild(el)});
@@ -4202,7 +4202,7 @@ function renderSinkBase(){const m=skMap||{};if(!ui.skb)ui.skb=Object.entries(m).
   const emptyN=(skPList||[]).filter(r=>Number(r.price||0)>0&&!Number(r.deduct||0)&&skBaseDeduct(Number(r.price))).length;
   view().innerHTML=`<div class="toolbar" style="padding:16px 20px 0;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">싱크대 발주</h2>${skTabs()}<span style="flex:1"></span>
      <button class="btn" type="button" id="skbMake" title="지금 단가표에서 입고가별로 가장 많이 쓴 출고가로 채웁니다">단가표에서 만들기</button><button class="btn" type="button" id="skbApply" ${emptyN?"":"disabled"}>단가표 빈 출고가 채우기 (${emptyN})</button></div>
-   <p class="mapt" style="margin:6px 20px 0">입고가마다 출고가(공제가)를 정해 두면, 단가표·발주서에서 <b>출고가가 비어 있을 때</b> 이 금액이 자동으로 들어갑니다. 이미 적힌 출고가는 바꾸지 않습니다.</p>
+   <p class="mapt vhelp" style="margin:6px 20px 0">입고가마다 출고가(공제가)를 정해 두면, 단가표·발주서에서 <b>출고가가 비어 있을 때</b> 이 금액이 자동으로 들어갑니다. 이미 적힌 출고가는 바꾸지 않습니다.</p>
    <div class="toolbar"><button class="btn" type="button" id="skbAdd">+ 줄 추가</button><span class="mapt">${rows.length}줄</span><span style="flex:1"></span><button class="btn pri" type="button" id="skbSave">저장</button></div>
    <div class="wrapx vis" style="padding-top:6px"><div class="wtbox" style="width:fit-content"><table class="wt skb"><thead><tr><th>입고가</th><th>출고가(공제가)</th><th>차액</th><th></th></tr></thead><tbody>
    ${rows.map((r,i)=>`<tr data-i="${i}"><td><input data-f="p" inputmode="numeric" value="${r.p||""}" style="width:120px;text-align:right"></td><td><input data-f="d" inputmode="numeric" value="${r.d||""}" style="width:120px;text-align:right"></td><td class="num skbdiff">${r.p&&r.d?won0(r.d-r.p):""}</td><td><button type="button" class="btn sm danger" data-del="${i}">삭제</button></td></tr>`).join("")||`<tr><td colspan="4" class="mapt">기준가격이 없습니다. ‘단가표에서 만들기’나 ‘+ 줄 추가’로 넣으세요.</td></tr>`}</tbody></table></div></div>`;
@@ -4231,7 +4231,7 @@ function renderSinkPrice(){const rows=skPList||[];if(ui.skpq===undefined)ui.skpq
      <button class="btn" type="button" id="spImp2">단가표 엑셀 업로드</button><input type="file" id="spImp2In" accept=".xlsx,.xls" hidden><button class="btn" type="button" id="spImp">구매내역 엑셀로 단가표 만들기</button><input type="file" id="spImpIn" accept=".xlsx,.xls" hidden><button class="btn" type="button" id="spApply">단가 없는 발주에 적용</button></div>
    ${ui.noSkPrice?`<div class="sec"><p class="warnbox">단가표를 쓰려면 Supabase SQL Editor에서 <b>phase1zh.sql</b>을 실행해 주세요.</p></div>`:""}
    <div class="toolbar" style="flex-wrap:wrap"><input id="spQ" type="search" placeholder="품명·옵션 검색" value="${esc(ui.skpq)}"><span class="mapt">${list.length}줄</span><span style="flex:1"></span><label class="chip"><input type="checkbox" id="spAll">전체 선택</label><button class="btn danger" type="button" id="spDelSel" disabled>선택 삭제 (0)</button><button class="btn" type="button" id="spAdd">+ 줄 추가</button><button class="btn pri" type="button" id="spSave">저장</button></div>
-   <p class="mapt" style="margin:0 20px">품명에 나인주방 품목명을 그대로 적은 줄(예: S/1조/대배수구/좌우전30/500*700*830)은 품목명이 같거나 종류·옵션·크기가 같은 발주에 먼저 쓰입니다. 없으면 품명·옵션·‘W 이하’로 찾습니다. 입고가 = 발주 단가, 출고가 = 담당자 공제가.</p>
+   <p class="mapt vhelp" style="margin:0 20px">품명에 나인주방 품목명을 그대로 적은 줄(예: S/1조/대배수구/좌우전30/500*700*830)은 품목명이 같거나 종류·옵션·크기가 같은 발주에 먼저 쓰입니다. 없으면 품명·옵션·‘W 이하’로 찾습니다. 입고가 = 발주 단가, 출고가 = 담당자 공제가.</p>
    ${dl("spN",SK_NAMES)}${dl("spO1",SK_OPT1)}${dl("spO2",SK_OPT2)}
    <div class="wrapx vis" style="padding-top:6px"><div class="wtbox"><table class="wt spl"><thead><tr><th></th><th>품명</th><th>옵션1</th><th>옵션2</th><th>W 이하</th><th>D</th><th>입고가</th><th>출고가(공제가)</th><th>차액</th><th>메모</th><th></th></tr></thead>
    <tbody>${list.map(tr).join("")||`<tr class="empty"><td colspan="11" class="mapt" data-x>단가표가 비어 있습니다. ‘+ 줄 추가’로 입력하거나, 나인주방 구매현황내역 엑셀로 만들 수 있습니다.</td></tr>`}</tbody></table></div></div>`;
@@ -4574,7 +4574,7 @@ function stockUltraHtml(){const cm=stkCtrMap();const units=stkUnits.map(u=>({u,s
   const mat=`<div class="srow"><div class="wrapx vis" style="padding-top:6px;min-width:0;max-width:100%"><div class="wtbox" style="max-height:none;width:fit-content;max-width:100%"><table class="wt sm"><thead><tr><th colspan="3">구분</th>${sizes.map(s=>`<th colspan="3" class="szs">${s}</th>`).join("")}<th rowspan="2">합계</th></tr>
       <tr><th>제품</th><th>턱</th><th>배수</th>${sizes.map(()=>STK_TY.map(t=>`<th title="${STK_TYNAME[t]}" class="${t==="A"?"szs":""}">${t}</th>`).join("")).join("")}</tr></thead><tbody>${tb}
       <tr class="stot"><th colspan="3">총계</th>${allT.map(a=>a.map((n,i)=>`<td class="num${i===0?" szs":""}">${n||""}</td>`).join("")).join("")}<td class="num"><b>${fresh.length}</b></td></tr></tbody></table></div>
-    </div>${side}</div><p class="mapt" style="margin:6px 20px 0">현황표는 새 제품 재고만 셉니다(중고 ${usedIn}대는 오른쪽 ‘중고 내역’). 숫자를 누르면 아래 목록이 그 제품으로 바뀝니다. ‘적정 재고’ 칸을 누르면 입력할 수 있습니다. 생산 필요 = 적정 재고 − 유턱(우·좌) 재고.</p>`;
+    </div>${side}</div><p class="mapt vhelp" style="margin:6px 20px 0">현황표는 새 제품 재고만 셉니다(중고 ${usedIn}대는 오른쪽 ‘중고 내역’). 숫자를 누르면 아래 목록이 그 제품으로 바뀝니다. ‘적정 재고’ 칸을 누르면 입력할 수 있습니다. 생산 필요 = 적정 재고 − 유턱(우·좌) 재고.</p>`;
   return mat+stockListHtml(units,false)}
 /* ---------- 제품(시리얼) 목록: 초음파·중고 공통 ---------- */
 const STKCF=[["y","년"],["m","월"],["d","일"],["model","품명"],["ch","채널"],["size","SIZE"],["ty","TY"],["lip","유턱"],["drain","배수"],["no","No.(시리얼)"],["qty","수량"],["odate","출고일자"],["site","설치업장"],["memo","메모"],["serial","Serial No."],["used","중고여부"],["grade","등급"]];
@@ -4730,7 +4730,7 @@ function stockWashHtml(){if(ui.wq===undefined)ui.wq="";const ins=washMoves.filte
   const inSum=ins.reduce((a,m)=>a+Number(m.qty||0),0),outs=[...auto,...manOut].sort((a,b)=>String(b.move_date||"").localeCompare(String(a.move_date||"")));const outSum=outs.reduce((a,m)=>a+Number(m.qty||0),0);
   const qq=ui.wq.trim().toLowerCase();const outL=outs.filter(m=>!qq||[m.site_name,m.phone,m.address,m.product,m.memo].join(" ").toLowerCase().includes(qq));
   return `<div class="sec" style="max-width:none;padding-bottom:0"><div class="kpis"><div class="kpi kc wstock"><span>현 재고</span><b>${inSum-outSum}대</b><small>입고·조정 ${inSum} − 출고 ${outSum}</small></div></div>
-     <p class="mapt" style="margin:6px 0 0">계약에서 ‘수압식 추가 구매 = 예’인 건은 설치가 완료되면 자동으로 출고에 들어갑니다${stkSet.wash_auto_from?` (<b>${esc(stkSet.wash_auto_from)}</b> 이후 설치분)`:""}. <button type="button" class="btn sm" id="wFrom">자동 출고 기준일</button> 현 재고가 실제와 다르면 ‘재고조정’으로 맞춰 주세요.</p></div>
+     <p class="mapt vhelp" style="margin:6px 0 0">계약에서 ‘수압식 추가 구매 = 예’인 건은 설치가 완료되면 자동으로 출고에 들어갑니다${stkSet.wash_auto_from?` (<b>${esc(stkSet.wash_auto_from)}</b> 이후 설치분)`:""}. <button type="button" class="btn sm" id="wFrom">자동 출고 기준일</button> 현 재고가 실제와 다르면 ‘재고조정’으로 맞춰 주세요.</p></div>
    <div class="toolbar" style="flex-wrap:wrap"><input id="wQ" type="search" placeholder="업체명·전화·주소 검색" value="${esc(ui.wq)}"><span style="flex:1"></span>
      <button class="btn" type="button" id="wImp">엑셀 업로드</button><input type="file" id="wImpIn" accept=".xlsx,.xls" hidden><button class="btn" type="button" data-wadd="조정">재고조정</button><button class="btn" type="button" data-wadd="출고">+ 출고 (계약 없음)</button><button class="btn pri" type="button" data-wadd="입고">+ 입고</button></div>
    <div class="wgrid"><div><h3 class="ksec" style="margin:0 0 6px">입고 <span class="mapt">${inSum}대</span></h3><div class="wtbox"><table class="wt wi"><thead><tr><th>입고일지</th><th>수량</th><th>내용</th></tr></thead><tbody>
@@ -5220,7 +5220,7 @@ function renderWorkView0(){
      ${list.length>500?`<p class="mapt">앞의 500건만 보입니다. 검색이나 구분으로 좁혀 주세요.</p>`:""}</div>`};
   view().innerHTML=`<div class="sumwrap"><div style="display:grid;gap:6px"><div style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;font-size:18px">당월 설치·A/S 전체리스트</h2>
       <input id="wM" type="month" value="${esc(ui.wm)}" aria-label="기준 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.wm!==thisMonth()?`<button class="btn sm" type="button" id="wNow">이번 달</button>`:""}</div>
-      <p class="mapt" style="margin:0">숫자를 누르면 아래 목록이 그 건들로 바뀝니다.</p></div><div class="sumbox">${sumT}</div></div>
+      <p class="mapt vhelp" style="margin:0">숫자를 누르면 아래 목록이 그 건들로 바뀝니다.</p></div><div class="sumbox">${sumT}</div></div>
     <div class="toolbar">
     <input id="jQ" type="search" placeholder="업체명(상호)·전화·주소·기사 검색" value="${esc(ui.jq)}" aria-label="검색">
     <div class="nav" role="group" aria-label="구분">${[["","전체"],...KINDS.map(k=>[k,KLABEL[k]])].map(([k,l])=>`<button type="button" data-wk="${k}" class="${ui.wkind===k?"on":""}">${l}</button>`).join("")}</div>
@@ -6010,6 +6010,22 @@ function permDlg(uid){const cur=staff.find(s=>s.user_id===uid);if(!cur)return;
       if(error){toast("저장하지 못했습니다: "+error.message+(/set_staff_perms/.test(error.message)?" · phase1zz14.sql 실행이 필요합니다":""));return true}
       cur.perms=clean;if(me&&me.id===cur.user_id)me.perms=clean;toast(`${cur.name} 님 권한을 저장했습니다`);if(ui.view==="settings"||ui.view==="staff")render()}],["닫기"]]);
   draw()}
+/* ================= 설명글 → 제목 옆 작은 ! 아이콘 =================
+   화면 안내문(p.vhelp)을 바로 앞 제목 옆 ‘!’로 옮김. 누르거나 마우스를 올리면 설명이 보임 */
+function helpify(root){(root||document).querySelectorAll("p.vhelp").forEach(p=>{if(p.closest("dialog"))return;
+  let h=null;for(let a=p.parentElement;a&&!h;a=a.parentElement){const hs=[...a.querySelectorAll("h1,h2,h3,h4")].filter(x=>x.compareDocumentPosition(p)&Node.DOCUMENT_POSITION_FOLLOWING);if(hs.length)h=hs[hs.length-1];if(a.id==="view")break}
+  if(!h)return;const html=p.innerHTML.trim();if(!html){p.remove();return}
+  const b=document.createElement("button");b.type="button";b.className="hlp";b.textContent="!";b.setAttribute("aria-label","설명 보기");b.dataset.help=html;b.title=p.textContent.replace(/\s+/g," ").trim();
+  const keep=p.querySelectorAll("button,a,input,select");if(keep.length){/* 안에 버튼이 있으면 버튼만 남김 */const w=document.createElement("div");w.style.cssText="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0";keep.forEach(x=>w.appendChild(x));p.replaceWith(w);b.dataset.help=html.replace(/<(button|a|input|select)[\s\S]*?(<\/\1>|\/?>)/g,"")}else p.remove();
+  const tgt=h.querySelector(".hlp-host")||h;tgt.appendChild(b)})}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".hlp");const old=document.getElementById("hlpPop");
+  if(!b){if(old&&!e.target.closest("#hlpPop"))old.remove();return}
+  e.preventDefault();e.stopPropagation();if(old){const same=old.dataset.for===b.dataset.help;old.remove();if(same)return}
+  const d=document.createElement("div");d.id="hlpPop";d.className="hlppop";d.dataset.for=b.dataset.help;d.innerHTML=b.dataset.help;document.body.appendChild(d);
+  const r=b.getBoundingClientRect();const w=Math.min(360,window.innerWidth-16);d.style.width=w+"px";
+  d.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.left-12))+"px";d.style.top=(r.bottom+window.scrollY+6)+"px"},true);
+window.addEventListener("scroll",()=>{const o=document.getElementById("hlpPop");if(o)o.remove()},true);
+new MutationObserver(()=>{if(document.querySelector("#view p.vhelp"))requestAnimationFrame(()=>helpify(document.getElementById("view")))}).observe(document.getElementById("view"),{childList:true,subtree:true});
 /* ================= 수정 이력 ([이력] 버튼 · 최종이력 · 전체 이력) ================= */
 let _histNext=null;function histNext(tbl,id){_histNext=id&&!ui.noHist?{tbl,id:String(id)}:null}
 const HIST_TBL={customers:"고객",contracts:"계약",payments:"계약 입금",jobs:"설치·A/S",job_payments:"A/S 입금",leads:"DB관리",sink_orders:"싱크대발주",stock_units:"재고(제품)",wash_moves:"재고(수압식)",bank_deposits:"입금확인"};
@@ -6264,7 +6280,7 @@ async function renderDepositView(){if(!bdeps)view().innerHTML=`<p class="mapt" s
       <label class="chip"><input type="radio" name="dpo" ${ui.dpold?"":"checked"} data-dpo="0">최근거래순</label><label class="chip"><input type="radio" name="dpo" ${ui.dpold?"checked":""} data-dpo="1">과거거래순</label><span style="flex:1"></span>
       <span class="mapt">기간 입금 <b>${R.length}건 · ${won0(sumR)}원</b></span></div>
     <div class="toolbar" style="padding:10px 20px 0;flex-wrap:wrap;gap:6px"><input id="dpQq" type="search" placeholder="입금자·금액·업체명 검색" value="${esc(ui.dpq||"")}" style="width:220px">${chips}<span style="flex:1"></span><button type="button" class="btn" id="dpXSel" hidden>선택 제외 (<b id="dpXN">0</b>건)</button>${bulk.length?`<button type="button" class="btn pri" id="dpBulk">추천 일괄 처리 (${bulk.length}건)</button>`:""}</div>
-    ${ui.dpst==="미확인"?`<p class="mapt" style="padding:4px 20px 0;margin:0">미확인은 기간과 상관없이 모두 보입니다.</p>`:""}
+    ${ui.dpst==="미확인"?`<p class="mapt vhelp" style="padding:4px 20px 0;margin:0">미확인은 기간과 상관없이 모두 보입니다.</p>`:""}
     <div class="wtbox" style="margin:10px 20px 20px;overflow-x:auto"><table class="wt dp"><thead><tr><th style="width:28px">${list.some(d=>d.status==="미확인")?`<input type="checkbox" id="dpAll" title="미확인 전체 선택" aria-label="미확인 전체 선택">`:""}</th><th>입금일시</th><th>계좌</th><th>입금자(적요)</th><th>내용</th><th class="num">입금액</th><th>매치상태</th><th>매치 연결</th><th></th><th>메모</th></tr></thead><tbody>
     ${list.map(d=>`<tr class="${d.status==="미확인"?"dp-new":d.status==="제외"?"dp-dim":""}"><td>${d.status==="미확인"?`<input type="checkbox" data-dpsel="${d.id}" aria-label="선택">`:""}</td><td style="white-space:nowrap">${esc(fmtDT(d.dep_at))}</td><td class="mapt">${esc(String(d.account||"").slice(-4))}</td><td><b>${esc(d.depositor||"")}</b></td><td class="mapt">${esc(d.bank||"")} 입금</td><td class="num"><b>${won0(d.amount)}</b></td><td>${stTag(d)}</td>
       <td class="wrap">${d.status==="확인"?linkTxt(d):d.status==="미확인"?sugg(d):""}</td><td style="white-space:nowrap">${d.status==="미확인"?acts(d):actsH(d)}</td><td style="white-space:nowrap"><button type="button" class="btn sm" data-dpraw="${d.id}" title="받은 문자 원문 복사">문자 복사</button> <button type="button" class="btn sm ghost" data-dpmemo="${d.id}" title="메모">✎</button> <span class="mapt">${esc(d.memo||"")}</span></td></tr>`).join("")||`<tr><td colspan="10" class="mapt">해당하는 입금이 없습니다.</td></tr>`}</tbody></table></div>`}
