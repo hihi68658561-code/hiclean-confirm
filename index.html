@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221084413">
+<meta name="hc-build" content="20261221084630">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2843,13 +2843,13 @@ document.addEventListener("click",e=>{const td=e.target.closest('table[aria-labe
   const c=["n","o","m","e"][[...tr.querySelectorAll("td")].indexOf(td)];if(!c)return;e.preventDefault();
   if(isMob()){Object.assign(ui,{mlm:thisMonth(),mlreg:{r,c},mls:"",mlq:"",view:"leads",_fresh:true});return render()}
   Object.assign(ui,{lm:thisMonth(),lall:false,lkpi:"",lrow:"",lsrc:"",lq:"",lsal:staffName(me.id)||me.name||"",lsalo:false,lreg:{r,c},view:"leads",_fresh:true});render()});
-/* DB관리 지역 표 (가로: 지역, 세로: 배정·오더·관리·미배정·종결) */
+/* DB관리 지역 표 (가로: 지역, 세로: 배정·오더·관리·미배정·종결, 맨 아래 합계 = 그 지역 DB 전체 = 배정+미배정) */
 function leadRegTable(M){const rows=[...M.entries()].sort((a,b)=>regOrder(a[0])-regOrder(b[0]));const RC=[["n","배정"],["o","오더"],["m","관리"],["u","미배정"],["e","종결"]];
   const tot={};RC.forEach(([c])=>tot[c]=rows.reduce((t,[,o])=>t+(o[c]||0),0));const v=x=>x?x:`<span class="mapt">0</span>`;
   const on=(r,c)=>ui.lreg&&ui.lreg.r===r&&ui.lreg.c===c?"on":"";
   const td=(r,c,x,b)=>`<td class="cl ${on(r,c)}" data-rr="${esc(r)}" data-rc="${c}" role="button" title="이 건만 보기">${b?`<b>${x}</b>`:v(x)}</td>`;
   return `<table class="sumt lsum2 lagg lregt" aria-label="지역별 집계"><thead><tr><th>구분</th>${rows.map(([k])=>`<th>${esc(k)}</th>`).join("")}<th>합계</th></tr></thead><tbody>
-    ${rows.length?RC.map(([c,l])=>`<tr><th>${l}</th>${rows.map(([k,o])=>td(k,c,o[c]||0)).join("")}${td("합계",c,tot[c],true)}</tr>`).join(""):`<tr><td class="mapt">접수 건이 없습니다.</td></tr>`}</tbody></table>`}
+    ${rows.length?RC.map(([c,l])=>`<tr><th>${l}</th>${rows.map(([k,o])=>td(k,c,o[c]||0)).join("")}${td("합계",c,tot[c],true)}</tr>`).join("")+`<tr class="tot"><th>합계</th>${rows.map(([k,o])=>td(k,"t",o.t||0,true)).join("")}${td("합계","t",rows.reduce((t,[,o])=>t+(o.t||0),0),true)}</tr>`:`<tr><td class="mapt">접수 건이 없습니다.</td></tr>`}</tbody></table>`}
 function leadAggTable(M,title,cols,sortFn,cap,lab,cls){const rows=[...M.entries()].sort(sortFn);const tot={n:0,o:0,m:0,e:0,u:0,t:0};rows.forEach(([,o])=>Object.keys(tot).forEach(k=>tot[k]+=o[k]));
   const L=Object.assign({n:"배정",o:"오더",m:"관리",e:"종결",u:"미배정",t:"합계"},lab||{});const v=x=>x?x:`<span class="mapt">0</span>`;
   return `<table class="${cls||"sumt salt lsum2 lagg"}" aria-label="${esc(cap||title)}"><thead><tr><th>${esc(title)}</th>${cols.map(c=>`<th>${L[c]}</th>`).join("")}</tr></thead><tbody>
