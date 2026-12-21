@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221072853">
+<meta name="hc-build" content="20261221074812">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1014,7 +1014,7 @@ function mobSched(){if(ui.schTeam===undefined||!sevCanSee())ui.schTeam=me.role==
     <div class="m-srow"><div class="m-chips"><button type="button" class="${ui.mall?"":"on"}" data-mall="0">내 일정만</button><button type="button" class="${ui.mall?"on":""}" data-mall="1">전체</button></div>${d!==td?`<button type="button" class="btn sm" data-mdx="${td}">오늘</button>`:""}</div>
     <section class="m-card"><h4>${+d.slice(5,7)}월 ${+d.slice(8)}일 (${W[wd(d)]})<span class="mapt">${list.length}건</span></h4>${list.map(j=>mobJobRow(j,ui.mall)).join("")||`<p class="mapt">잡힌 일정이 없습니다.</p>`}</section>
     ${(()=>{/* 주간일정 (기사별 건수) */const mon=addDays(d,-((wd(d)+6)%7));const ds=[];for(let i=0;i<7;i++)ds.push(addDays(mon,i));
-      const S=schData(ds[0],addDays(ds[6],1));const {groups,entries}=S;const refOf=x=>[KHOL[x],...notes.filter(n=>n.day===x&&!n.user_id).map(n=>n.note)].filter(Boolean);
+      const S=schData(ds[0],addDays(ds[6],1));const {groups,entries}=S;const refOf=x=>[KHOL[x],...notes.filter(n=>n.day===x&&!n.user_id&&!snSales(n)).map(n=>n.note)].filter(Boolean);
       const short=n=>String(n).length>3?String(n).slice(0,3):n;if(!groups.length)return me.role==="sales"&&!isOffice()?`<section class="m-card"><h4>주간일정 <span class="mapt">${ymd2(ds[0])} ~ ${ymd2(ds[6]).slice(3)}</span></h4><p class="mapt">이번 주 내 고객 설치 일정이 없습니다.</p></section>`:"";
       return `<section class="m-card" style="padding:10px 8px"><h4 style="padding:0 6px">주간일정 <span class="mapt">${ymd2(ds[0])} ~ ${ymd2(ds[6]).slice(3)}</span></h4><div style="overflow-x:auto"><table class="mswk"><thead><tr><th></th>${groups.map(g=>`<th>${esc(short(g.name))}</th>`).join("")}</tr></thead><tbody>
         ${ds.map(x=>{const r=refOf(x);const hol=wd(x)===0||!!KHOL[x];return `<tr class="${x===d?"on":""} ${x===td?"td":""}"><th data-mdx="${x}" class="${hol?"sun":wd(x)===6?"sat":""}">${+x.slice(8)} ${W[wd(x)]}${r.length?`<i title="${esc(r.join(", "))}">•</i>`:""}</th>${groups.map(g=>{const e=entries(g,x);const nj=e.filter(z=>z.j).length;const lv=e.some(z=>z.n&&LEAVE.test(z.n.note));return `<td data-mdx="${x}" class="${lv?"lv":""}">${nj?`<b>${nj}</b>`:lv?"휴":e.some(z=>z.n)?"📝":""}</td>`}).join("")}</tr>`}).join("")}</tbody></table></div>
@@ -2499,7 +2499,7 @@ function schJumpToday(){const tbl=view().querySelector(".wt.sch");if(!tbl)return
 function mobSchedPc(){if(ui.schTeam===undefined)ui.schTeam=me.role==="sales"?"sales":"install";if(!sevCanSee())ui.schTeam="install";if(ui.schTeam==="sales")return mobSalesSched();const td=today();if(!ui.mpd)ui.mpd=td;const d=ui.mpd;const W=["일","월","화","수","목","금","토"];const wd=x=>new Date(x+"T00:00:00").getDay();
   const mon=addDays(d,-((wd(d)+6)%7));const days=[];for(let i=0;i<7;i++)days.push(addDays(mon,i));
   const S=schData(days[0],addDays(days[6],1));const {groups,allGroups,entries,off,hid}=S;
-  const refOf=x=>[KHOL[x],...notes.filter(n=>n.day===x&&!n.user_id).map(n=>n.note)].filter(Boolean);
+  const refOf=x=>[KHOL[x],...notes.filter(n=>n.day===x&&!n.user_id&&!snSales(n)).map(n=>n.note)].filter(Boolean);
   const cntOf=(g,x)=>{const e=entries(g,x);return{j:e.filter(z=>z.j).length,n:e.filter(z=>z.n)}};
   const short=n=>String(n).length>3?String(n).slice(0,3):n;
   const add=(g,x)=>{if(!(off||canNewJob(null)))return;const uid=g.id;if(uid.startsWith("n:"))return jobDlg(null,null,"install",null,{visit_date:x,tech_names:uid.slice(2)});if(uid==="_out")return jobDlg(null,null,"install",null,{visit_date:x});schAdd(uid,x)};
@@ -2523,14 +2523,14 @@ function mobSchedPc(){if(ui.schTeam===undefined)ui.schTeam=me.role==="sales"?"sa
   view().querySelectorAll("[data-mph]").forEach(b=>b.onclick=()=>{const h=schHidden();const id=b.dataset.mph;if(h.has(id))h.delete(id);else h.add(id);schSetHidden(h);mobSchedPc()});
   view().querySelectorAll("[data-mpa]").forEach(b=>b.onclick=()=>{const g=groups.find(z=>z.id===b.dataset.mpa);if(g)add(g,d)});
   view().querySelectorAll("[data-mpn]").forEach(b=>b.onclick=()=>{const n=notes.find(x=>x.id===b.dataset.mpn);if(n&&off)noteDlg(n.user_id,n.day,n)});
-  const rf=view().querySelector("[data-mpr]");if(rf)rf.onclick=()=>{if(!off)return;const n=notes.find(x=>x.day===d&&!x.user_id);noteDlg(null,d,n)}}
+  const rf=view().querySelector("[data-mpr]");if(rf)rf.onclick=()=>{if(!off)return;const n=notes.find(x=>x.day===d&&!x.user_id&&!snSales(x));noteDlg(null,d,n)}}
 /* 기사별 일정표 데이터 (PC 일정표 · 모바일 일정표 같이 씀) */
 function schData(st0,en0){const inM=d=>d&&d>=st0&&d<en0;
   const mineS=j=>{const k=ctrById(j.contract_id)||custContracts(j.customer_id)[0];return (k&&k.sales3===me.id)||schSales(j)===(me.name||"\u0000")};
   const mj=jobs.filter(j=>inM(schDay(j))&&(me.role!=="sales"||((j.kind==="install"||j.kind==="addon")&&mineS(j))));
   /* 입고수리: 회수하러 갔던 날에도 ‘입고수리’로 남김 (누르면 원래 A/S 건이 열림) */
   jobs.forEach(j=>{if(j.pickup_date&&inM(j.pickup_date)&&me.role!=="sales")mj.push(Object.assign({},j,{_pk:1,status:"_pk",visit_date:j.pickup_date,visit_time:j.pickup_time||"",end_time:j.pickup_end||"",done_date:null,techs:(j.pickup_techs&&j.pickup_techs.length)?j.pickup_techs:(j.techs||[])}))});
-  const mn=notes.filter(n=>inM(n.day));
+  const mn=notes.filter(n=>inM(n.day)&&!snSales(n));
   /* 기사 계정이 없는 담당(외부업체·이름만 적힌 기사)도 이름별로 일정표를 따로 */
   const keyOfName=n=>{if(SCH_OUT.includes(n))return"_out";const s=staff.find(x=>x.name===n||(x.aliases||[]).includes(n));return s?(SCH_OUT.includes(s.name)?"_out":s.user_id):"n:"+n};
   const gk=j=>[...new Set((j.techs||[]).length?j.techs.map(id=>SCH_OUT.includes(staffName(id))?"_out":id):schNames(j).map(keyOfName))];
@@ -2602,7 +2602,7 @@ function renderSchedView0(){
   tb.onclick=e=>{const t=e.target.closest("td");if(!t)return;
     if(t.dataset.sj){const j=jobs.find(x=>x.id===t.dataset.sj);if(j)jobDlg(j,custById(j.customer_id),j.kind);return}
     if(t.dataset.snote){const n=notes.find(x=>x.id===t.dataset.snote);if(n&&off)noteDlg(n.user_id,n.day,n);return}
-    if(t.dataset.sref&&off){const n=notes.find(x=>x.day===t.dataset.sref&&!x.user_id);noteDlg(null,t.dataset.sref,n);return}
+    if(t.dataset.sref&&off){const n=notes.find(x=>x.day===t.dataset.sref&&!x.user_id&&!snSales(x));noteDlg(null,t.dataset.sref,n);return}
     if(t.dataset.sadd&&(off||canNewJob(null))){const [uid,d]=t.dataset.sadd.split("|");if(uid.startsWith("n:"))return jobDlg(null,null,"install",null,{visit_date:d,tech_names:uid.slice(2)});if(uid==="_out")return jobDlg(null,null,"install",null,{visit_date:d});schAdd(uid==="_ext"?null:uid,d)}};
 }
 function schLabel(uid,d){const s=uid&&staff.find(x=>x.user_id===uid);return `${md(d)} (${wday(d)})${s?" · "+s.name:""}`}
@@ -2610,7 +2610,9 @@ function schAdd(uid,d){const off=isOffice();
   if(!off||ui.noNotes||!uid)return jobDlg(null,null,"install",null,{visit_date:d,techs:uid?[uid]:[]});
   openDlg("일정 추가 · "+esc(schLabel(uid,d)),`<p>이 날짜·기사로 <b>작업을 접수</b>하거나, 연차 같은 <b>메모</b>를 넣을 수 있습니다.</p>`,
     [["취소"],["메모 넣기","",()=>{noteDlg(uid,d,null);return true}],["작업 접수","pri",()=>{jobDlg(null,null,"install",null,{visit_date:d,techs:[uid]});return true}]])}
-function noteDlg(uid,d,n){const isNew=!n;
+/* 참조 메모는 팀별: team="sales"는 영업팀 일정표에만, 비어 있으면 설치팀 */
+function snSales(n){return n&&n.team==="sales"}
+function noteDlg(uid,d,n,team){const isNew=!n;
   openDlg((uid?"일정 메모 · ":"참조 메모 · ")+esc(schLabel(uid,d)),`<div id="nf" style="display:grid;gap:10px">
     <div class="g3">${uid?inp("time_text","시간 (예: 오전, 14:00)",n&&n.time_text,"text"):""}<div style="grid-column:span ${uid?2:3}">${inp("note",uid?"내용 (예: 연차, 차량 배정 후 출발)":"내용 (예: 대체공휴일, 휴일근로)",n&&n.note,"text",false,`list="${uid?"nlist":"rlist"}"`)}</div></div>
     <datalist id="nlist">${["연차","반차(오전)","반차(오후)","휴무","차량 배정 후 출발","교육","사무실 대기"].map(x=>`<option value="${x}">`).join("")}</datalist>
@@ -2618,7 +2620,7 @@ function noteDlg(uid,d,n){const isNew=!n;
     ${uid?"":`<p class="mapt" style="margin:0">토·일요일과 공휴일·대체공휴일은 자동으로 회색입니다. 그날 일하면 <b>휴일근로</b>를 넣으면 평일처럼 표시됩니다. 달력에 없는 쉬는 날은 ‘휴무’나 ‘공휴일’을 넣으면 회색이 됩니다.</p>`}</div>`,
     [["취소"],...(isNew?[]:[["삭제","danger",async()=>{const {error}=await sb.from("schedule_notes").delete().eq("id",n.id);if(error)return toast("삭제하지 못했습니다: "+error.message);toast("삭제했습니다");reload(["notes"])}]]),
      ["저장","pri",async()=>{const f=fdata("nf");const note=(f.get("note")||"").trim();if(!note){toast("내용을 입력하세요");return true}
-       const row={day:d,user_id:uid||null,time_text:(f.get("time_text")||"").trim(),note};
+       const row={day:d,user_id:uid||null,time_text:(f.get("time_text")||"").trim(),note};if(isNew&&team==="sales")row.team="sales";
        const {error}=isNew?await sb.from("schedule_notes").insert(row):await sb.from("schedule_notes").update(row).eq("id",n.id);
        if(error)return toast("저장하지 못했습니다: "+error.message);toast("저장했습니다");reload(["notes"])}]]);
   setTimeout(()=>{const x=document.querySelector('#nf [name="note"]');if(x)x.focus()},30)}
@@ -2651,7 +2653,7 @@ function renderSalesSched(){if(!ui.sm)ui.sm=thisMonth();const [st0,en0]=monthRan
   const [y,m]=ui.sm.split("-").map(Number);const last=new Date(y,m,0).getDate();const td=today();
   const days=[];for(let i=1;i<=last;i++)days.push(ui.sm+"-"+String(i).padStart(2,"0"));
   const all=sevSalesPeople();const hid=sevHidden();const groups=off?all.filter(g=>!hid.has(g.id)):all;
-  const ev=sevs.filter(e=>e.day>=st0&&e.day<en0);const mn=notes.filter(n=>n.day>=st0&&n.day<en0&&!n.user_id);
+  const ev=sevs.filter(e=>e.day>=st0&&e.day<en0);const mn=notes.filter(n=>n.day>=st0&&n.day<en0&&!n.user_id&&snSales(n));
   const entries=(g,d)=>ev.filter(e=>e.user_id===g.id&&e.day===d).sort(sevSort);
   const resCls=r=>r==="완료"||r==="계약"?"ok":r==="취소"?"no":r==="보류"?"hold":"";
   const cell5=(g,d,e)=>{if(!e)return `<td class="se gs" data-vadd="${g.id}|${d}"></td>`+`<td class="se" data-vadd="${g.id}|${d}"></td>`.repeat(2)+`<td class="se vplus" data-vadd="${g.id}|${d}"></td><td class="se" data-vadd="${g.id}|${d}"></td>`;
@@ -2680,7 +2682,7 @@ function renderSalesSched(){if(!ui.sm)ui.sm=thisMonth();const [st0,en0]=monthRan
   view().querySelectorAll("[data-vhide]").forEach(x=>x.onchange=()=>{const h=sevHidden();x.checked?h.delete(x.dataset.vhide):h.add(x.dataset.vhide);sevSetHidden(h);re()});
   const tb=view().querySelector(".wt.sch tbody");if(tb)tb.onclick=e=>{const t=e.target.closest("td");if(!t)return;
     if(t.dataset.vev){const x=sevs.find(z=>z.id===t.dataset.vev);if(x)sevDlg(x);return}
-    if(t.dataset.sref&&off){const n=notes.find(x=>x.day===t.dataset.sref&&!x.user_id);noteDlg(null,t.dataset.sref,n);return}
+    if(t.dataset.sref&&off){const n=notes.find(x=>x.day===t.dataset.sref&&!x.user_id&&snSales(x));noteDlg(null,t.dataset.sref,n,"sales");return}
     if(t.dataset.vadd){const [uid,d]=t.dataset.vadd.split("|");sevDlg(null,{user_id:uid,day:d})}}}
 /* 일정표 메모 → DB 상담 이력: 연결된 상담에 {날짜, 메모} 한 줄 (일정을 고치면 같이 바뀌고, 메모를 지우거나 일정을 지우면 빠짐) */
 async function sevSyncLead(evId,leadId,day,memo,who){if(!leadId)return;const l=leads.find(x=>x.id===leadId);if(!l)return;
