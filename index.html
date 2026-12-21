@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221024603">
+<meta name="hc-build" content="20261221030248">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -438,7 +438,7 @@ dialog .df{justify-content:center}#dlgF:has(.btn:not(.close):not(.pri))::after{c
 #jpTbl tr.pedit{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"d m" "p a" "n n" "b b"}#jpTbl tr.pedit input,#jpTbl tr.pedit select{width:100%;box-sizing:border-box}#jpTbl tr.pedit td:nth-child(6){text-align:right}
 .payin .payadd>*{min-width:0;width:100%;box-sizing:border-box}.paysum{gap:6px 14px}
 }
-.schips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.schips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.schtab{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}.schtab button{border:0;background:var(--panel,#fff);padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;color:#495057}.schtab button+button{border-left:1px solid var(--line)}.schtab button.on{background:#1f5fae;color:#fff;font-weight:600}.wt.sch td.k-sev-방문{background:#d9e8fb;color:#0c447c}.wt.sch td.k-sev-결제{background:#d3f0dc;color:#1d6b3a}.wt.sch td.k-sev-기타{background:#e9ecef;color:#495057}.badge.sevk-방문{background:#d9e8fb;color:#0c447c}.badge.sevk-결제{background:#d3f0dc;color:#1d6b3a}.badge.sevk-기타{background:#e9ecef;color:#495057}
 @media (max-width:760px){.schips{flex-basis:100%}}
 .sklg tr.lgsub td{background:#eef1f5}.sklg tr.lgopen td{background:#fafbfc}
 #cfmMsg{white-space:pre-line}
@@ -824,7 +824,7 @@ async function incFetch(tb,cur,full,withCount){const since=maxUpd(cur);if(!cur.l
 async function loadAll(){
   view().innerHTML=`<div class="empty"><h2>불러오는 중…</h2></div>`;
   try{
-    [staff,customers,contracts,jobs,payments,jpays,files,grades,notes,leads,rcases,rlogs]=await Promise.all([fetchAll("staff"),fetchAll("customers"),fetchCtr(),fetchAll("jobs"),fetchPays(),fetchJPays(),fetchFiles(),fetchGrades(),fetchNotes(),fetchLeads(),fetchRCases(),fetchRLogs()]);
+    [staff,customers,contracts,jobs,payments,jpays,files,grades,notes,leads,rcases,rlogs,sevs]=await Promise.all([fetchAll("staff"),fetchAll("customers"),fetchCtr(),fetchAll("jobs"),fetchPays(),fetchJPays(),fetchFiles(),fetchGrades(),fetchNotes(),fetchLeads(),fetchRCases(),fetchRLogs(),fetchSev()]);
     if(noAsForMe())jobs=jobs.filter(j=>!asLike(j));
     const st=await sb.from("settings").select("bank").eq("id",1).maybeSingle();if(st.data&&st.data.bank)S.bank=st.data.bank;
   }catch(e){view().innerHTML=`<div class="empty"><h2>데이터를 불러오지 못했습니다</h2><p>${esc(e.message||"")}</p><p>${/fetch|network|load failed|timeout/i.test(e.message||"")?"서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.":"잠시 후 다시 시도해 주세요. 계속 이 화면이 나오면 화면을 캡처해 알려 주세요."}</p><p><button class="btn pri" type="button" onclick="location.reload()">다시 시도</button></p></div>`;return}
@@ -835,19 +835,19 @@ async function fetchPays(){if(me&&me.role==="tech")return[];try{const r=await fe
 async function fetchJPays(){try{const r=await fetchAll("job_payments");ui.noJPay=false;return r}catch(e){ui.noJPay=true;return[]}}
 async function fetchFiles(){try{const r=await fetchAll("customer_files");ui.noFiles=false;return r}catch(e){ui.noFiles=true;return[]}}
 async function fetchGrades(){if(me&&me.role==="tech")return[];try{const r=await fetchAll("customer_grades");ui.noGrades=false;return r}catch(e){ui.noGrades=true;return[]}}
-const TBL={recv:fetchRCases,rlogs:fetchRLogs,leads:fetchLeads,notes:fetchNotes,grades:fetchGrades,files:fetchFiles,payments:fetchPays,jpays:fetchJPays,customers:()=>fetchAll("customers"),contracts:fetchCtr,jobs:()=>fetchAll("jobs"),staff:()=>fetchAll("staff")};
+const TBL={sev:fetchSev,recv:fetchRCases,rlogs:fetchRLogs,leads:fetchLeads,notes:fetchNotes,grades:fetchGrades,files:fetchFiles,payments:fetchPays,jpays:fetchJPays,customers:()=>fetchAll("customers"),contracts:fetchCtr,jobs:()=>fetchAll("jobs"),staff:()=>fetchAll("staff")};
 let reloadSeq=0;
 async function reload(tables,quiet){
   const seq=++reloadSeq;let res;
   const INC={customers:()=>customers,contracts:()=>contracts,jobs:()=>jobs,payments:()=>(me.role==="tech"||ui.noPay)?null:payments,jpays:()=>ui.noJPay?null:jpays,leads:()=>(me.role==="tech"||ui.noLeads)?null:leads};
   const chg=[];ui.rtick=(ui.rtick||0)+1;const forceFull=quiet&&ui.rtick%10===0;
   try{res=await Promise.all(tables.map(async(t,i)=>{const cur=!forceFull&&INC[t]&&INC[t]();if(cur){const dl=!!(window._delT&&window._delT.has(t));const r=await incFetch(({jpays:"job_payments"})[t]||t,cur,TBL[t],!quiet||dl);if(dl)window._delT.delete(t);chg[i]=r.changed;return r.rows}
-    const d=await TBL[t]();const old={customers,contracts,jobs,staff,payments,jpays,files,grades,notes,leads,recv:rcases,rlogs}[t];chg[i]=JSON.stringify(old)!==JSON.stringify(d);return d}))}
+    const d=await TBL[t]();const old={customers,contracts,jobs,staff,payments,jpays,files,grades,notes,leads,recv:rcases,rlogs,sev:sevs}[t];chg[i]=JSON.stringify(old)!==JSON.stringify(d);return d}))}
   catch(e){if(!quiet)toast("최신 내용을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.");return false}
   if(seq!==reloadSeq&&quiet)return false;
   let changed=chg.some(Boolean);
   tables.forEach((t,i)=>{const d=res[i];
-    if(t==="customers")customers=d;if(t==="contracts")contracts=d;if(t==="jobs")jobs=noAsForMe()?d.filter(j=>!asLike(j)):d;if(t==="staff")staff=d;if(t==="payments")payments=d;if(t==="jpays")jpays=d;if(t==="files")files=d;if(t==="grades")grades=d;if(t==="notes")notes=d;if(t==="leads")leads=d;if(t==="recv")rcases=d;if(t==="rlogs")rlogs=d});
+    if(t==="customers")customers=d;if(t==="contracts")contracts=d;if(t==="jobs")jobs=noAsForMe()?d.filter(j=>!asLike(j)):d;if(t==="staff")staff=d;if(t==="payments")payments=d;if(t==="jpays")jpays=d;if(t==="files")files=d;if(t==="grades")grades=d;if(t==="notes")notes=d;if(t==="leads")leads=d;if(t==="recv")rcases=d;if(t==="rlogs")rlogs=d;if(t==="sev")sevs=d});
   if(tables.includes("staff")&&me){const s=staff.find(x=>x.user_id===me.id);if(s){me.name=s.name;me.role=s.role;document.getElementById("modeLabel").textContent=me.name||me.email||""}}
   if(ui.sel&&!custById(ui.sel))ui.sel=null;
   buildIdx();if(!quiet||changed)render();return true;
@@ -856,7 +856,7 @@ async function reload(tables,quiet){
 function bgRefresh(){
   if(!me||!me.role||document.hidden||ui.dirty||document.getElementById("dlg").open)return;
   const a=document.activeElement;if(a&&a.closest&&a.closest("#view form,#view .stafft,#view fieldset"))return;
-  reload(["customers","contracts","jobs","staff","payments","jpays","files","grades","notes","leads","recv","rlogs"],true);
+  reload(["customers","contracts","jobs","staff","payments","jpays","files","grades","notes","leads","recv","rlogs","sev"],true);
 }
 setInterval(bgRefresh,30000);
 window.addEventListener("focus",bgRefresh);
@@ -2475,7 +2475,7 @@ function schJumpToday(){const tbl=view().querySelector(".wt.sch");if(!tbl)return
     if(box&&box.scrollHeight>box.clientHeight+4){box.scrollTop=row.offsetTop-hh-2;box.getBoundingClientRect().top<0&&box.scrollIntoView({block:"start"})}
     else row.scrollIntoView({block:"start"})})}
 /* 모바일 기사별 일정표: 주간일정(날짜×기사 건수) + 하루(기사별 목록) */
-function mobSchedPc(){const td=today();if(!ui.mpd)ui.mpd=td;const d=ui.mpd;const W=["일","월","화","수","목","금","토"];const wd=x=>new Date(x+"T00:00:00").getDay();
+function mobSchedPc(){if(ui.schTeam===undefined)ui.schTeam=me.role==="sales"?"sales":"install";if(ui.schTeam==="sales")return mobSalesSched();const td=today();if(!ui.mpd)ui.mpd=td;const d=ui.mpd;const W=["일","월","화","수","목","금","토"];const wd=x=>new Date(x+"T00:00:00").getDay();
   const mon=addDays(d,-((wd(d)+6)%7));const days=[];for(let i=0;i<7;i++)days.push(addDays(mon,i));
   const S=schData(days[0],addDays(days[6],1));const {groups,allGroups,entries,off,hid}=S;
   const refOf=x=>[KHOL[x],...notes.filter(n=>n.day===x&&!n.user_id).map(n=>n.note)].filter(Boolean);
@@ -2491,12 +2491,12 @@ function mobSchedPc(){const td=today();if(!ui.mpd)ui.mpd=td;const d=ui.mpd;const
       ${es.map(e=>{if(e.n){const lv=LEAVE.test(e.n.note);return `<button type="button" class="m-it mpj mpn ${lv?"lv":""}" data-mpn="${e.n.id}"><span class="m-t">${esc(e.n.time_text||"")||"메모"}</span><b class="m-n" style="font-weight:500">📝 ${esc(e.n.note)}</b></button>`}
         const j=e.j;const c=custById(j.customer_id)||{};const sup=g.id!=="_out"&&S.gk(j)[0]!==g.id;const tm=[fmtTime(j.visit_time),fmtTime(j.end_time)].filter(Boolean).join("~");
         return `<button type="button" class="m-it mpj" data-mj="${j.id}"><span class="m-t">${esc(tm)||"-"}</span><span class="badge ${sup?"":j.kind}">${sup?"지원":esc(kl(j)||j.kind)}</span><b class="m-n">${esc(c.name||j.customer_name||"")}<small class="mapt" style="font-weight:400"> ${esc(schRegion(c.address||j.address))}</small></b>${j.status==="완료"?`<span class="m-ok">완료</span>`:j.status==="보류"?`<span class="m-hold">보류</span>`:j.status==="취소"?`<span class="m-hold">취소</span>`:""}</button>`}).join("")}</section>`}).join("");
-  view().innerHTML=`<div class="m-body"><div class="m-mon"><button type="button" data-mpw="-7" aria-label="이전 주">‹</button><b>${+d.slice(5,7)}월 ${+d.slice(8)}일 (${W[wd(d)]})</b><button type="button" data-mpw="7" aria-label="다음 주">›</button></div>
+  view().innerHTML=`<div class="m-body"><div style="display:flex;justify-content:center;margin:4px 0 8px">${sevTabs()}</div><div class="m-mon"><button type="button" data-mpw="-7" aria-label="이전 주">‹</button><b>${+d.slice(5,7)}월 ${+d.slice(8)}일 (${W[wd(d)]})</b><button type="button" data-mpw="7" aria-label="다음 주">›</button></div>
     <div class="m-chips m-kc">${allGroups.map(g=>`<button type="button" class="${hid.has(g.id)?"":"on"}" data-mph="${esc(g.id)}">${esc(g.name)}</button>`).join("")}${d!==td?`<button type="button" data-mpx="${td}">오늘</button>`:""}</div>
     ${week}
     ${r.length||off?`<button type="button" class="m-ref" data-mpr="1">${r.length?"📌 "+esc(r.join(" · ")):"＋ 참조 메모(휴일근로·회사 휴무 등)"}</button>`:""}
     ${daySec||`<p class="mapt m-more">이날 잡힌 일정이 없습니다.</p>`}</div>`;
-  mobBindJobs();
+  mobBindJobs();sevBindTabs(()=>render());
   view().querySelectorAll("[data-mpw]").forEach(b=>b.onclick=()=>{ui.mpd=addDays(ui.mpd,+b.dataset.mpw);mobSchedPc()});
   view().querySelectorAll("[data-mpx]").forEach(b=>b.onclick=()=>{ui.mpd=b.dataset.mpx;const gid=b.dataset.mpg;mobSchedPc();if(gid){const el=document.getElementById("mpg-"+gid);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}});
   view().querySelectorAll("[data-mph]").forEach(b=>b.onclick=()=>{const h=schHidden();const id=b.dataset.mph;if(h.has(id))h.delete(id);else h.add(id);schSetHidden(h);mobSchedPc()});
@@ -2536,6 +2536,8 @@ function schData(st0,en0){const inM=d=>d&&d>=st0&&d<en0;
     return [...top,...mixed]};
   return {mineS,mj,mn,keyOfName,gk,used,people,nameKeys,hid,allGroups,techOnly,ext,groups,off,entries}}
 function renderSchedView0(){
+  if(ui.schTeam===undefined)ui.schTeam=me.role==="sales"?"sales":"install";
+  if(ui.schTeam==="sales")return renderSalesSched();
   if(!ui.sm)ui.sm=thisMonth();const [st0,en0]=monthRange(ui.sm);const inM=d=>d&&d>=st0&&d<en0;
   /* 영업: 본인이 3차 담당인 설치·추가설치만 */
   const {mineS,mj,mn,keyOfName,gk,used,people,nameKeys,hid,allGroups,techOnly,ext,groups,off,entries}=schData(st0,en0);
@@ -2554,7 +2556,7 @@ function renderSchedView0(){
     return h}).join("");
   const sub=["작업구분","지역","작업시작","작업종료","업체명(상호)","영업담당","결과"];
   view().innerHTML=`${ui.noNotes||!hasEnd()?`<div class="sec" style="max-width:none"><p class="warnbox">일정표의 작업종료 시간과 메모(연차·참조)를 쓰려면 Supabase SQL Editor에서 <b>phase1r.sql</b>을 실행해 주세요.</p></div>`:""}
-   <div class="toolbar" style="flex-wrap:wrap"><h2 style="margin:0;font-size:18px">${y}년 ${m}월 설치팀 업무일정표</h2>
+   <div class="toolbar" style="flex-wrap:wrap">${sevTabs()}<h2 style="margin:0;font-size:18px">${y}년 ${m}월 설치팀 업무일정표</h2>
      <input id="sM" type="month" value="${esc(ui.sm)}" aria-label="기준 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.sm!==thisMonth()?`<button class="btn sm" type="button" id="sNow">이번 달</button>`:""}
      <span style="flex:1"></span><div class="schips">${allGroups.map(g=>[g.id,g.name]).map(([id,n])=>`<label class="chip"><input type="checkbox" data-shide="${id}" ${hid.has(id)?"":"checked"}>${esc(n)}</label>`).join("")}</div></div>
    <p class="mapt" style="margin:6px 0 6px;padding:0 20px">${off?"빈 칸을 누르면 그 날짜·기사로 작업을 접수하거나 연차 같은 메모를 넣을 수 있습니다. 참조 칸을 누르면 그날 메모(휴일근로·회사 휴무 등)를 적습니다.":"작업을 누르면 내용을 볼 수 있습니다."}</p>
@@ -2568,7 +2570,7 @@ function renderSchedView0(){
     /* 휴대폰 등 좁은 화면: 일자·요일만 고정하고 참조는 같이 밀려 나가게 */
     st.textContent=window.innerWidth<768?`.wt.sch .sf1{left:0}.wt.sch .sf2{left:${w[0]}px;box-shadow:inset -3px 0 0 #555}.wt.sch .sf3{display:none}`
       :`.wt.sch .sf1{left:0}.wt.sch .sf2{left:${w[0]}px}.wt.sch .sf3{left:${w[0]+w[1]}px}`})();
-  const re=()=>renderSchedView();
+  const re=()=>renderSchedView();sevBindTabs(re);
   document.getElementById("sM").onchange=e=>{if(e.target.value){ui.sm=e.target.value;if(ui.sm===thisMonth())ui.schJump=true;re()}};
   const sn=document.getElementById("sNow");if(sn)sn.onclick=()=>{ui.sm=thisMonth();ui.schJump=true;re()};
   view().querySelectorAll("[data-shide]").forEach(x=>x.onchange=()=>{const h=schHidden();x.checked?h.delete(x.dataset.shide):h.add(x.dataset.shide);schSetHidden(h);re()});
@@ -2597,6 +2599,95 @@ function noteDlg(uid,d,n){const isNew=!n;
        if(error)return toast("저장하지 못했습니다: "+error.message);toast("저장했습니다");reload(["notes"])}]]);
   setTimeout(()=>{const x=document.querySelector('#nf [name="note"]');if(x)x.focus()},30)}
 
+/* ================= 영업팀 일정표 (영업자별 방문 · 결제 · 기타) ================= */
+let sevs=[];
+async function fetchSev(){try{const r=await fetchAll("sales_events");ui.noSev=false;return r}catch(e){ui.noSev=true;return[]}}
+const SEV_KIND=["방문","결제","기타"];
+const SEV_RES=["완료","계약","보류","취소"];
+function sevSalesPeople(){const off=isOffice();if(!off)return [{id:me.id,name:me.name||""}];
+  const used=new Set(sevs.map(e=>e.user_id));
+  return staff.filter(s=>(s.active&&hasRole(s,"sales"))||used.has(s.user_id)).map(s=>({id:s.user_id,name:s.name}))}
+function sevHidKey(){return "hc.sev.hide."+(me&&me.id||"")}
+function sevHidden(){try{return new Set(JSON.parse(localStorage.getItem(sevHidKey())||"[]"))}catch(_){return new Set()}}
+function sevSetHidden(h){try{localStorage.setItem(sevHidKey(),JSON.stringify([...h]))}catch(_){}}
+function sevCanEdit(e){return isOffice()||(e?e.user_id===me.id:true)}
+function sevSort(a,b){return timeKey(a.time_text).localeCompare(timeKey(b.time_text))||String(a.created_at||"").localeCompare(String(b.created_at||""))}
+function sevTabs(){return `<div class="schtab" role="tablist"><button type="button" role="tab" data-steam="install" class="${ui.schTeam!=="sales"?"on":""}">설치팀</button><button type="button" role="tab" data-steam="sales" class="${ui.schTeam==="sales"?"on":""}">영업팀</button></div>`}
+function sevBindTabs(rerender){view().querySelectorAll("[data-steam]").forEach(b=>b.onclick=()=>{ui.schTeam=b.dataset.steam;ui.schJump=true;rerender()})}
+function renderSalesSched(){if(!ui.sm)ui.sm=thisMonth();const [st0,en0]=monthRange(ui.sm);const off=isOffice();
+  const [y,m]=ui.sm.split("-").map(Number);const last=new Date(y,m,0).getDate();const td=today();
+  const days=[];for(let i=1;i<=last;i++)days.push(ui.sm+"-"+String(i).padStart(2,"0"));
+  const all=sevSalesPeople();const hid=sevHidden();const groups=off?all.filter(g=>!hid.has(g.id)):all;
+  const ev=sevs.filter(e=>e.day>=st0&&e.day<en0);const mn=notes.filter(n=>n.day>=st0&&n.day<en0&&!n.user_id);
+  const entries=(g,d)=>ev.filter(e=>e.user_id===g.id&&e.day===d).sort(sevSort);
+  const resCls=r=>r==="완료"||r==="계약"?"ok":r==="취소"?"no":r==="보류"?"hold":"";
+  const cell5=(g,d,e)=>{if(!e)return `<td class="se gs" data-vadd="${g.id}|${d}"></td>`+`<td class="se" data-vadd="${g.id}|${d}"></td>`.repeat(4);
+    const c=e.customer_id&&custById(e.customer_id);const nm=e.biz_name||(c&&c.name)||"";
+    return `<td class="sk gs k-sev-${esc(e.kind)}" data-vev="${e.id}">${esc(e.kind)}</td><td data-vev="${e.id}">${esc(schRegion(e.address||(c&&c.address)||""))}</td><td class="stm" data-vev="${e.id}">${esc(e.time_text||"")}</td><td class="snm" data-vev="${e.id}" title="${esc([nm,e.memo].filter(Boolean).join(" · "))}">${esc(nm)}</td><td class="sres ${resCls(e.result)}" data-vev="${e.id}">${esc(e.result||"")}</td>`};
+  const body=days.map(d=>{const dt=new Date(d+"T00:00:00");const wd=dt.getDay();const dn=mn.filter(n=>n.day===d);const work=dn.some(n=>/휴일근로|휴일 근로|근무/.test(n.note));const hol=!work&&(wd===0||wd===6||!!KHOL[d]||dn.some(n=>/휴일|공휴|휴무/.test(n.note)));
+    const per=groups.map(g=>entries(g,d));const n0=Math.max(0,...per.map(a=>a.length));const R=Math.max(1,n0+(n0>0||!hol?1:0));const cls=`${hol?"shol":work?"swork":""} ${d===td?"stoday":""}`;
+    let h="";for(let r=0;r<R;r++){h+=`<tr class="${cls} ${r===0?"sfirst":""}">${r===0?`<td class="sday sf1" rowspan="${R}">${dt.getDate()}일</td><td class="sday sf2" rowspan="${R}">${WDAY[wd]}</td><td class="sref sf3" rowspan="${R}" ${off?`data-sref="${d}"`:""}>${[KHOL[d]&&!dn.some(n=>n.note.includes(KHOL[d]))?`<span class="khol">${esc(KHOL[d])}</span>`:"",...dn.map(n=>esc(n.note))].filter(Boolean).join("<br>")}</td>`:""}${groups.map((g,i)=>cell5(g,d,per[i][r])).join("")}</tr>`}
+    return h}).join("");
+  const sub=["구분","지역","시간","업장명","결과"];
+  view().innerHTML=`${ui.noSev?`<div class="sec" style="max-width:none"><p class="warnbox">영업팀 일정표를 쓰려면 Supabase에서 <b>phase1zz17.sql</b>을 실행해 주세요.</p></div>`:""}
+   <div class="toolbar" style="flex-wrap:wrap">${sevTabs()}<h2 style="margin:0;font-size:18px">${y}년 ${m}월 영업팀 업무일정표</h2>
+     <input id="sM" type="month" value="${esc(ui.sm)}" aria-label="기준 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.sm!==thisMonth()?`<button class="btn sm" type="button" id="sNow">이번 달</button>`:""}
+     <span style="flex:1"></span>${off?`<div class="schips">${all.map(g=>`<label class="chip"><input type="checkbox" data-vhide="${g.id}" ${hid.has(g.id)?"":"checked"}>${esc(g.name)}</label>`).join("")}</div>`:""}</div>
+   <p class="mapt" style="margin:6px 0 6px;padding:0 20px">빈 칸을 누르면 그 날짜·영업자로 일정(방문·결제·기타)을 등록합니다. 일정을 누르면 수정할 수 있습니다.${off?"":" 본인 일정만 보입니다."}</p>
+   <div class="wrapx vis"><div class="wtbox"><table class="wt sch sev"><thead><tr><th rowspan="2" class="sf1">일자</th><th rowspan="2" class="sf2">요일</th><th rowspan="2" class="sf3">참조</th>${groups.map((g,i)=>`<th colspan="5" class="sgh gs sg${i%4}">${esc(g.name)}</th>`).join("")}</tr>
+     <tr>${groups.map(()=>sub.map((s,i)=>`<th class="${i===2?"stm":""} ${i===0?"gs":""}">${s}</th>`).join("")).join("")}</tr></thead><tbody>${body}</tbody></table></div></div>
+   ${groups.length?"":`<p class="mapt" style="padding:0 20px">표시할 영업자가 없습니다. ‘직원’ 화면에서 영업 역할(또는 추가 역할 영업)을 가진 직원이 있어야 합니다.</p>`}`;
+  view().querySelectorAll(".wtbox").forEach(hbar);
+  (()=>{const tb=view().querySelector(".wt.sch");if(!tb)return;const w=[".sf1",".sf2"].map(s=>tb.querySelector("thead "+s).getBoundingClientRect().width);
+    let st=document.getElementById("frzSch");if(!st){st=document.createElement("style");st.id="frzSch";document.head.appendChild(st)}
+    st.textContent=window.innerWidth<768?`.wt.sch .sf1{left:0}.wt.sch .sf2{left:${w[0]}px;box-shadow:inset -3px 0 0 #555}.wt.sch .sf3{display:none}`:`.wt.sch .sf1{left:0}.wt.sch .sf2{left:${w[0]}px}.wt.sch .sf3{left:${w[0]+w[1]}px}`})();
+  const re=()=>renderSchedView();sevBindTabs(re);
+  document.getElementById("sM").onchange=e=>{if(e.target.value){ui.sm=e.target.value;if(ui.sm===thisMonth())ui.schJump=true;re()}};
+  const sn=document.getElementById("sNow");if(sn)sn.onclick=()=>{ui.sm=thisMonth();ui.schJump=true;re()};
+  view().querySelectorAll("[data-vhide]").forEach(x=>x.onchange=()=>{const h=sevHidden();x.checked?h.delete(x.dataset.vhide):h.add(x.dataset.vhide);sevSetHidden(h);re()});
+  const tb=view().querySelector(".wt.sch tbody");if(tb)tb.onclick=e=>{const t=e.target.closest("td");if(!t)return;
+    if(t.dataset.vev){const x=sevs.find(z=>z.id===t.dataset.vev);if(x)sevDlg(x);return}
+    if(t.dataset.sref&&off){const n=notes.find(x=>x.day===t.dataset.sref&&!x.user_id);noteDlg(null,t.dataset.sref,n);return}
+    if(t.dataset.vadd){const [uid,d]=t.dataset.vadd.split("|");sevDlg(null,{user_id:uid,day:d})}}}
+/* 영업 일정 등록 · 수정 */
+function sevDlg(e,pre){const isNew=!e;pre=pre||{};const v=e||Object.assign({day:today(),user_id:me.id,kind:"방문",time_text:"",biz_name:"",address:"",customer_id:null,result:"",memo:""},pre);
+  const ro=!sevCanEdit(e||v);const off=isOffice();const ppl=sevSalesPeople();
+  if(ui.noSev)return toast("영업팀 일정표를 쓰려면 Supabase에서 phase1zz17.sql을 실행해 주세요");
+  const nm=staffName(v.user_id)||"";
+  openDlg((isNew?"영업 일정 등록":"영업 일정")+" · "+esc(`${md(v.day)} (${wday(v.day)})${nm?" · "+nm:""}`),`<div id="vf" style="display:grid;gap:10px">
+    <div class="g3">${inp("day","날짜",v.day,"date",ro)}${inp("time_text","시간 (예: 14:00, 오전)",v.time_text,"text",ro)}${sel("kind","구분",SEV_KIND.map(k=>[k,k]),v.kind,ro)}</div>
+    <div class="g3"><div style="grid-column:span 2">${inp("biz_name","업장명 (고객 이름을 적으면 주소를 채웁니다)",v.biz_name||((v.customer_id&&custById(v.customer_id))||{}).name||"","text",ro,'list="vcust" autocomplete="off"')}</div>
+      ${off?sel("user_id","영업자",ppl.map(p=>[p.id,p.name]),v.user_id,ro):`<input type="hidden" name="user_id" value="${esc(v.user_id)}">${inp("_who","영업자",nm,"text",true)}`}</div>
+    <datalist id="vcust">${customers.slice(0,4000).map(c=>`<option value="${esc(c.name)}">`).join("")}</datalist>
+    ${inp("address","주소",v.address,"text",ro)}
+    <div class="g3">${sel("result","결과",[["",""],...SEV_RES.map(k=>[k,k])],v.result,ro)}<div style="grid-column:span 2">${inp("memo","메모",v.memo,"text",ro)}</div></div></div>`,
+    ro?[["닫기"]]:[["취소"],...(isNew?[]:[["삭제","danger",async()=>{if(!(await askConfirm("이 일정을 삭제할까요?")))return true;const {error}=await sb.from("sales_events").delete().eq("id",e.id);if(error)return toast("삭제하지 못했습니다: "+error.message);toast("삭제했습니다");await reload(["sev"],true);render()}]]),
+     ["저장","pri",async()=>{const f=fdata("vf");const biz=(f.get("biz_name")||"").trim();const day=f.get("day");if(!day){toast("날짜를 입력하세요");return true}
+       if(!biz&&f.get("kind")!=="기타"){toast("업장명을 입력하세요");return true}
+       const c=customers.find(x=>x.name===biz);
+       const row={day,user_id:f.get("user_id")||me.id,kind:f.get("kind")||"방문",time_text:(f.get("time_text")||"").trim(),biz_name:biz,address:(f.get("address")||"").trim()||(c&&c.address)||"",customer_id:c?c.id:null,result:f.get("result")||"",memo:(f.get("memo")||"").trim(),updated_at:new Date().toISOString()};
+       const {error}=isNew?await sb.from("sales_events").insert(row):await sb.from("sales_events").update(row).eq("id",e.id);
+       if(error){toast("저장하지 못했습니다: "+error.message);return true}toast("저장했습니다");await reload(["sev"],true);render()}]]);
+  if(!ro){const b=document.querySelector('#vf [name="biz_name"]'),a=document.querySelector('#vf [name="address"]');if(b&&a)b.addEventListener("change",()=>{const c=customers.find(x=>x.name===b.value.trim());if(c&&!a.value.trim())a.value=c.address||""})}}
+/* 모바일: 영업팀 일정 (날짜별 목록) */
+function mobSalesSched(){const td=today();if(!ui.mvd)ui.mvd=td;const d=ui.mvd;const W=["일","월","화","수","목","금","토"];const wd=x=>new Date(x+"T00:00:00").getDay();
+  const mon=addDays(d,-((wd(d)+6)%7));const days=[];for(let i=0;i<7;i++)days.push(addDays(mon,i));const off=isOffice();
+  const all=sevSalesPeople();const hid=sevHidden();const groups=off?all.filter(g=>!hid.has(g.id)):all;
+  const es=(g,x)=>sevs.filter(e=>e.user_id===g.id&&e.day===x).sort(sevSort);
+  const short=n=>String(n).length>3?String(n).slice(0,3):n;
+  const week=`<section class="m-card" style="padding:10px 8px"><h4 style="padding:0 6px">주간일정 <span class="mapt">${ymd2(days[0])} ~ ${ymd2(days[6]).slice(3)}</span></h4><div style="overflow-x:auto"><table class="mswk"><thead><tr><th></th>${groups.map(g=>`<th>${esc(short(g.name))}</th>`).join("")}</tr></thead><tbody>
+    ${days.map(x=>`<tr class="${x===d?"on":""} ${x===td?"td":""}"><th data-mvx="${x}" class="${wd(x)===0||KHOL[x]?"sun":wd(x)===6?"sat":""}">${+x.slice(8)} ${W[wd(x)]}</th>${groups.map(g=>{const n=es(g,x).length;return `<td data-mvx="${x}">${n?`<b>${n}</b>`:""}</td>`}).join("")}</tr>`).join("")}</tbody></table></div></section>`;
+  const daySec=groups.map(g=>{const xs=es(g,d);return `<section class="m-card"><h4>${esc(g.name)} <span class="mapt">${xs.length?xs.length+"건":"일정 없음"}</span><button type="button" class="btn sm" data-mva="${g.id}" style="margin-left:auto">＋</button></h4>
+    ${xs.map(e=>{const c=e.customer_id&&custById(e.customer_id);return `<button type="button" class="m-it" data-mve="${e.id}"><span class="m-t">${esc(e.time_text||"-")}</span><span class="badge kbadge sevk-${esc(e.kind)}">${esc(e.kind)}</span><span class="jreg">${esc(schRegion(e.address||(c&&c.address)||""))}</span><b class="m-n">${esc(e.biz_name||(c&&c.name)||"")}</b>${e.result?`<span class="${e.result==="취소"||e.result==="보류"?"m-hold":"m-ok"}">${esc(e.result)}</span>`:""}</button>`}).join("")}</section>`}).join("");
+  view().innerHTML=`<div class="m-body"><div style="display:flex;justify-content:center;margin:4px 0 8px">${sevTabs()}</div><div class="m-mon"><button type="button" data-mvw="-7" aria-label="이전 주">‹</button><b>${+d.slice(5,7)}월 ${+d.slice(8)}일 (${W[wd(d)]})</b><button type="button" data-mvw="7" aria-label="다음 주">›</button></div>
+    ${off?`<div class="m-chips m-kc">${all.map(g=>`<button type="button" class="${hid.has(g.id)?"":"on"}" data-mvh="${g.id}">${esc(g.name)}</button>`).join("")}${d!==td?`<button type="button" data-mvx="${td}">오늘</button>`:""}</div>`:d!==td?`<div class="m-chips m-kc"><button type="button" data-mvx="${td}">오늘</button></div>`:""}
+    ${week}${daySec||`<p class="mapt m-more">표시할 영업자가 없습니다.</p>`}</div>`;
+  const re=()=>mobSalesSched();sevBindTabs(()=>render());
+  view().querySelectorAll("[data-mvw]").forEach(b=>b.onclick=()=>{ui.mvd=addDays(ui.mvd,+b.dataset.mvw);re()});
+  view().querySelectorAll("[data-mvx]").forEach(b=>b.onclick=()=>{ui.mvd=b.dataset.mvx;re()});
+  view().querySelectorAll("[data-mvh]").forEach(b=>b.onclick=()=>{const h=sevHidden();const id=b.dataset.mvh;h.has(id)?h.delete(id):h.add(id);sevSetHidden(h);re()});
+  view().querySelectorAll("[data-mva]").forEach(b=>b.onclick=()=>sevDlg(null,{user_id:b.dataset.mva,day:d}));
+  view().querySelectorAll("[data-mve]").forEach(b=>b.onclick=()=>{const x=sevs.find(z=>z.id===b.dataset.mve);if(x)sevDlg(x)})}
 /* ================= 제품 양도 (기존 고객 → 다른 사업자) ================= */
 function hasTransfer(){return contracts.some(k=>"transfer_from" in k)}
 /* 양도 계약을 지우면 양도 흔적(서로의 검색창내용·원래 계약 비고 줄)도 정리 */
