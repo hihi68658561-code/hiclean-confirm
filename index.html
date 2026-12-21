@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221084630">
+<meta name="hc-build" content="20261221085238">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2843,8 +2843,8 @@ document.addEventListener("click",e=>{const td=e.target.closest('table[aria-labe
   const c=["n","o","m","e"][[...tr.querySelectorAll("td")].indexOf(td)];if(!c)return;e.preventDefault();
   if(isMob()){Object.assign(ui,{mlm:thisMonth(),mlreg:{r,c},mls:"",mlq:"",view:"leads",_fresh:true});return render()}
   Object.assign(ui,{lm:thisMonth(),lall:false,lkpi:"",lrow:"",lsrc:"",lq:"",lsal:staffName(me.id)||me.name||"",lsalo:false,lreg:{r,c},view:"leads",_fresh:true});render()});
-/* DB관리 지역 표 (가로: 지역, 세로: 배정·오더·관리·미배정·종결, 맨 아래 합계 = 그 지역 DB 전체 = 배정+미배정) */
-function leadRegTable(M){const rows=[...M.entries()].sort((a,b)=>regOrder(a[0])-regOrder(b[0]));const RC=[["n","배정"],["o","오더"],["m","관리"],["u","미배정"],["e","종결"]];
+/* DB관리 지역 표 (가로: 지역, 세로: 오더·관리·종결·배정·미배정, 맨 아래 합계 = 그 지역 DB 전체 = 배정+미배정) */
+function leadRegTable(M){const rows=[...M.entries()].sort((a,b)=>regOrder(a[0])-regOrder(b[0]));const RC=[["o","오더"],["m","관리"],["e","종결"],["n","배정"],["u","미배정"]];
   const tot={};RC.forEach(([c])=>tot[c]=rows.reduce((t,[,o])=>t+(o[c]||0),0));const v=x=>x?x:`<span class="mapt">0</span>`;
   const on=(r,c)=>ui.lreg&&ui.lreg.r===r&&ui.lreg.c===c?"on":"";
   const td=(r,c,x,b)=>`<td class="cl ${on(r,c)}" data-rr="${esc(r)}" data-rc="${c}" role="button" title="이 건만 보기">${b?`<b>${x}</b>`:v(x)}</td>`;
