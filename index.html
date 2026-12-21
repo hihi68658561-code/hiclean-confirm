@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221070951">
+<meta name="hc-build" content="20261221071114">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -891,10 +891,12 @@ function mobMine(){const myNames=[me.name,...(((staff||[]).find(x=>x.user_id===m
   return j=>(j.techs||[]).includes(me.id)||String(j.tech_names||"").split(/[\s,/·]+/).some(t=>t&&myNames.includes(t))}
 const mobTechOnly=()=>meHas("tech")&&!isOffice();
 /* 모바일 일정 한 줄: 화면이 좁아 글자를 줄임 (추가설치→추.설, 이전설치→이.설, 완료→완 …)
-   이름: 사무실·관리자 = 영업담당 / 설치자 (A/S는 기사), 영업·기사 = 설치자(기사) */
+   이름: 사무실·관리자 = 영업담당 / 설치자 (A/S는 기사), 영업 = 설치자, A/S 기사 = 3차 담당자 */
 const MKS={addon:"추.설",move:"이.설"};const MST={완료:"완",취소:"취",보류:"보",입고수리:"입고",예정:"예정"};
 function mobJobRow(j,showWho){const c=custById(j.customer_id);const w=whoOf(j)||"미배정";const off=isOffice();
-  const who=off&&j.kind!=="as"?`${esc(schSales(j)||"-")} /<wbr> ${esc(w)}`:esc(w);
+  /* A/S 기사 계정(사무실 아님): 3차 담당자 */
+  const techView=!off&&meHas("tech")&&!meHas("sales");
+  const who=techView?esc(schSales(j)||"-"):off&&j.kind!=="as"?`${esc(schSales(j)||"-")} /<wbr> ${esc(w)}`:esc(w);
   const st=j.pickup_date&&!["완료","보류","취소","입고수리","_pk"].includes(j.status)?"재설치":(j.status==="완료"?"완료":j.status==="보류"?"보류":j.status==="취소"?"취소":(j.status==="입고수리"||j.status==="_pk")?"입고수리":"예정");
   return `<button type="button" class="m-it mjr" data-mj="${j.id}"><span class="m-t">${esc(fmtTime(j.visit_time))||"-"}</span><span class="badge kbadge mk ${j.kind}">${esc(MKS[j.kind]||kl(j)||j.kind)}</span><span class="jreg">${esc(jobRowRegion(j,c))}</span><b class="m-n">${esc(j.customer_name||(c&&c.name)||"")}</b><span class="m-w ${off?"m-w2":""}">${who}</span><span class="badge sbadge ms s-${st==="재설치"?"보류":st}">${esc(st==="재설치"?"재설":MST[st]||st)}</span></button>`}
 function mobChrome(tabs,NS){
