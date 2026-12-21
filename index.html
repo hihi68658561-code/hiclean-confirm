@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221083249">
+<meta name="hc-build" content="20261221084413">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -233,6 +233,7 @@ table[aria-label="내 DB 지역별"] tbody td{cursor:pointer}
 .lkpis{display:grid!important;grid-template-columns:repeat(4,1fr);width:0;min-width:100%}.lkpis .kpi{min-width:0}
 .sumwrap.lsw>.sumbox{align-self:flex-start}.lkpis{flex:1}.lkpis .kpi{align-content:center}
 .lsumrow{display:flex;gap:16px;align-items:flex-start;margin-top:4px}
+.lregt th,.lregt td{min-width:46px}.lregt thead th{white-space:nowrap}
 .lsw .sumt tbody tr.tot th,.lsw .sumt tbody tr.tot td{height:30px}
 @media (max-width:1100px){.lleft{width:auto}.lkpis{width:auto;grid-template-columns:repeat(2,1fr)}.lsumrow{flex-wrap:wrap}}
 .sumwrap{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;padding:14px 20px 0}
@@ -2842,6 +2843,13 @@ document.addEventListener("click",e=>{const td=e.target.closest('table[aria-labe
   const c=["n","o","m","e"][[...tr.querySelectorAll("td")].indexOf(td)];if(!c)return;e.preventDefault();
   if(isMob()){Object.assign(ui,{mlm:thisMonth(),mlreg:{r,c},mls:"",mlq:"",view:"leads",_fresh:true});return render()}
   Object.assign(ui,{lm:thisMonth(),lall:false,lkpi:"",lrow:"",lsrc:"",lq:"",lsal:staffName(me.id)||me.name||"",lsalo:false,lreg:{r,c},view:"leads",_fresh:true});render()});
+/* DB관리 지역 표 (가로: 지역, 세로: 배정·오더·관리·미배정·종결) */
+function leadRegTable(M){const rows=[...M.entries()].sort((a,b)=>regOrder(a[0])-regOrder(b[0]));const RC=[["n","배정"],["o","오더"],["m","관리"],["u","미배정"],["e","종결"]];
+  const tot={};RC.forEach(([c])=>tot[c]=rows.reduce((t,[,o])=>t+(o[c]||0),0));const v=x=>x?x:`<span class="mapt">0</span>`;
+  const on=(r,c)=>ui.lreg&&ui.lreg.r===r&&ui.lreg.c===c?"on":"";
+  const td=(r,c,x,b)=>`<td class="cl ${on(r,c)}" data-rr="${esc(r)}" data-rc="${c}" role="button" title="이 건만 보기">${b?`<b>${x}</b>`:v(x)}</td>`;
+  return `<table class="sumt lsum2 lagg lregt" aria-label="지역별 집계"><thead><tr><th>구분</th>${rows.map(([k])=>`<th>${esc(k)}</th>`).join("")}<th>합계</th></tr></thead><tbody>
+    ${rows.length?RC.map(([c,l])=>`<tr><th>${l}</th>${rows.map(([k,o])=>td(k,c,o[c]||0)).join("")}${td("합계",c,tot[c],true)}</tr>`).join(""):`<tr><td class="mapt">접수 건이 없습니다.</td></tr>`}</tbody></table>`}
 function leadAggTable(M,title,cols,sortFn,cap,lab,cls){const rows=[...M.entries()].sort(sortFn);const tot={n:0,o:0,m:0,e:0,u:0,t:0};rows.forEach(([,o])=>Object.keys(tot).forEach(k=>tot[k]+=o[k]));
   const L=Object.assign({n:"배정",o:"오더",m:"관리",e:"종결",u:"미배정",t:"합계"},lab||{});const v=x=>x?x:`<span class="mapt">0</span>`;
   return `<table class="${cls||"sumt salt lsum2 lagg"}" aria-label="${esc(cap||title)}"><thead><tr><th>${esc(title)}</th>${cols.map(c=>`<th>${L[c]}</th>`).join("")}</tr></thead><tbody>
@@ -2895,7 +2903,7 @@ function renderLeadView0(){
        <div class="kpi kc ${ui.lkpi==="care"?"on":""}" data-lkpi="care" role="button" tabindex="0"><span>관리 중 (전체)</span><b>${care.length}건</b></div></div>
       <p class="mapt vhelp" style="margin:0">접수일자 기준으로 그달 상담 건이 나옵니다. ‘다음 연락일’이 오늘이거나 지난 건은 ‘연락할 건’에 모입니다.<br>숫자를 누르면 아래 목록이 그 건들로 바뀝니다.</p>
       <div class="lsumrow"><div class="sumbox">${sumT}</div><div class="sumbox">${salT}</div></div></div>
-     <div class="sumbox">${leadAggTable(leadAgg(mon,l=>regShort(l.address)),"지역",["n","o","e","m","u"],(a,b)=>regOrder(a[0])-regOrder(b[0]),"지역별 집계")}</div></div>
+     <div class="sumbox">${leadRegTable(leadAgg(mon,l=>regShort(l.address)))}</div></div>
    <div class="toolbar"><input id="lQ" type="search" placeholder="업장명·대표자·연락처·주소·소속·상담내용 검색" value="${esc(ui.lq)}">
      <div class="nav" role="group"><button type="button" id="lAll" class="${label||cfActive("lead")?"":"on"}" title="표·카드·열 필터를 모두 풀고 전체를 봅니다">전체</button></div><span class="mapt">${label?esc(label)+" · ":""}${list.length}건</span>
      <span style="flex:1"></span>${isAdmin()?`<label class="chip"><input type="checkbox" id="lSelAll">전체 선택</label><button class="btn danger" type="button" id="lDel" disabled>선택 삭제 (0)</button>`:""}
@@ -2906,9 +2914,8 @@ function renderLeadView0(){
   applyColW(cols,null,"lead");bindColResize(cols,"lead");view().querySelectorAll(".wtbox").forEach(hbar);
   const re=()=>renderLeadView();
   view().querySelectorAll(".sumt.lsum td.cl").forEach(td=>td.onclick=()=>{/* 숫자 하나 = 그 건만 (다른 표의 걸러보기는 풀림). 같은 칸을 다시 누르면 풀림 */const same=ui.lrow===td.dataset.r&&ui.lsrc===td.dataset.s&&!ui.lsal&&!ui.lreg;ui.lsal="";ui.lsalo=false;ui.lreg=null;if(same){ui.lrow="";ui.lsrc=""}else{ui.lrow=td.dataset.r;ui.lsrc=td.dataset.s}re()});
-  {const RC=["n","o","e","m","u"];view().querySelectorAll('table[aria-label="지역별 집계"] tbody tr').forEach(tr=>{const r=(tr.querySelector("th")||{}).textContent||"";
-    [...tr.querySelectorAll("td")].forEach((td,i)=>{const c=RC[i];if(!c)return;td.classList.add("cl");td.setAttribute("role","button");td.title="이 건만 보기";if(ui.lreg&&ui.lreg.r===r&&ui.lreg.c===c)td.classList.add("on");
-      td.onclick=()=>{const same=ui.lreg&&ui.lreg.r===r&&ui.lreg.c===c;ui.lrow="";ui.lsrc="";ui.lkpi="";ui.lsal="";ui.lsalo=false;ui.lreg=same?null:{r,c};re()}})})}
+  {view().querySelectorAll('.lregt td[data-rc]').forEach(td=>{const r=td.dataset.rr,c=td.dataset.rc;{
+      td.onclick=()=>{const same=ui.lreg&&ui.lreg.r===r&&ui.lreg.c===c;ui.lrow="";ui.lsrc="";ui.lkpi="";ui.lsal="";ui.lsalo=false;ui.lreg=same?null:{r,c};re()}}})}
   view().querySelectorAll(".salt td[data-sal]").forEach(tr=>{const go=()=>{const k=tr.dataset.sal,o=tr.dataset.so==="1";const same=salOn(k,o)&&!ui.lrow&&!ui.lsrc&&!ui.lreg&&!ui.lkpi;ui.lrow="";ui.lsrc="";ui.lkpi="";ui.lreg=null;if(same||(!k&&!o)){ui.lsal="";ui.lsalo=false}else{ui.lsal=k;ui.lsalo=o}re()};tr.onclick=go;tr.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
   document.getElementById("lM").onchange=e=>{if(e.target.value){ui.lm=e.target.value;re()}};
   const ln=document.getElementById("lNow");if(ln)ln.onclick=()=>{ui.lm=thisMonth();re()};
