@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221082659">
+<meta name="hc-build" content="20261221083249">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -231,7 +231,9 @@ table[aria-label="내 DB 지역별"] tbody td{cursor:pointer}
 /* DB관리 위쪽: 카드 줄 = 아래 두 표 너비, 두 표 아래끝 = 지역 표 아래끝 */
 .sumwrap.lsw{align-items:stretch}.lleft{display:flex;flex-direction:column;gap:8px;width:max-content;max-width:100%}
 .lkpis{display:grid!important;grid-template-columns:repeat(4,1fr);width:0;min-width:100%}.lkpis .kpi{min-width:0}
-.lsumrow{display:flex;gap:16px;align-items:stretch;flex:1;margin-top:4px}.lsumrow>.sumbox{display:flex}.lsumrow>.sumbox>table{height:100%}
+.sumwrap.lsw>.sumbox{align-self:flex-start}.lkpis{flex:1}.lkpis .kpi{align-content:center}
+.lsumrow{display:flex;gap:16px;align-items:flex-start;margin-top:4px}
+.lsw .sumt tbody tr.tot th,.lsw .sumt tbody tr.tot td{height:30px}
 @media (max-width:1100px){.lleft{width:auto}.lkpis{width:auto;grid-template-columns:repeat(2,1fr)}.lsumrow{flex-wrap:wrap}}
 .sumwrap{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;padding:14px 20px 0}
 .wt{border-collapse:separate;border-spacing:0;font-size:12.5px;background:var(--panel);white-space:nowrap}
