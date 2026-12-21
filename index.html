@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221065259">
+<meta name="hc-build" content="20261221065806">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -997,7 +997,7 @@ function mobDetail(c){mobRecent(c.id);const ks=custContracts(c.id);const up=(mob
   document.getElementById("mBack").onclick=()=>{ui.mdet=false;ui._fresh=true;render()};
   const s=document.getElementById("mSms");if(s)s.onclick=()=>smsDlg({c});const a=document.getElementById("mAs");if(a)a.onclick=()=>jobDlg(null,c,"as");
   view().querySelectorAll("[data-mfull]").forEach(b=>b.onclick=()=>{ui.mfull=true;ui.mdet=true;ui.ctab=b.dataset.mfull;ui._fresh=true;render()})}
-function mobSched(){if(ui.schTeam===undefined)ui.schTeam=me.role==="sales"?"sales":"install";if(ui.schTeam==="sales"){if(!ui.mvd)ui.mvd=ui.msd||today();return mobSalesSched()}
+function mobSched(){if(ui.schTeam===undefined||!sevCanSee())ui.schTeam=me.role==="sales"?"sales":"install";if(!sevCanSee())ui.schTeam="install";if(ui.schTeam==="sales"){if(!ui.mvd)ui.mvd=ui.msd||today();return mobSalesSched()}
   const td=today();if(!ui.msd)ui.msd=td;if(ui.mall===undefined)ui.mall=!mobTechOnly();const d=ui.msd,mine=mobMine();
   const days=[];for(let i=-3;i<=3;i++)days.push(addDays(d,i));const W=["일","월","화","수","목","금","토"];const wd=x=>new Date(x+"T00:00:00").getDay();
   const live=jobs.filter(j=>j.status!=="취소"&&(ui.mall||mine(j)));const cnt=x=>live.filter(j=>j.visit_date===x).length;const tk=j=>timeKey(j.visit_time);
@@ -2488,7 +2488,7 @@ function schJumpToday(){const tbl=view().querySelector(".wt.sch");if(!tbl)return
     if(box&&box.scrollHeight>box.clientHeight+4){box.scrollTop=row.offsetTop-hh-2;box.getBoundingClientRect().top<0&&box.scrollIntoView({block:"start"})}
     else row.scrollIntoView({block:"start"})})}
 /* 모바일 기사별 일정표: 주간일정(날짜×기사 건수) + 하루(기사별 목록) */
-function mobSchedPc(){if(ui.schTeam===undefined)ui.schTeam=me.role==="sales"?"sales":"install";if(ui.schTeam==="sales")return mobSalesSched();const td=today();if(!ui.mpd)ui.mpd=td;const d=ui.mpd;const W=["일","월","화","수","목","금","토"];const wd=x=>new Date(x+"T00:00:00").getDay();
+function mobSchedPc(){if(ui.schTeam===undefined)ui.schTeam=me.role==="sales"?"sales":"install";if(!sevCanSee())ui.schTeam="install";if(ui.schTeam==="sales")return mobSalesSched();const td=today();if(!ui.mpd)ui.mpd=td;const d=ui.mpd;const W=["일","월","화","수","목","금","토"];const wd=x=>new Date(x+"T00:00:00").getDay();
   const mon=addDays(d,-((wd(d)+6)%7));const days=[];for(let i=0;i<7;i++)days.push(addDays(mon,i));
   const S=schData(days[0],addDays(days[6],1));const {groups,allGroups,entries,off,hid}=S;
   const refOf=x=>[KHOL[x],...notes.filter(n=>n.day===x&&!n.user_id).map(n=>n.note)].filter(Boolean);
@@ -2549,7 +2549,7 @@ function schData(st0,en0){const inM=d=>d&&d>=st0&&d<en0;
     return [...top,...mixed]};
   return {mineS,mj,mn,keyOfName,gk,used,people,nameKeys,hid,allGroups,techOnly,ext,groups,off,entries}}
 function renderSchedView0(){
-  if(ui.schTeam===undefined)ui.schTeam=me.role==="sales"?"sales":"install";
+  if(ui.schTeam===undefined)ui.schTeam=me.role==="sales"?"sales":"install";if(!sevCanSee())ui.schTeam="install";
   if(ui.schTeam==="sales")return renderSalesSched();
   if(!ui.sm)ui.sm=thisMonth();const [st0,en0]=monthRange(ui.sm);const inM=d=>d&&d>=st0&&d<en0;
   /* 영업: 본인이 3차 담당인 설치·추가설치만 */
@@ -2632,7 +2632,9 @@ function sevHidden(){try{return new Set(JSON.parse(localStorage.getItem(sevHidKe
 function sevSetHidden(h){try{localStorage.setItem(sevHidKey(),JSON.stringify([...h]))}catch(_){}}
 function sevCanEdit(e){return isOffice()||(e?e.user_id===me.id:true)}
 function sevSort(a,b){return timeKey(a.time_text).localeCompare(timeKey(b.time_text))||String(a.created_at||"").localeCompare(String(b.created_at||""))}
-function sevTabs(){return `<div class="schtab" role="tablist"><button type="button" role="tab" data-steam="install" class="${ui.schTeam!=="sales"?"on":""}">설치팀</button><button type="button" role="tab" data-steam="sales" class="${ui.schTeam==="sales"?"on":""}">영업팀</button></div>`}
+/* 영업팀 일정은 관리자·사무실·영업만 (A/S 기사는 안 보임) */
+function sevCanSee(){return isOffice()||meHas("sales")||meHas("office")}
+function sevTabs(){if(!sevCanSee()){ui.schTeam="install";return ""}return `<div class="schtab" role="tablist"><button type="button" role="tab" data-steam="install" class="${ui.schTeam!=="sales"?"on":""}">설치팀</button><button type="button" role="tab" data-steam="sales" class="${ui.schTeam==="sales"?"on":""}">영업팀</button></div>`}
 function sevBindTabs(rerender){view().querySelectorAll("[data-steam]").forEach(b=>b.onclick=()=>{ui.schTeam=b.dataset.steam;ui.schJump=true;rerender()})}
 function renderSalesSched(){if(!ui.sm)ui.sm=thisMonth();const [st0,en0]=monthRange(ui.sm);const off=isOffice();
   const [y,m]=ui.sm.split("-").map(Number);const last=new Date(y,m,0).getDate();const td=today();
