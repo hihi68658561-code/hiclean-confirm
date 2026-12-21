@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261218085150">
+<meta name="hc-build" content="20261221023413">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2884,12 +2884,20 @@ function parseLeadSheet(rows,hr){const H=rows[hr].map(h=>nk(h));const at=(pre,k=
 function leadImportDlg(fname,rows){
   const key=l=>(l.recv_date||"")+"|"+nk(l.biz_name)+"|"+dg(l.phone||l.contact_phone);const ex=new Set(leads.map(key));
   const byKey=new Map(leads.map(l=>[key(l),l]));const add=[],upd=[];let skip=0;
-  rows.forEach(r=>{const k=key(r);if(ex.has(k)){skip++;const o=byKey.get(k);if(o&&r.status&&o.status!==r.status&&!upd.some(u=>u.id===o.id))upd.push({id:o.id,status:r.status});return}ex.add(k);const w=whoIs(r.sales_name);r.sales=w.id;r.sales_name=w.name;add.push(r)});
-  openDlg("DB관리 엑셀 업로드",`<p><b>${esc(fname)}</b> · ${rows.length}줄</p><table class="stafft"><tbody><tr><td>새 상담</td><td>${add.length}건</td></tr><tr><td>이미 있는 상담</td><td>${skip}건${upd.length?` <small class="mapt">(이 중 ${upd.length}건은 엑셀 기준으로 상태 갱신)</small>`:""}</td></tr><tr><td>상담 이력</td><td>${add.reduce((a,r)=>a+r.consults.length,0)}개</td></tr></tbody></table>
-    <p class="mapt">접수일자·업장명·연락처가 같은 줄은 이미 있는 것으로 보고 건너뜁니다. ‘3. 1’처럼 연도 없는 날짜는 올해(앞으로 두 달 넘게 남은 날짜면 작년)로 넣습니다.</p>`,
+  /* 이미 있는 상담: 엑셀에 값이 있는 칸만 갱신 — 상태 · 영업담당 · 담당자 · 상담 이력(같은 날짜·같은 내용이 없을 때만 추가, 앱에서 적은 상담은 그대로) */
+  const cnt={st:0,sales:0,cn:0,cons:0};
+  rows.forEach(r=>{const k=key(r);if(ex.has(k)){skip++;const o=byKey.get(k);if(!o)return;let u=upd.find(x=>x.id===o.id);const U=()=>u||(u={id:o.id,p:{}},upd.push(u),u);
+      if(r.status&&o.status!==r.status&&!(u&&u.p.status)){U().p.status=r.status;cnt.st++}
+      if(r.sales_name){const w=whoIs(r.sales_name);if((w.id||null)!==(o.sales||null)||(!w.id&&w.name!==(o.sales_name||""))){U().p.sales=w.id;U().p.sales_name=w.name;cnt.sales++}}
+      if(r.contact_name&&r.contact_name!==(o.contact_name||"")){U().p.contact_name=r.contact_name;cnt.cn++}
+      if(r.consults&&r.consults.length){const base=(u&&u.p.consults)||leadCons(o).slice();const has=c=>base.some(e=>(e.d||"")===(c.d||"")&&nk(e.t)===nk(c.t));const nw=r.consults.filter(c=>!has(c));
+        if(nw.length){U().p.consults=base.concat(nw).sort((a,b)=>String(a.d||"").localeCompare(String(b.d||"")));cnt.cons+=nw.length}}
+      return}ex.add(k);const w=whoIs(r.sales_name);r.sales=w.id;r.sales_name=w.name;add.push(r)});
+  openDlg("DB관리 엑셀 업로드",`<p><b>${esc(fname)}</b> · ${rows.length}줄</p><table class="stafft"><tbody><tr><td>새 상담</td><td>${add.length}건</td></tr><tr><td>이미 있는 상담</td><td>${skip}건${upd.length?` <small class="mapt">(이 중 ${upd.length}건을 엑셀 기준으로 갱신)</small>`:""}</td></tr>${upd.length?`<tr><td>갱신 내용</td><td>${[cnt.st&&"상태 "+cnt.st+"건",cnt.sales&&"영업담당 "+cnt.sales+"건",cnt.cn&&"담당자 "+cnt.cn+"건",cnt.cons&&"상담 이력 "+cnt.cons+"개 추가"].filter(Boolean).join(" · ")}</td></tr>`:""}<tr><td>상담 이력</td><td>${add.reduce((a,r)=>a+r.consults.length,0)}개</td></tr></tbody></table>
+    <p class="mapt">접수일자·업장명·연락처가 같은 줄은 이미 있는 것으로 봅니다. 이미 있는 상담은 엑셀에 적힌 상태·영업담당·담당자로 바꾸고, 없던 상담일자·내용을 덧붙입니다(엑셀 칸이 비어 있으면 그대로 두고, 앱에서 적은 상담은 지우지 않습니다). ‘3. 1’처럼 연도 없는 날짜는 올해(앞으로 두 달 넘게 남은 날짜면 작년)로 넣습니다.</p>`,
     [["취소"],["업로드","pri",async()=>{try{for(let i=0;i<add.length;i+=300){toast(`가져오는 중… ${Math.min(i+300,add.length)}/${add.length}`);const {error}=await sb.from("leads").insert(add.slice(i,i+300));if(error)throw error}
-      for(let i=0;i<upd.length;i++){if(i%20===0)toast(`상태 갱신 중… ${i+1}/${upd.length}`);const {error}=await sb.from("leads").update({status:upd[i].status}).eq("id",upd[i].id);if(error)throw error}
-      toast(`업로드 완료: 새 상담 ${add.length}건${upd.length?` · 상태 갱신 ${upd.length}건`:""}`);await reload(["leads"])}catch(e){toast("가져오는 중 멈췄습니다: "+(e.message||""))}}]])}
+      for(let i=0;i<upd.length;i++){if(i%20===0)toast(`갱신 중… ${i+1}/${upd.length}`);const {error}=await sb.from("leads").update(upd[i].p).eq("id",upd[i].id);if(error)throw error}
+      toast(`업로드 완료: 새 상담 ${add.length}건${upd.length?` · 기존 상담 갱신 ${upd.length}건`:""}`);await reload(["leads"])}catch(e){toast("가져오는 중 멈췄습니다: "+(e.message||""))}}]])}
 
 /* ================= 미수·채권관리 (미수채권현황 엑셀 양식) ================= */
 let rcases=[],rlogs=[];
