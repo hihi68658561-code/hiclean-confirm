@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221082259">
+<meta name="hc-build" content="20261221082659">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -228,7 +228,11 @@ table[aria-label="내 DB 지역별"] tbody td{cursor:pointer}
 .sumt tr.open td,.sumt tr.open th{font-weight:700;background:var(--warn-bg);color:var(--warn-fg)}
 .sumt .k-as{background:#efe2ff;color:#6b21a8}.sumt .k-install{background:var(--ok-bg);color:var(--ok-fg)}.sumt .k-remove{background:#fde2e2;color:#b42318}.sumt .k-addon{background:#fff3c4;color:#8a5a00}
 .kpi .kconv{display:flex;justify-content:space-between;align-items:baseline;gap:6px}.kpi .kconv small{white-space:nowrap}
-.lsumrow{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-top:4px}
+/* DB관리 위쪽: 카드 줄 = 아래 두 표 너비, 두 표 아래끝 = 지역 표 아래끝 */
+.sumwrap.lsw{align-items:stretch}.lleft{display:flex;flex-direction:column;gap:8px;width:max-content;max-width:100%}
+.lkpis{display:grid!important;grid-template-columns:repeat(4,1fr);width:0;min-width:100%}.lkpis .kpi{min-width:0}
+.lsumrow{display:flex;gap:16px;align-items:stretch;flex:1;margin-top:4px}.lsumrow>.sumbox{display:flex}.lsumrow>.sumbox>table{height:100%}
+@media (max-width:1100px){.lleft{width:auto}.lkpis{width:auto;grid-template-columns:repeat(2,1fr)}.lsumrow{flex-wrap:wrap}}
 .sumwrap{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;padding:14px 20px 0}
 .wt{border-collapse:separate;border-spacing:0;font-size:12.5px;background:var(--panel);white-space:nowrap}
 .wt th{position:sticky;top:0;z-index:1;background:var(--line2);font-weight:700;padding:6px 7px;border-bottom:1px solid var(--line);text-align:left}
@@ -2880,10 +2884,10 @@ function renderLeadView0(){
     <tr><th>합계</th>${[...colsS,"*"].map(s=>`<td class="cl ${ui.lrow==="*"&&(ui.lsrc||"*")===s?"on":""}" data-r="*" data-s="${esc(s)}"><b>${cnt(null,s==="*"?null:s==="(없음)"?"":s)}</b></td>`).join("")}</tr></tbody></table>`;
   const label=[ui.lreg?`${ui.lreg.r==="합계"?"전 지역":ui.lreg.r} ${{n:"배정",o:"오더",e:"종결",m:"관리",u:"미배정"}[ui.lreg.c]||""}`:"",ui.lsal&&ui.lsal!=="*"?"영업담당 "+ui.lsal:"",ui.lsalo?"오더":"",ui.lkpi&&KPI[ui.lkpi]?KPI[ui.lkpi][0]:"",ui.lrow&&ui.lrow!=="*"?(ui.lrow==="(미정)"?"상태 없음":ui.lrow):"",ui.lsrc&&ui.lsrc!=="*"?ui.lsrc:""].filter(Boolean).join(" · ");
   const conv=mon.length?Math.round(ord.length*100/mon.length):0;
-  view().innerHTML=`<div class="sumwrap"><div style="display:grid;gap:8px;align-content:start"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">DB관리</h2>
+  view().innerHTML=`<div class="sumwrap lsw"><div class="lleft"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">DB관리</h2>
       <input id="lM" type="month" value="${esc(ui.lm)}" aria-label="기준 월" ${ui.lall?"disabled":""} style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.lm!==thisMonth()&&!ui.lall?`<button class="btn sm" type="button" id="lNow">이번 달</button>`:""}
       <label class="chip"><input type="checkbox" id="lAllP" ${ui.lall?"checked":""}>전체 기간</label></div>
-      <div class="kpis"><div class="kpi kc ${ui.lkpi==="mon"?"on":""}" data-lkpi="mon" role="button" tabindex="0"><span>${ui.lall?"전체 상담":"당월 접수"}</span><b>${mon.length}건</b></div>
+      <div class="kpis lkpis"><div class="kpi kc ${ui.lkpi==="mon"?"on":""}" data-lkpi="mon" role="button" tabindex="0"><span>${ui.lall?"전체 상담":"당월 접수"}</span><b>${mon.length}건</b></div>
        <div class="kpi kc ${ui.lkpi==="ord"?"on":""}" data-lkpi="ord" role="button" tabindex="0"><span class="kconv"><span>계약(오더)</span><small>전환율 ${conv}%</small></span><b>${ord.length}건</b></div>
        <div class="kpi bad kc ${ui.lkpi==="due"?"on":""}" data-lkpi="due" role="button" tabindex="0"><span>연락할 건 (오늘까지)</span><b>${due.length}건</b></div>
        <div class="kpi kc ${ui.lkpi==="care"?"on":""}" data-lkpi="care" role="button" tabindex="0"><span>관리 중 (전체)</span><b>${care.length}건</b></div></div>
