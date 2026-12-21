@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221023413">
+<meta name="hc-build" content="20261221024150">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -313,7 +313,7 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
 .home{padding:16px 20px 28px;display:grid;gap:14px;max-width:1400px}.hhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.hhead h2{margin:0;font-size:20px}
 .hsec{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:10px;align-content:start}.hsec h3{margin:0;font-size:15px;display:flex;align-items:baseline;gap:8px}.hsec h3 a{margin-left:auto;font-weight:400}
 .hk{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.htop{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,440px);gap:14px;align-items:stretch}.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
-.hlist{display:grid;gap:2px}.hrow{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:8px 6px;border-radius:6px;cursor:pointer;border-bottom:1px solid var(--line2);min-width:0}.hrow:hover,.hrow:focus-visible{background:var(--accent-weak)}.hrow.static{cursor:default}.hrow.static:hover{background:none}
+.hlist{display:grid;gap:2px}.badge.kbadge{display:inline-flex;justify-content:center;min-width:62px;box-sizing:border-box;flex:none}.jreg{flex:none;min-width:34px;font-size:13px;color:var(--muted,#6b7280)}.jreg:empty{min-width:0}.hrow{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:8px 6px;border-radius:6px;cursor:pointer;border-bottom:1px solid var(--line2);min-width:0}.hrow:hover,.hrow:focus-visible{background:var(--accent-weak)}.hrow.static{cursor:default}.hrow.static:hover{background:none}
 .htime{min-width:64px;font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}.hname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}.hmsg{flex:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hrecv{display:grid;grid-template-columns:minmax(180px,240px) 1fr;gap:10px;align-items:start}@media (max-width:1000px){.htop{grid-template-columns:1fr}}@media (max-width:760px){.hrecv{grid-template-columns:1fr}.home{padding:12px 16px 24px}.hgrid{grid-template-columns:1fr}}
 .wt.sk td.skest{color:#888;font-style:italic}.wt.sim td{font-size:12px}.wt.sim tr.siok td{background:#e8f7ee}.wt.sim tr.sis td{background:#f3e8ff}.wt.sim select{max-width:340px;font-size:12px}dialog.wide{max-width:min(1150px,96vw);width:96vw}.wt.spl input{width:100%;min-width:60px;padding:4px 6px;border:1px solid var(--line);border-radius:4px;background:var(--field)}.wt.spl td{padding:3px 4px}
@@ -883,7 +883,7 @@ function mobRecent(add){let a=[];try{a=JSON.parse(localStorage.getItem("hc_recen
 function mobMine(){const myNames=[me.name,...(((staff||[]).find(x=>x.user_id===me.id)||{}).aliases||[])].filter(Boolean);
   return j=>(j.techs||[]).includes(me.id)||String(j.tech_names||"").split(/[\s,/·]+/).some(t=>t&&myNames.includes(t))}
 const mobTechOnly=()=>meHas("tech")&&!isOffice();
-function mobJobRow(j,showWho){const c=custById(j.customer_id);return `<button type="button" class="m-it" data-mj="${j.id}"><span class="m-t">${esc(fmtTime(j.visit_time))||"-"}</span><span class="badge ${j.kind}">${esc(kl(j)||j.kind)}</span><b class="m-n">${esc(j.customer_name||(c&&c.name)||"")}</b>${showWho?`<span class="m-w">${esc(whoOf(j)||"미배정")}</span>`:""}${j.status==="완료"?`<span class="m-ok">완료</span>`:j.status==="보류"?`<span class="m-hold">보류</span>`:j.status==="입고수리"||j.status==="_pk"?`<span class="m-pk">입고수리</span>`:j.pickup_date?`<span class="m-hold">재설치</span>`:""}</button>`}
+function mobJobRow(j,showWho){const c=custById(j.customer_id);return `<button type="button" class="m-it" data-mj="${j.id}"><span class="m-t">${esc(fmtTime(j.visit_time))||"-"}</span><span class="badge kbadge ${j.kind}">${esc(kl(j)||j.kind)}</span><span class="jreg">${esc(jobRowRegion(j,c))}</span><b class="m-n">${esc(j.customer_name||(c&&c.name)||"")}</b>${showWho?`<span class="m-w">${esc(jobRowWho(j))}</span>`:""}${j.status==="완료"?`<span class="m-ok">완료</span>`:j.status==="보류"?`<span class="m-hold">보류</span>`:j.status==="입고수리"||j.status==="_pk"?`<span class="m-pk">입고수리</span>`:j.pickup_date?`<span class="m-hold">재설치</span>`:""}</button>`}
 function mobChrome(tabs,NS){
   let top=document.getElementById("mtop"),tab=document.getElementById("mtab");
   if(!top){top=document.createElement("div");top.id="mtop";top.className="m-top";document.querySelector(".app").prepend(top)}
@@ -3502,7 +3502,10 @@ function noticeDlg(n){const isNew=!n;const keep=new Set((n&&n.images||[]).map(i=
 
 /* ================= 홈 (대시보드) ================= */
 function addDays(d,n){const x=new Date(d+"T00:00:00");x.setDate(x.getDate()+n);const p=v=>String(v).padStart(2,"0");return `${x.getFullYear()}-${p(x.getMonth()+1)}-${p(x.getDate())}`}
-function homeJobRow(j){const c=custById(j.customer_id);const who=whoOf(j);return `<button type="button" class="hrow" data-hj="${j.id}"><span class="htime">${esc(fmtTime(j.visit_time)||"-")}</span><span class="badge ${j.kind}">${kl(j)||j.kind}</span><b class="hname">${esc(j.customer_name||(c&&c.name)||"")}</b><span class="mapt">${esc(who||"미배정")}</span>${j.status==="완료"?`<span class="badge s-완료">완료</span>`:""}</button>`}
+/* 일정 한 줄: 시간 · 구분(같은 폭) · 지역 · 업체명 · 영업담당 / 설치자 */
+function jobRowRegion(j,c){return schRegion(j.address||(c&&c.address)||"")}
+function jobRowWho(j){const s=schSales(j),w=whoOf(j);return `${s||"-"} / ${w||"미배정"}`}
+function homeJobRow(j){const c=custById(j.customer_id);return `<button type="button" class="hrow" data-hj="${j.id}"><span class="htime">${esc(fmtTime(j.visit_time)||"-")}</span><span class="badge kbadge ${j.kind}">${kl(j)||j.kind}</span><span class="jreg">${esc(jobRowRegion(j,c))}</span><b class="hname">${esc(j.customer_name||(c&&c.name)||"")}</b><span class="mapt">${esc(jobRowWho(j))}</span>${j.status==="완료"?`<span class="badge s-완료">완료</span>`:""}</button>`}
 function renderHomeView(){const td=today(),tm=addDays(td,1),ym=thisMonth(),[m0,m1]=monthRange(ym);const inM=d=>d&&d>=m0&&d<m1;const tech=me.role==="tech";const noLd=ui.noLeads||!can("m.leads"),noRv=ui.noRecv||!can("m.recv");
   /* 기사 계정(사무실 권한 없음)은 본인에게 배정된 건만 */
   const myNames=[me.name,...(((staff||[]).find(x=>x.user_id===me.id)||{}).aliases||[])].filter(Boolean);
