@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221060546">
+<meta name="hc-build" content="20261221060952">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -4094,7 +4094,7 @@ function renderSinkStock(){const st=skStockItems();const live=st.filter(x=>x.rem
   view().innerHTML=`<div class="toolbar" style="padding:16px 20px 0;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">싱크대 발주</h2>${skTabs()}<span style="flex:1"></span><button class="btn" type="button" id="skNewSt">+ 재고 발주</button></div>
    <div class="toolbar" style="flex-wrap:wrap"><input id="skStQ" type="search" placeholder="품목 검색 (예: 대배수구 700)" style="width:270px" value="${esc(ui.skstq)}">
      <span class="chip on">재고 <b>${sum}</b>개</span><span class="chip">입고예정 ${pend.reduce((a,x)=>a+x.q,0)}</span><span class="chip">출고대기 ${wait.reduce((a,x)=>a+x.q,0)}</span><span class="chip">재고 사용 ${uses.reduce((a,x)=>a+x.q,0)}</span></div>
-   <p class="mapt" style="margin:0 20px">재고는 <b>품목</b>(품명 및 규격)별로 셉니다. ‘재고 발주’를 <b>입고완료</b>하거나 고객 발주를 <b>재고</b>로 바꾸면 늘고, 고객 발주에서 <b>재고에서 사용</b>을 고르면 줄어듭니다. 실제 수량과 다르면 <b>조정</b>을 누르세요.</p>
+   <p class="mapt vhelp" style="margin:0 20px">재고는 <b>품목</b>(품명 및 규격)별로 셉니다. ‘재고 발주’를 <b>입고완료</b>하거나 고객 발주를 <b>재고</b>로 바꾸면 늘고, 고객 발주에서 <b>재고에서 사용</b>을 고르면 줄어듭니다. 실제 수량과 다르면 <b>조정</b>을 누르세요.</p>
    <div class="sec" style="max-width:none"><h3 class="ksec">재고 목록</h3><div class="wtbox"><table class="wt skst" style="width:100%"><thead><tr><th>품명 및 규격</th><th class="num">현재 재고</th><th class="num">입고예정</th><th class="num">출고대기</th><th class="num">입고 누계</th><th class="num">출고 누계</th><th style="width:300px"></th></tr></thead><tbody>
      ${gl.map(x=>`<tr data-sklg="${esc(x.sp)}" title="누르면 이 품목의 재고수불부를 봅니다" style="cursor:pointer" class="${x.stock>0?"":"cx0"}"><td>${esc(x.sp)}${x.fix?` <span class="tag sk-취소" title="품목 정리를 눌러 단가표 품목으로 맞춰 주세요">${esc(x.fix)}</span>`:""}</td><td class="num"><b>${x.stock||0}</b></td><td class="num">${x.pend||""}</td><td class="num">${x.wait||""}</td><td class="num">${x.tin||""}</td><td class="num">${x.tout||""}</td>
        <td style="white-space:nowrap;text-align:right">${x.lots?`${x.fix?`<button type="button" class="btn sm" data-skfix="${esc(x.sp)}">품목 정리</button> `:""}<button type="button" class="btn sm" data-skadj="${esc(x.sp)}">조정</button> ${x.stock>0?`<button type="button" class="btn sm pri" data-skuse="${esc(x.sp)}">고객 발주에 사용</button>`:""}`:""}</td></tr>`).join("")||`<tr><td colspan="7" class="mapt">재고가 없습니다.</td></tr>`}</tbody></table></div>
@@ -6017,6 +6017,8 @@ function helpify(root){(root||document).querySelectorAll("p.vhelp").forEach(p=>{
   if(!h)return;const html=p.innerHTML.trim();if(!html){p.remove();return}
   const b=document.createElement("button");b.type="button";b.className="hlp";b.textContent="!";b.setAttribute("aria-label","설명 보기");b.dataset.help=html;b.title=p.textContent.replace(/\s+/g," ").trim();
   const keep=p.querySelectorAll("button,a,input,select");if(keep.length){/* 안에 버튼이 있으면 버튼만 남김 */const w=document.createElement("div");w.style.cssText="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0";keep.forEach(x=>w.appendChild(x));p.replaceWith(w);b.dataset.help=html.replace(/<(button|a|input|select)[\s\S]*?(<\/\1>|\/?>)/g,"")}else p.remove();
+  /* 같은 제목에 설명이 여럿이면 ! 하나에 합침 */
+  const ex=h.querySelector(".hlp");if(ex){ex.dataset.help+="<br><br>"+b.dataset.help;ex.title+="\n"+b.title;return}
   const tgt=h.querySelector(".hlp-host")||h;tgt.appendChild(b)})}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".hlp");const old=document.getElementById("hlpPop");
   if(!b){if(old&&!e.target.closest("#hlpPop"))old.remove();return}
