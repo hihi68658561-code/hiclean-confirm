@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221064008">
+<meta name="hc-build" content="20261221065259">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -997,21 +997,27 @@ function mobDetail(c){mobRecent(c.id);const ks=custContracts(c.id);const up=(mob
   document.getElementById("mBack").onclick=()=>{ui.mdet=false;ui._fresh=true;render()};
   const s=document.getElementById("mSms");if(s)s.onclick=()=>smsDlg({c});const a=document.getElementById("mAs");if(a)a.onclick=()=>jobDlg(null,c,"as");
   view().querySelectorAll("[data-mfull]").forEach(b=>b.onclick=()=>{ui.mfull=true;ui.mdet=true;ui.ctab=b.dataset.mfull;ui._fresh=true;render()})}
-function mobSched(){const td=today();if(!ui.msd)ui.msd=td;if(ui.mall===undefined)ui.mall=!mobTechOnly();const d=ui.msd,mine=mobMine();
+function mobSched(){if(ui.schTeam===undefined)ui.schTeam=me.role==="sales"?"sales":"install";if(ui.schTeam==="sales"){if(!ui.mvd)ui.mvd=ui.msd||today();return mobSalesSched()}
+  const td=today();if(!ui.msd)ui.msd=td;if(ui.mall===undefined)ui.mall=!mobTechOnly();const d=ui.msd,mine=mobMine();
   const days=[];for(let i=-3;i<=3;i++)days.push(addDays(d,i));const W=["일","월","화","수","목","금","토"];const wd=x=>new Date(x+"T00:00:00").getDay();
   const live=jobs.filter(j=>j.status!=="취소"&&(ui.mall||mine(j)));const cnt=x=>live.filter(j=>j.visit_date===x).length;const tk=j=>timeKey(j.visit_time);
   const list=live.filter(j=>j.visit_date===d).sort((a,b)=>tk(a).localeCompare(tk(b)));
-  view().innerHTML=`<div class="m-body"><div class="m-dt"><button type="button" class="m-dn" data-mdd="-7" aria-label="이전 주">‹</button>${days.map(x=>`<button type="button" class="${x===d?"on":""} ${x===td?"td":""} ${wd(x)===0?"sun":""}" data-mdx="${x}">${W[wd(x)]}<b>${+x.slice(8)}</b>${cnt(x)?`<i>${cnt(x)}</i>`:"<i>&nbsp;</i>"}</button>`).join("")}<button type="button" class="m-dn" data-mdd="7" aria-label="다음 주">›</button></div>
+  view().innerHTML=`<div class="m-body"><div style="display:flex;justify-content:center;margin:4px 0 8px">${sevTabs()}</div><div class="m-dt"><button type="button" class="m-dn" data-mdd="-7" aria-label="이전 주">‹</button>${days.map(x=>`<button type="button" class="${x===d?"on":""} ${x===td?"td":""} ${wd(x)===0?"sun":""}" data-mdx="${x}">${W[wd(x)]}<b>${+x.slice(8)}</b>${cnt(x)?`<i>${cnt(x)}</i>`:"<i>&nbsp;</i>"}</button>`).join("")}<button type="button" class="m-dn" data-mdd="7" aria-label="다음 주">›</button></div>
     <div class="m-srow"><div class="m-chips"><button type="button" class="${ui.mall?"":"on"}" data-mall="0">내 일정만</button><button type="button" class="${ui.mall?"on":""}" data-mall="1">전체</button></div>${d!==td?`<button type="button" class="btn sm" data-mdx="${td}">오늘</button>`:""}</div>
     <section class="m-card"><h4>${+d.slice(5,7)}월 ${+d.slice(8)}일 (${W[wd(d)]})<span class="mapt">${list.length}건</span></h4>${list.map(j=>mobJobRow(j,ui.mall)).join("")||`<p class="mapt">잡힌 일정이 없습니다.</p>`}</section>
-    <button type="button" class="btn m-full" data-mpc="1">기사별 일정표(전체 화면) 보기</button></div>
+    ${(()=>{/* 주간일정 (기사별 건수) */const mon=addDays(d,-((wd(d)+6)%7));const ds=[];for(let i=0;i<7;i++)ds.push(addDays(mon,i));
+      const S=schData(ds[0],addDays(ds[6],1));const {groups,entries}=S;const refOf=x=>[KHOL[x],...notes.filter(n=>n.day===x&&!n.user_id).map(n=>n.note)].filter(Boolean);
+      const short=n=>String(n).length>3?String(n).slice(0,3):n;if(!groups.length)return"";
+      return `<section class="m-card" style="padding:10px 8px"><h4 style="padding:0 6px">주간일정 <span class="mapt">${ymd2(ds[0])} ~ ${ymd2(ds[6]).slice(3)}</span></h4><div style="overflow-x:auto"><table class="mswk"><thead><tr><th></th>${groups.map(g=>`<th>${esc(short(g.name))}</th>`).join("")}</tr></thead><tbody>
+        ${ds.map(x=>{const r=refOf(x);const hol=wd(x)===0||!!KHOL[x];return `<tr class="${x===d?"on":""} ${x===td?"td":""}"><th data-mdx="${x}" class="${hol?"sun":wd(x)===6?"sat":""}">${+x.slice(8)} ${W[wd(x)]}${r.length?`<i title="${esc(r.join(", "))}">•</i>`:""}</th>${groups.map(g=>{const e=entries(g,x);const nj=e.filter(z=>z.j).length;const lv=e.some(z=>z.n&&LEAVE.test(z.n.note));return `<td data-mdx="${x}" class="${lv?"lv":""}">${nj?`<b>${nj}</b>`:lv?"휴":e.some(z=>z.n)?"📝":""}</td>`}).join("")}</tr>`}).join("")}</tbody></table></div>
+        <p class="mapt vhelp" style="margin:6px 6px 0">숫자 = 기사별 작업 건수 · 휴 = 연차·휴무 · 📝 = 메모 · 날짜를 누르면 위에 그날 일정이 나옵니다</p></section>`})()}</div>
     ${canNewJob(null)?`<button type="button" class="m-fab" id="mNew">＋ 신규 접수</button>`:""}`;
-  mobBindJobs();
+  mobBindJobs();sevBindTabs(()=>render());
   view().querySelectorAll("[data-mdx]").forEach(b=>b.onclick=()=>{ui.msd=b.dataset.mdx;mobSched()});
   view().querySelectorAll("[data-mdd]").forEach(b=>b.onclick=()=>{ui.msd=addDays(ui.msd,+b.dataset.mdd);mobSched()});
   view().querySelectorAll("[data-mall]").forEach(b=>b.onclick=()=>{ui.mall=b.dataset.mall==="1";mobSched()});
   const f=document.getElementById("mNew");if(f)f.onclick=()=>jobDlg(null,null,"as",null,{visit_date:ui.msd});
-  const pc=view().querySelector("[data-mpc]");if(pc)pc.onclick=()=>{ui.view="schedpc";ui.schFull=false;ui.mpd=ui.msd;ui.schJump=true;ui._fresh=true;render()}}
+}
 function mobWork(){if(!ui.wm)ui.wm=thisMonth();if(!ui.mwr)ui.mwr="open";if(ui.mwk===undefined)ui.mwk="";const tech=meHas("tech");if(ui.mwall===undefined)ui.mwall=!tech;
   const mine=mobMine();const scoped=jobs.filter(j=>ui.mwall||mine(j));const B=monthBuckets(scoped,ui.wm);const carry=new Set(B.carry.map(j=>j.id));
   const all=B.carry.concat(B.new);const rows={open:B.open,done:B.done,hold:B.hold,all};const [y,m]=ui.wm.split("-").map(Number);
@@ -1393,7 +1399,7 @@ function render0(){
   const nm=document.querySelector("#nav .nmore");if(nm)nm.onclick=()=>{ui.navOpen=!ui.navOpen;render0()};
   document.querySelectorAll("#nav button[data-v]").forEach(b=>b.onclick=()=>{ui.view=b.dataset.v;ui.mdet=false;if(ui.view==="sched")ui.schJump=true;ui.jsel=new Set();ui._fresh=true;render()});
   if(ui.view==="install"||ui.view==="as")ui.view="work";
-  if(ui.view==="schedpc"){if(mob){if(ui.schFull){renderSchedView();addXlsBtn();return}mobSchedPc();return}ui.view="sched"}
+  if(ui.view==="schedpc"){if(mob){if(ui.schFull){renderSchedView();addXlsBtn();return}mobSched();return}ui.view="sched"}
   if(mob&&ui.view==="cust"&&ui.mfull){renderCustView();const bb=document.getElementById("mBackB");if(bb)bb.onclick=()=>{ui.mfull=false;ui._fresh=true;render()};return}
   if(ui.view==="home")renderHomeView();else if(ui.view==="cust")renderCustView();else if(ui.view==="work")renderWorkView();else if(ui.view==="ctrm")renderCtrView();else if(ui.view==="asm")renderAsView();else if(ui.view==="asana")renderAsAnaView();else if(ui.view==="leads")renderLeadView();else if(ui.view==="recv")renderRecvView();else if(ui.view==="deposit"&&isOffice())renderDepositView();else if(ui.view==="allm")renderAllView();else if(ui.view==="sched")renderSchedView();else if(ui.view==="sms")renderSmsView();else if(ui.view==="notice")renderNoticeView();else if(ui.view==="sink")renderSinkView();else if(ui.view==="stock")renderStockView();else if(ui.view==="staff"){ui.view="settings";ui.settab="perm";render()}else if(ui.view==="delete")renderDeleteView();else{/* 설정은 관리자만 · 그 밖의 알 수 없는 화면은 홈으로 */if(!isAdmin()||ui.view!=="settings"){ui.view="home";ui._fresh=true;render();return}if(ui.settab==="etc")renderSettings();else renderStaffView()}
   addXlsBtn();
