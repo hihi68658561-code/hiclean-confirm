@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221024507">
+<meta name="hc-build" content="20261221024558">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -3504,7 +3504,7 @@ function noticeDlg(n){const isNew=!n;const keep=new Set((n&&n.images||[]).map(i=
 function addDays(d,n){const x=new Date(d+"T00:00:00");x.setDate(x.getDate()+n);const p=v=>String(v).padStart(2,"0");return `${x.getFullYear()}-${p(x.getMonth()+1)}-${p(x.getDate())}`}
 /* 일정 한 줄: 시간 · 구분(같은 폭) · 지역 · 업체명 · 영업담당 / 설치자 */
 function jobRowRegion(j,c){return schRegion(j.address||(c&&c.address)||"")}
-function jobRowWho(j){const s=schSales(j),w=whoOf(j);return `${s||"-"} / ${w||"미배정"}`}
+function jobRowWho(j){const w=whoOf(j);if(asLike(j))return w||"미배정";/* A/S는 기사만 */const s=schSales(j);return `${s||"-"} / ${w||"미배정"}`}
 function homeJobRow(j){const c=custById(j.customer_id);return `<button type="button" class="hrow" data-hj="${j.id}"><span class="htime">${esc(fmtTime(j.visit_time)||"-")}</span><span class="badge kbadge ${j.kind}">${kl(j)||j.kind}</span><span class="jreg">${esc(jobRowRegion(j,c))}</span><b class="hname">${esc(j.customer_name||(c&&c.name)||"")}</b><span class="mapt">${esc(jobRowWho(j))}</span>${j.status==="완료"?`<span class="badge s-완료">완료</span>`:""}</button>`}
 function renderHomeView(){const td=today(),tm=addDays(td,1),ym=thisMonth(),[m0,m1]=monthRange(ym);const inM=d=>d&&d>=m0&&d<m1;const tech=me.role==="tech";const noLd=ui.noLeads||!can("m.leads"),noRv=ui.noRecv||!can("m.recv");
   /* 기사 계정(사무실 권한 없음)은 본인에게 배정된 건만 */
