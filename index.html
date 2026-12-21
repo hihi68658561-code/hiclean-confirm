@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221044242">
+<meta name="hc-build" content="20261221044911">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2656,6 +2656,10 @@ function renderSalesSched(){if(!ui.sm)ui.sm=thisMonth();const [st0,en0]=monthRan
     if(t.dataset.vev){const x=sevs.find(z=>z.id===t.dataset.vev);if(x)sevDlg(x);return}
     if(t.dataset.sref&&off){const n=notes.find(x=>x.day===t.dataset.sref&&!x.user_id);noteDlg(null,t.dataset.sref,n);return}
     if(t.dataset.vadd){const [uid,d]=t.dataset.vadd.split("|");sevDlg(null,{user_id:uid,day:d})}}}
+/* 일정표 메모 → DB 상담 이력: 연결된 상담에 {날짜, 메모} 한 줄 (일정을 고치면 같이 바뀌고, 메모를 지우거나 일정을 지우면 빠짐) */
+async function sevSyncLead(evId,leadId,day,memo,who){if(!leadId)return;const l=leads.find(x=>x.id===leadId);if(!l)return;
+  const cur=Array.isArray(l.consults)?l.consults:[];const rest=cur.filter(c=>c.ev!==evId);const next=memo?rest.concat([{d:day,t:memo,by:who||"",ev:evId}]):rest;
+  if(JSON.stringify(next)===JSON.stringify(cur))return;const {error}=await sb.from("leads").update({consults:next}).eq("id",leadId);if(!error)l.consults=next}
 /* 영업 일정 등록 · 수정 */
 function sevDlg(e,pre,back){if(back){setTimeout(()=>{const D=document.getElementById("dlg");if(D&&D.open)D.addEventListener("close",()=>setTimeout(back,60),{once:true})},0)}const isNew=!e;pre=pre||{};const v=e||Object.assign({day:today(),user_id:me.id,kind:"방문",time_text:"",biz_name:"",address:"",customer_id:null,lead_id:null,result:"",memo:""},pre);
   const ro=!sevCanEdit(e||v);const off=isOffice();const ppl=sevSalesPeople();
@@ -2667,14 +2671,18 @@ function sevDlg(e,pre,back){if(back){setTimeout(()=>{const D=document.getElement
       ${off?sel("user_id","영업자",ppl.map(p=>[p.id,p.name]),v.user_id,ro):`<input type="hidden" name="user_id" value="${esc(v.user_id)}">${inp("_who","영업자",nm,"text",true)}`}</div>
     ${inp("address","주소",v.address,"text",ro)}
     <div class="g3">${sel("result","결과",[["",""],...SEV_RES.map(k=>[k,k])],v.result,ro)}<div style="grid-column:span 2">${inp("memo","메모",v.memo,"text",ro)}</div></div></div>`,
-    ro?[["닫기"]]:[["취소"],...(isNew?[]:[["삭제","danger",async()=>{if(!(await askConfirm("이 일정을 삭제할까요?")))return true;const {error}=await sb.from("sales_events").delete().eq("id",e.id);if(error)return toast("삭제하지 못했습니다: "+error.message);toast("삭제했습니다");await reload(["sev"],true);render()}]]),
+    ro?[["닫기"]]:[["취소"],...(isNew?[]:[["삭제","danger",async()=>{if(!(await askConfirm("이 일정을 삭제할까요?")))return true;const {error}=await sb.from("sales_events").delete().eq("id",e.id);if(error)return toast("삭제하지 못했습니다: "+error.message);await sevSyncLead(e.id,e.lead_id,e.day,"");toast("삭제했습니다");await reload(["sev","leads"],true);render()}]]),
      ["저장","pri",async()=>{const f=fdata("vf");const biz=(f.get("biz_name")||"").trim();const day=f.get("day");if(!day){toast("날짜를 입력하세요");return true}
        let kind=f.get("kind")||"방문";if(kind==="기타")kind=(f.get("kind_etc")||"").trim()||"기타";
        if(!biz&&["방문","결제"].includes(kind)){toast("업장명을 입력하세요");return true}
        const c=custById(f.get("customer_id")||"")||customers.find(x=>x.name===biz);
        const row={day,user_id:f.get("user_id")||me.id,kind,time_text:(f.get("time_text")||"").trim(),biz_name:biz,address:(f.get("address")||"").trim()||(c&&c.address)||"",customer_id:c?c.id:null,lead_id:f.get("lead_id")||null,result:f.get("result")||"",memo:(f.get("memo")||"").trim(),updated_at:new Date().toISOString()};
-       const {error}=isNew?await sb.from("sales_events").insert(row):await sb.from("sales_events").update(row).eq("id",e.id);
-       if(error){toast("저장하지 못했습니다: "+error.message);return true}toast("저장했습니다");await reload(["sev"],true);render()}]]);
+       const r=isNew?await sb.from("sales_events").insert(row).select("id").single():await sb.from("sales_events").update(row).eq("id",e.id).select("id").single();
+       if(r.error){toast("저장하지 못했습니다: "+r.error.message);return true}
+       const id=r.data&&r.data.id||(e&&e.id);const who=staffName(row.user_id)||me.name||"";
+       if(e&&e.lead_id&&e.lead_id!==row.lead_id)await sevSyncLead(id,e.lead_id,row.day,"");
+       await sevSyncLead(id,row.lead_id,row.day,row.memo,who);
+       toast("저장했습니다");await reload(["sev","leads"],true);render()}]]);
   if(!ro){const q=s=>document.querySelector('#vf [name="'+s+'"]');const b=q("biz_name"),a=q("address"),cid=q("customer_id"),lid=q("lead_id"),R=document.getElementById("vRes"),ks=q("kind"),ke=q("kind_etc"),us=q("user_id");
     ks.addEventListener("change",()=>{ke.style.display=ks.value==="기타"?"":"none";if(ks.value==="기타")ke.focus()});
     const show=()=>{const t=nk(b.value);if(!t){R.innerHTML="";return}const pool=sevPool(us&&us.tagName==="SELECT"?us.value:null);const hit=pool.filter(x=>nk(x.q).includes(t)).slice(0,20);
@@ -2907,10 +2915,10 @@ function leadDlg(l,pre){const isNew=!l;l=l||Object.assign({status:"",recv_date:t
    <div class="g3"><div style="grid-column:span 2">${inp("address","주소",l.address,"text",ro)}</div>${inp("open_info","운영여부 (오픈일자)",l.open_info,"text",ro,'placeholder="운영중 / 3월 중 개업"')}</div>
    <label class="f">참고사항<textarea name="note" ${ro?"readonly":""}>${esc(l.note)}</textarea></label>
    <h3 class="ksec">상담일정</h3>
-   <div class="g3">${isOffice()?inp("sales_name","영업담당",staffName(l.sales)||l.sales_name,"text",ro,'list="stList2" placeholder="이름 입력 또는 선택"'):inp("_s","영업담당",staffName(l.sales)||l.sales_name,"text",true)}<input type="hidden" name="progress" value="${esc(l.progress||"")}">${inp("feedback_date","상담일자",l.feedback_date,"date",ro)}</div>
-   <div class="g3">${inp("next_date","다음 연락일",l.next_date,"date",ro)}<span></span><span></span></div>
+   <div class="g3">${isOffice()?inp("sales_name","영업담당",staffName(l.sales)||l.sales_name,"text",ro,'list="stList2" placeholder="이름 입력 또는 선택"'):inp("_s","영업담당",staffName(l.sales)||l.sales_name,"text",true)}<input type="hidden" name="progress" value="${esc(l.progress||"")}"><input type="hidden" name="feedback_date" value="${esc(l.feedback_date||"")}"><input type="hidden" name="next_date" value="${esc(l.next_date||"")}"><span></span>
+     ${ui.noSev?"<span></span>":`<div class="f" style="display:flex;align-items:flex-end;justify-content:flex-end">${isNew?`<span class="mapt">상담을 저장한 뒤 방문일정을 잡을 수 있습니다</span>`:`<button type="button" class="btn pri" id="lvAdd">방문일정</button>`}</div>`}</div>
    ${ui.noSev?"":(()=>{const vs=isNew?[]:sevs.filter(e=>e.lead_id===l.id).sort((a,b)=>String(b.day).localeCompare(String(a.day))||sevSort(a,b));
-     return `<div class="lvis"><div style="display:flex;align-items:center;gap:8px;margin:2px 0 6px"><b style="font-size:14px">방문일정</b><span class="mapt">${vs.length?vs.length+"건 · 영업팀 일정표와 같이 바뀝니다":"영업팀 일정표와 같이 바뀝니다"}</span><span style="flex:1"></span>${isNew?`<span class="mapt">상담을 저장한 뒤 잡을 수 있습니다</span>`:`<button type="button" class="btn sm" id="lvAdd">＋ 방문일정</button>`}</div>
+     return `<div class="lvis"><div style="display:flex;align-items:center;gap:8px;margin:2px 0 6px"><b style="font-size:14px">일정이력</b><span class="mapt">${vs.length?vs.length+"건 · 누르면 일정 창이 열립니다":"영업팀 일정표에 잡힌 이 업장의 방문일정이 여기에 나옵니다"}</span></div>
        ${vs.map(e=>`<button type="button" class="m-it lvit" data-lv="${e.id}"><span class="m-t">${esc(ymd2(e.day))} ${esc(e.time_text||"")}</span><span class="badge kbadge sevk-${["방문","결제"].includes(e.kind)?e.kind:"기타"}">${esc(e.kind)}</span><b class="m-n" style="font-weight:500">${esc(staffName(e.user_id)||"")}${e.memo?` <small class="mapt">${esc(e.memo)}</small>`:""}</b>${e.result?`<span class="${e.result==="취소"||e.result==="보류"?"m-hold":"m-ok"}">${esc(e.result)}</span>`:""}</button>`).join("")}</div>`})()}
    <h3 class="ksec">상담 이력</h3>
    <div id="lCons"></div>
@@ -2922,7 +2930,7 @@ function leadDlg(l,pre){const isNew=!l;l=l||Object.assign({status:"",recv_date:t
     ...(can?[["저장","pri",async()=>{const r=await leadSave(l,isNew,cons);if(!r)return true}]]:[])]);
   let cEd=-1;
   const draw=()=>{const box=document.getElementById("lCons");if(!box)return;box.innerHTML=cons.length?`<table class="stafft"><thead><tr><th style="width:110px">상담일자</th><th>내용</th>${ro?"":"<th style='width:104px'></th>"}</tr></thead><tbody>${cons.map((x,i)=>i===cEd&&!ro?`<tr class="pedit"><td style="vertical-align:top"><input type="date" id="lcED" value="${esc(x.d||"")}" aria-label="상담일자" style="width:100%"></td><td><textarea id="lcET" rows="3" aria-label="상담 내용" style="width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);font:inherit;resize:vertical">${esc(x.t||"")}</textarea></td><td style="white-space:nowrap;vertical-align:top"><button type="button" class="btn sm pri" id="lcES">저장</button> <button type="button" class="btn sm" id="lcEC">취소</button></td></tr>`
-     :`<tr><td>${esc(x.d||"")}</td><td style="white-space:pre-wrap">${esc(x.t||"")}${x.by?` <small class="mapt">· ${esc(x.by)}</small>`:""}</td>${ro?"":`<td style="white-space:nowrap"><button type="button" class="btn sm" data-ce="${i}" aria-label="상담 수정">수정</button> <button type="button" class="btn sm danger" data-cx="${i}" aria-label="상담 삭제">삭제</button></td>`}</tr>`).join("")}</tbody></table>`:`<p class="mapt" style="margin:0">상담 이력이 없습니다.</p>`;
+     :`<tr><td>${esc(x.d||"")}</td><td style="white-space:pre-wrap">${x.ev?'<span class="tag sevk-방문" style="font-size:11px;margin-right:4px">일정표</span>':""}${esc(x.t||"")}${x.by?` <small class="mapt">· ${esc(x.by)}</small>`:""}</td>${ro?"":`<td style="white-space:nowrap"><button type="button" class="btn sm" data-ce="${i}" aria-label="상담 수정">수정</button> <button type="button" class="btn sm danger" data-cx="${i}" aria-label="상담 삭제">삭제</button></td>`}</tr>`).join("")}</tbody></table>`:`<p class="mapt" style="margin:0">상담 이력이 없습니다.</p>`;
     box.querySelectorAll("[data-cx]").forEach(b=>b.onclick=()=>{cons.splice(+b.dataset.cx,1);cEd=-1;draw()});
     box.querySelectorAll("[data-ce]").forEach(b=>b.onclick=()=>{cEd=+b.dataset.ce;draw();const t=document.getElementById("lcET");if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}});
     const es=document.getElementById("lcES");if(es){const save=()=>{const t=document.getElementById("lcET").value.trim();if(!t)return toast("상담 내용을 입력하세요");cons[cEd]=Object.assign({},cons[cEd],{d:document.getElementById("lcED").value||cons[cEd].d,t});cEd=-1;draw()};es.onclick=save;
