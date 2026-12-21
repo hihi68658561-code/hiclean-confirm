@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221043316">
+<meta name="hc-build" content="20261221044242">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -438,7 +438,7 @@ dialog .df{justify-content:center}#dlgF:has(.btn:not(.close):not(.pri))::after{c
 #jpTbl tr.pedit{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"d m" "p a" "n n" "b b"}#jpTbl tr.pedit input,#jpTbl tr.pedit select{width:100%;box-sizing:border-box}#jpTbl tr.pedit td:nth-child(6){text-align:right}
 .payin .payadd>*{min-width:0;width:100%;box-sizing:border-box}.paysum{gap:6px 14px}
 }
-.schips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.schtab{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}.schtab button{border:0;background:var(--panel,#fff);padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;color:#495057}.schtab button+button{border-left:1px solid var(--line)}.schtab button.on{background:#1f5fae;color:#fff;font-weight:600}.wt.sch td.k-sev-방문{background:#d9e8fb;color:#0c447c}.wt.sch td.k-sev-결제{background:#d3f0dc;color:#1d6b3a}.wt.sch td.k-sev-기타{background:#e9ecef;color:#495057}.badge.sevk-방문{background:#d9e8fb;color:#0c447c}.badge.sevk-결제{background:#d3f0dc;color:#1d6b3a}.badge.sevk-기타{background:#e9ecef;color:#495057}
+.schips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.lvis{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fafbfd}.lvis .m-it{width:100%}.schtab{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}.schtab button{border:0;background:var(--panel,#fff);padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;color:#495057}.schtab button+button{border-left:1px solid var(--line)}.schtab button.on{background:#1f5fae;color:#fff;font-weight:600}.wt.sch td.k-sev-방문{background:#d9e8fb;color:#0c447c}.wt.sch td.k-sev-결제{background:#d3f0dc;color:#1d6b3a}.wt.sch td.k-sev-기타{background:#e9ecef;color:#495057}.badge.sevk-방문{background:#d9e8fb;color:#0c447c}.badge.sevk-결제{background:#d3f0dc;color:#1d6b3a}.badge.sevk-기타{background:#e9ecef;color:#495057}
 @media (max-width:760px){.schips{flex-basis:100%}}
 .sklg tr.lgsub td{background:#eef1f5}.sklg tr.lgopen td{background:#fafbfc}
 #cfmMsg{white-space:pre-line}
@@ -2657,13 +2657,13 @@ function renderSalesSched(){if(!ui.sm)ui.sm=thisMonth();const [st0,en0]=monthRan
     if(t.dataset.sref&&off){const n=notes.find(x=>x.day===t.dataset.sref&&!x.user_id);noteDlg(null,t.dataset.sref,n);return}
     if(t.dataset.vadd){const [uid,d]=t.dataset.vadd.split("|");sevDlg(null,{user_id:uid,day:d})}}}
 /* 영업 일정 등록 · 수정 */
-function sevDlg(e,pre){const isNew=!e;pre=pre||{};const v=e||Object.assign({day:today(),user_id:me.id,kind:"방문",time_text:"",biz_name:"",address:"",customer_id:null,result:"",memo:""},pre);
+function sevDlg(e,pre,back){if(back){setTimeout(()=>{const D=document.getElementById("dlg");if(D&&D.open)D.addEventListener("close",()=>setTimeout(back,60),{once:true})},0)}const isNew=!e;pre=pre||{};const v=e||Object.assign({day:today(),user_id:me.id,kind:"방문",time_text:"",biz_name:"",address:"",customer_id:null,lead_id:null,result:"",memo:""},pre);
   const ro=!sevCanEdit(e||v);const off=isOffice();const ppl=sevSalesPeople();
   if(ui.noSev)return toast("영업팀 일정표를 쓰려면 Supabase에서 phase1zz17.sql을 실행해 주세요");
   const nm=staffName(v.user_id)||"";
   openDlg((isNew?"영업 일정 등록":"영업 일정")+" · "+esc(`${md(v.day)} (${wday(v.day)})${nm?" · "+nm:""}`),`<div id="vf" style="display:grid;gap:10px">
     <div class="g3">${inp("day","날짜",v.day,"date",ro)}${inp("time_text","시간 (예: 14:00, 오전)",v.time_text,"text",ro)}${(()=>{const std=["방문","결제"].includes(v.kind);return `<div>${sel("kind","구분",SEV_KIND.map(k=>[k,k]),std?v.kind:"기타",ro)}<input name="kind_etc" type="text" placeholder="기타 내용 직접 입력 (예: 교육)" value="${esc(std||v.kind==="기타"?"":v.kind)}" ${ro?"readonly":""} style="margin-top:6px;${std?"display:none":""}"></div>`})()}</div>
-    <div class="g3"><div style="grid-column:span 2;position:relative">${inp("biz_name","업장명 (검색 or 직접입력)",v.biz_name||((v.customer_id&&custById(v.customer_id))||{}).name||"","text",ro,'autocomplete="off" placeholder="업장명·대표자·전화번호·주소로 검색"')}<input type="hidden" name="customer_id" value="${esc(v.customer_id||"")}"><div id="vRes" class="pickres" style="position:absolute;left:0;right:0;z-index:5;background:var(--panel,#fff);box-shadow:0 6px 18px rgba(0,0,0,.12);border-radius:8px"></div></div>
+    <div class="g3"><div style="grid-column:span 2;position:relative">${inp("biz_name","업장명 (검색 or 직접입력)",v.biz_name||((v.customer_id&&custById(v.customer_id))||{}).name||"","text",ro,'autocomplete="off" placeholder="업장명·대표자·전화번호·주소로 검색"')}<input type="hidden" name="customer_id" value="${esc(v.customer_id||"")}"><input type="hidden" name="lead_id" value="${esc(v.lead_id||"")}"><div id="vRes" class="pickres" style="position:absolute;left:0;right:0;z-index:5;background:var(--panel,#fff);box-shadow:0 6px 18px rgba(0,0,0,.12);border-radius:8px"></div></div>
       ${off?sel("user_id","영업자",ppl.map(p=>[p.id,p.name]),v.user_id,ro):`<input type="hidden" name="user_id" value="${esc(v.user_id)}">${inp("_who","영업자",nm,"text",true)}`}</div>
     ${inp("address","주소",v.address,"text",ro)}
     <div class="g3">${sel("result","결과",[["",""],...SEV_RES.map(k=>[k,k])],v.result,ro)}<div style="grid-column:span 2">${inp("memo","메모",v.memo,"text",ro)}</div></div></div>`,
@@ -2672,15 +2672,15 @@ function sevDlg(e,pre){const isNew=!e;pre=pre||{};const v=e||Object.assign({day:
        let kind=f.get("kind")||"방문";if(kind==="기타")kind=(f.get("kind_etc")||"").trim()||"기타";
        if(!biz&&["방문","결제"].includes(kind)){toast("업장명을 입력하세요");return true}
        const c=custById(f.get("customer_id")||"")||customers.find(x=>x.name===biz);
-       const row={day,user_id:f.get("user_id")||me.id,kind,time_text:(f.get("time_text")||"").trim(),biz_name:biz,address:(f.get("address")||"").trim()||(c&&c.address)||"",customer_id:c?c.id:null,result:f.get("result")||"",memo:(f.get("memo")||"").trim(),updated_at:new Date().toISOString()};
+       const row={day,user_id:f.get("user_id")||me.id,kind,time_text:(f.get("time_text")||"").trim(),biz_name:biz,address:(f.get("address")||"").trim()||(c&&c.address)||"",customer_id:c?c.id:null,lead_id:f.get("lead_id")||null,result:f.get("result")||"",memo:(f.get("memo")||"").trim(),updated_at:new Date().toISOString()};
        const {error}=isNew?await sb.from("sales_events").insert(row):await sb.from("sales_events").update(row).eq("id",e.id);
        if(error){toast("저장하지 못했습니다: "+error.message);return true}toast("저장했습니다");await reload(["sev"],true);render()}]]);
-  if(!ro){const q=s=>document.querySelector('#vf [name="'+s+'"]');const b=q("biz_name"),a=q("address"),cid=q("customer_id"),R=document.getElementById("vRes"),ks=q("kind"),ke=q("kind_etc"),us=q("user_id");
+  if(!ro){const q=s=>document.querySelector('#vf [name="'+s+'"]');const b=q("biz_name"),a=q("address"),cid=q("customer_id"),lid=q("lead_id"),R=document.getElementById("vRes"),ks=q("kind"),ke=q("kind_etc"),us=q("user_id");
     ks.addEventListener("change",()=>{ke.style.display=ks.value==="기타"?"":"none";if(ks.value==="기타")ke.focus()});
     const show=()=>{const t=nk(b.value);if(!t){R.innerHTML="";return}const pool=sevPool(us&&us.tagName==="SELECT"?us.value:null);const hit=pool.filter(x=>nk(x.q).includes(t)).slice(0,20);
       R.innerHTML=hit.map((x,i)=>`<button type="button" data-vi="${i}"><b>${esc(x.name)} <span class="tag" style="font-weight:400">${x.t}</span></b><small class="mapt">${esc(x.sub)}</small></button>`).join("")||`<p class="mapt" style="margin:4px 8px">찾는 업장이 없으면 그대로 직접 입력하세요.</p>`;
-      R.querySelectorAll("[data-vi]").forEach(el=>el.onmousedown=ev=>{ev.preventDefault();const x=hit[+el.dataset.vi];b.value=x.name;a.value=x.address||a.value;cid.value=x.t==="고객"?x.id:"";R.innerHTML=""})};
-    b.addEventListener("input",()=>{cid.value="";show()});b.addEventListener("focus",show);b.addEventListener("blur",()=>setTimeout(()=>{R.innerHTML=""},150))}}
+      R.querySelectorAll("[data-vi]").forEach(el=>el.onmousedown=ev=>{ev.preventDefault();const x=hit[+el.dataset.vi];b.value=x.name;a.value=x.address||a.value;cid.value=x.t==="고객"?x.id:"";lid.value=x.t==="DB"?x.id:"";R.innerHTML=""})};
+    b.addEventListener("input",()=>{cid.value="";lid.value="";show()});b.addEventListener("focus",show);b.addEventListener("blur",()=>setTimeout(()=>{R.innerHTML=""},150))}}
 /* 모바일: 영업팀 일정 (날짜별 목록) */
 function mobSalesSched(){const td=today();if(!ui.mvd)ui.mvd=td;const d=ui.mvd;const W=["일","월","화","수","목","금","토"];const wd=x=>new Date(x+"T00:00:00").getDay();
   const mon=addDays(d,-((wd(d)+6)%7));const days=[];for(let i=0;i<7;i++)days.push(addDays(mon,i));const off=isOffice();
@@ -2909,6 +2909,9 @@ function leadDlg(l,pre){const isNew=!l;l=l||Object.assign({status:"",recv_date:t
    <h3 class="ksec">상담일정</h3>
    <div class="g3">${isOffice()?inp("sales_name","영업담당",staffName(l.sales)||l.sales_name,"text",ro,'list="stList2" placeholder="이름 입력 또는 선택"'):inp("_s","영업담당",staffName(l.sales)||l.sales_name,"text",true)}<input type="hidden" name="progress" value="${esc(l.progress||"")}">${inp("feedback_date","상담일자",l.feedback_date,"date",ro)}</div>
    <div class="g3">${inp("next_date","다음 연락일",l.next_date,"date",ro)}<span></span><span></span></div>
+   ${ui.noSev?"":(()=>{const vs=isNew?[]:sevs.filter(e=>e.lead_id===l.id).sort((a,b)=>String(b.day).localeCompare(String(a.day))||sevSort(a,b));
+     return `<div class="lvis"><div style="display:flex;align-items:center;gap:8px;margin:2px 0 6px"><b style="font-size:14px">방문일정</b><span class="mapt">${vs.length?vs.length+"건 · 영업팀 일정표와 같이 바뀝니다":"영업팀 일정표와 같이 바뀝니다"}</span><span style="flex:1"></span>${isNew?`<span class="mapt">상담을 저장한 뒤 잡을 수 있습니다</span>`:`<button type="button" class="btn sm" id="lvAdd">＋ 방문일정</button>`}</div>
+       ${vs.map(e=>`<button type="button" class="m-it lvit" data-lv="${e.id}"><span class="m-t">${esc(ymd2(e.day))} ${esc(e.time_text||"")}</span><span class="badge kbadge sevk-${["방문","결제"].includes(e.kind)?e.kind:"기타"}">${esc(e.kind)}</span><b class="m-n" style="font-weight:500">${esc(staffName(e.user_id)||"")}${e.memo?` <small class="mapt">${esc(e.memo)}</small>`:""}</b>${e.result?`<span class="${e.result==="취소"||e.result==="보류"?"m-hold":"m-ok"}">${esc(e.result)}</span>`:""}</button>`).join("")}</div>`})()}
    <h3 class="ksec">상담 이력</h3>
    <div id="lCons"></div>
    ${ro?"":`<div class="payadd lcadd"><input id="lcD" type="date" value="${today()}" aria-label="상담일자"><textarea id="lcT" rows="3" placeholder="상담 내용 (예: 사장님께 상담 후 오더, 기물 측정 요청)" aria-label="상담 내용" style="padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);font:inherit;resize:vertical;min-width:0"></textarea><button type="button" class="btn pri" id="lcAdd">상담 추가</button></div>
@@ -2929,6 +2932,10 @@ function leadDlg(l,pre){const isNew=!l;l=l||Object.assign({status:"",recv_date:t
   const add=document.getElementById("lcAdd");if(add){const go=()=>{const t=val("lcT").trim();if(!t)return toast("상담 내용을 입력하세요");cons.push({d:val("lcD")||today(),t,by:me.name||""});document.getElementById("lcT").value="";draw()};add.onclick=go;
     document.getElementById("lcT").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.stopPropagation();go()}})}
   const lg=document.getElementById("lGo");if(lg)lg.onclick=e=>{e.preventDefault();goCust(c0)};
+  /* 방문일정: 영업 일정 창을 띄우고, 닫으면 이 상담 창으로 돌아옴 */
+  if(!isNew){const back=()=>{const l2=leads.find(x=>x.id===l.id)||l;leadDlg(l2)};
+    const la=document.getElementById("lvAdd");if(la)la.onclick=()=>sevDlg(null,{lead_id:l.id,biz_name:l.biz_name||l.contact_name||"",address:l.address||"",customer_id:l.customer_id||null,user_id:(isOffice()&&l.sales)||me.id,day:today(),kind:"방문"},back);
+    document.querySelectorAll("#dlgB [data-lv]").forEach(b=>b.onclick=()=>{const e=sevs.find(x=>x.id===b.dataset.lv);if(e)sevDlg(e,null,back)})}
 }
 async function leadSave(l,isNew,cons){const f=fdata("lf");const s=k=>(f.get(k)||"").trim();
   const p={status:f.get("status")||"",recv_date:f.get("recv_date")||null,item:s("item"),source:s("source"),receiver:s("receiver"),org:s("org"),branch:s("branch"),contact_name:s("contact_name"),contact_phone:fmtPhone(s("contact_phone")),
