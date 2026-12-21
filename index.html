@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221042049">
+<meta name="hc-build" content="20261221042616">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2738,7 +2738,7 @@ const LSRC=["중앙회","인바운드","홍보관","MOU","소개","온라인"];
 const LITEM=["초음파","젤라또","수압식","싱크대"];
 const LCOLS=[["status","상태",1],["rdate","접수일자",1],["item","품목",1],["source","유입경로",1],["receiver","접수자·선행자",1],["org","소속(지회/업체)",1],["branch","지부",1],
  ["contact","담당자/직급",1],["cphone","연락처",1],["open","운영여부(오픈일자)",1],["ceo","대표자",1],["name","업장명",1],["addr","주소",1],["phone","업장 연락처",1],["note","참고사항",1],
- ["sales","영업담당",1],["progress","최종 진행내역",1],["fdate","피드백 일자",1],["next","다음 연락일",1],["clast","최근 상담일",1],["ctext","최근 상담내역",1],["ccount","상담 횟수",0],["cust","연결 고객",1],["reg","등록일시",0]];
+ ["sales","영업담당",1],["progress","최종 진행내역",1],["fdate","상담일자",1],["next","다음 연락일",1],["clast","최근 상담일",1],["ctext","최근 상담내역",1],["ccount","상담 횟수",0],["cust","연결 고객",1],["reg","등록일시",0]];
 TCFG.lead={cols:()=>LCOLS,sel:".wt.ld",lead:()=>isAdmin()?2:1};
 const dg=s=>String(s||"").replace(/\D/g,"");
 function leadCons(l){return (Array.isArray(l.consults)?l.consults:[]).slice().sort((a,b)=>String(a.d||"").localeCompare(String(b.d||"")))}
@@ -2894,8 +2894,8 @@ function leadDlg(l,pre){const isNew=!l;l=l||Object.assign({status:"",recv_date:t
    <div class="g3">${inp("biz_name","업장명",l.biz_name,"text",ro)}${inp("ceo","대표자",l.ceo,"text",ro)}${inp("phone","업장 연락처",l.phone,"text",ro)}</div>
    <div class="g3"><div style="grid-column:span 2">${inp("address","주소",l.address,"text",ro)}</div>${inp("open_info","운영여부 (오픈일자)",l.open_info,"text",ro,'placeholder="운영중 / 3월 중 개업"')}</div>
    <label class="f">참고사항<textarea name="note" ${ro?"readonly":""}>${esc(l.note)}</textarea></label>
-   <h3 class="ksec">피드백</h3>
-   <div class="g3">${isOffice()?inp("sales_name","영업담당",staffName(l.sales)||l.sales_name,"text",ro,'list="stList2" placeholder="이름 입력 또는 선택"'):inp("_s","영업담당",staffName(l.sales)||l.sales_name,"text",true)}${inp("progress","최종 진행내역",l.progress,"text",ro,'list="lProg"')}${inp("feedback_date","피드백 일자",l.feedback_date,"date",ro)}</div>
+   <h3 class="ksec">상담일정</h3>
+   <div class="g3">${isOffice()?inp("sales_name","영업담당",staffName(l.sales)||l.sales_name,"text",ro,'list="stList2" placeholder="이름 입력 또는 선택"'):inp("_s","영업담당",staffName(l.sales)||l.sales_name,"text",true)}<input type="hidden" name="progress" value="${esc(l.progress||"")}">${inp("feedback_date","상담일자",l.feedback_date,"date",ro)}</div>
    <div class="g3">${inp("next_date","다음 연락일",l.next_date,"date",ro)}<span></span><span></span></div>
    <h3 class="ksec">상담 이력</h3>
    <div id="lCons"></div>
@@ -5984,7 +5984,7 @@ const HIST_F={name:"업체명",biz_name:"상호",ceo:"대표자",phone:"연락�
   cost:"비용",sink_status:"싱크 상태",sink_memo:"싱크 메모",parts:"부품",done_date:"완료일",pay_status:"납부",paid_type:"유·무상",pay_name:"입금자",pay_memo:"납부 메모",closed:"마감",action:"조치",trip_fee:"출장비",part_fee:"부품비",
   distance:"거리",satisfaction:"만족도",tax_date:"계산서일",det_qty:"세제 수량",det_fee:"세제비",kind_label:"구분명",cancel_date:"취소일",pickup_date:"회수일",pickup_time:"회수시간",pickup_end:"회수 종료",pickup_techs:"회수 기사",
   remove_scope:"철거 범위",remove_ref:"철거 연결",remove_sinks:"철거 싱크",as_item:"A/S 품목",recv_date:"접수일",item:"품목",source:"유입경로",receiver:"접수자",org:"소속",branch:"지점",contact_name:"연락자",contact_phone:"연락처",
-  open_info:"개업정보",note:"메모",sales:"영업담당",sales_name:"영업담당",progress:"진행",feedback_date:"피드백일",next_date:"다음 연락일",consults:"상담내역",order_date:"발주일",site_name:"현장명",due_date:"납기일",items:"품목",
+  open_info:"개업정보",note:"메모",sales:"영업담당",sales_name:"영업담당",progress:"진행",feedback_date:"상담일자",next_date:"다음 연락일",consults:"상담내역",order_date:"발주일",site_name:"현장명",due_date:"납기일",items:"품목",
   in_date:"입고일",out_date:"출고일",supplier:"업체",spec_text:"규격",return_date:"회수일",return_mode:"회수방식",return_from:"회수처",mfg_y:"제조년",mfg_m:"제조월",mfg_d:"제조일",model:"모델",ch:"채널",ty:"타입",lip:"립",drain:"배수",
   no:"번호",used:"중고",remark:"비고",move_date:"일자",qty:"수량",dep_at:"입금일시",bank:"은행",account:"계좌",depositor:"입금자",match_type:"연결 구분",match_id:"연결 건",pay_id:"입금 기록",handled_by:"처리자",handled_at:"처리일시",perms:"업무권한",install_note:"설치 메모"};
 const HIST_MONEY=/^(amount|cost|amt_|trip_fee|part_fee|det_fee|capital)/;
