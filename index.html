@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221042616">
+<meta name="hc-build" content="20261221042731">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2738,7 +2738,7 @@ const LSRC=["중앙회","인바운드","홍보관","MOU","소개","온라인"];
 const LITEM=["초음파","젤라또","수압식","싱크대"];
 const LCOLS=[["status","상태",1],["rdate","접수일자",1],["item","품목",1],["source","유입경로",1],["receiver","접수자·선행자",1],["org","소속(지회/업체)",1],["branch","지부",1],
  ["contact","담당자/직급",1],["cphone","연락처",1],["open","운영여부(오픈일자)",1],["ceo","대표자",1],["name","업장명",1],["addr","주소",1],["phone","업장 연락처",1],["note","참고사항",1],
- ["sales","영업담당",1],["progress","최종 진행내역",1],["fdate","상담일자",1],["next","다음 연락일",1],["clast","최근 상담일",1],["ctext","최근 상담내역",1],["ccount","상담 횟수",0],["cust","연결 고객",1],["reg","등록일시",0]];
+ ["sales","영업담당",1],["fdate","상담일자",1],["next","다음 연락일",1],["clast","최근 상담일",1],["ctext","최근 상담내역",1],["ccount","상담 횟수",0],["cust","연결 고객",1],["reg","등록일시",0]];
 TCFG.lead={cols:()=>LCOLS,sel:".wt.ld",lead:()=>isAdmin()?2:1};
 const dg=s=>String(s||"").replace(/\D/g,"");
 function leadCons(l){return (Array.isArray(l.consults)?l.consults:[]).slice().sort((a,b)=>String(a.d||"").localeCompare(String(b.d||"")))}
