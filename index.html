@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261222060024">
+<meta name="hc-build" content="20261222060839">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -409,7 +409,8 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
 .card .d{font-size:13px;color:var(--mute);display:flex;gap:6px 12px;flex-wrap:wrap}
 .card.click{cursor:pointer}.card.click:hover{border-color:var(--accent)}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 20px 0}
-.kl-s{display:none}
+.kl-s{display:none}label.chip.selhid{display:none!important}.selpx{margin:0;cursor:pointer}
+@media (max-width:760px){.toolbar>.btn{padding:4px 5px;font-size:11px;letter-spacing:-.4px;white-space:nowrap;min-height:0;min-width:0;flex:0 1 auto}.toolbar{gap:4px;padding-left:12px!important;padding-right:12px!important}.toolbar>span[style*="flex:1"]{flex:1 1 0!important;min-width:0}}
 /* 당월 설치·A/S (좁은 화면): 제목·월 한 줄, 집계표 화면 폭·같은 칸, 검색 한 줄, 구분 탭 한 줄 */
 @media (max-width:760px){.wkw>.wkhd{width:100%}.wkt{flex-wrap:nowrap}.wkt h2{font-size:16px!important;white-space:nowrap}.wkt input[type=month]{min-width:0;flex:0 1 150px;margin-left:auto;font-size:13px}
   .wkw>.sumbox{width:100%;flex:1 1 100%}.wksum{width:100%;table-layout:fixed}.wksum th,.wksum td{min-width:0!important;padding:4px 2px!important;text-align:center}.wksum th:first-child{width:56px}
@@ -3791,7 +3792,7 @@ function addXlsBtn(){const v=ui.view;if(!XSEL[v]||!isOffice()||!window.XLSX)retu
       const close=()=>{m.remove();document.removeEventListener("mousedown",out,true)};const out=ev=>{if(!m.contains(ev.target))close()};setTimeout(()=>document.addEventListener("mousedown",out,true),0);
       m.querySelector('[data-k=v]').onclick=()=>{close();exportView()};m.querySelector('[data-k=s]').onclick=()=>{close();setlDlg()}}}
   else{b.textContent="엑셀 다운로드";b.onclick=()=>exportView()}
-  tb.appendChild(b);addPrintBtn(tb)}
+  tb.appendChild(b);addPrintBtn(tb);/* 신규 등록(파란 버튼)은 맨 오른쪽 끝 */const np=[...tb.children].filter(x=>x.matches&&x.matches(".btn.pri")&&/신규|등록|\+/.test(x.textContent));np.forEach(x=>tb.appendChild(x))}
 /* 설정: 하위 탭 (권한관리 = 직원 설정 · 기타설정 = 확인서 인쇄 문구) */
 function ensureSetTabs(){if(ui.view!=="settings"||!isAdmin()||document.getElementById("setTabs"))return;const v=view();if(!v.firstElementChild)return;
   const d=document.createElement("div");d.id="setTabs";d.className="toolbar";d.style.cssText="padding:16px 20px 0;flex-wrap:wrap";
@@ -6101,7 +6102,17 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   const r=b.getBoundingClientRect();const w=Math.min(360,window.innerWidth-16);d.style.width=w+"px";
   d.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.left-12))+"px";d.style.top=(r.bottom+window.scrollY+6)+"px"},true);
 window.addEventListener("scroll",()=>{const o=document.getElementById("hlpPop");if(o)o.remove()},true);
-new MutationObserver(()=>{if(document.querySelector("#view p.vhelp"))requestAnimationFrame(()=>helpify(document.getElementById("view")))}).observe(document.getElementById("view"),{childList:true,subtree:true});
+new MutationObserver(()=>{if(document.querySelector("#view p.vhelp"))requestAnimationFrame(()=>helpify(document.getElementById("view")));if(document.querySelector("#view label.chip:not(.selhid) input[type=checkbox][id]"))requestAnimationFrame(selAllToHead);if(window.innerWidth<760)requestAnimationFrame(shortTbBtns)}).observe(document.getElementById("view"),{childList:true,subtree:true});
+/* 모든 목록: '전체 선택' 글자 칩 대신 표 맨 위 왼쪽 칸의 체크로 전체 선택 (원래 체크는 숨겨 두고 그대로 동작) */
+/* 좁은 화면: 목록 위 버튼 글자 줄여서 한 줄로 */
+const TB_SHORT={"입력화면설정":"화면설정","엑셀 업로드":"엑셀 업","엑셀 다운로드":"엑셀 다운","엑셀 다운로드 ▾":"엑셀 다운 ▾"};
+function shortTbBtns(){document.querySelectorAll("#view .toolbar>.btn").forEach(b=>{if(b.children.length)return;const t=b.textContent.trim();if(TB_SHORT[t]){b.title=b.title||t;b.textContent=TB_SHORT[t]}})}
+function selAllToHead(){document.querySelectorAll("#view label.chip").forEach(lb=>{const inp=lb.querySelector("input[type=checkbox][id]");if(!inp||lb.textContent.trim()!=="전체 선택")return;
+  const t=[...document.querySelectorAll("#view table.wt")].find(t=>t.tHead&&t.tBodies[0]&&t.tBodies[0].querySelector("input[type=checkbox]"));if(!t)return;
+  const th=t.tHead.rows[0]&&t.tHead.rows[0].cells[0];if(!th)return;lb.classList.add("selhid");
+  if(th.querySelector(".selpx"))return;if(th.textContent.trim())return;const px=document.createElement("input");px.type="checkbox";px.className="selpx";px.dataset.for=inp.id;px.checked=inp.checked;px.setAttribute("aria-label","전체 선택");px.title="전체 선택";th.appendChild(px)})}
+document.addEventListener("change",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("selpx")){const o=document.getElementById(t.dataset.for);if(o){o.checked=t.checked;o.dispatchEvent(new Event("change",{bubbles:true}))}}
+  setTimeout(()=>document.querySelectorAll(".selpx").forEach(x=>{const o=document.getElementById(x.dataset.for);if(o)x.checked=o.checked}),0)});
 /* ================= 수정 이력 ([이력] 버튼 · 최종이력 · 전체 이력) ================= */
 let _histNext=null;function histNext(tbl,id){_histNext=id&&!ui.noHist?{tbl,id:String(id)}:null}
 const HIST_TBL={customers:"고객",contracts:"계약",payments:"계약 입금",jobs:"설치·A/S",job_payments:"A/S 입금",leads:"DB관리",sink_orders:"싱크대발주",stock_units:"재고(제품)",wash_moves:"재고(수압식)",bank_deposits:"입금확인"};
