@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261222015425">
+<meta name="hc-build" content="20261222015947">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -237,7 +237,10 @@ table[aria-label="내 DB 지역별"] tbody td{cursor:pointer}
 .lsw .sumt tbody tr.tot th,.lsw .sumt tbody tr.tot td{height:30px}
 @media (max-width:760px){.sumwrap.lsw>*{min-width:0;max-width:100%}.lsumrow>.sumbox{min-width:0;max-width:100%;flex:1 1 100%}.lsumr>.sumbox>table{height:auto}
   .sumt.lregt th,.sumt.lregt td{min-width:0;padding:4px 3px;font-size:11.5px}.sumt.lregt{width:100%}
-  .sumt.lsum{width:100%;table-layout:auto}.sumt.lsum th,.sumt.lsum td{width:auto;min-width:0;max-width:none;padding:4px 3px}.sumt.lsum thead th.lg{font-size:10.5px}}
+  .sumt.lsum th,.sumt.lsum td{width:auto;min-width:0;max-width:none;padding:4px 3px}.sumt.lsum thead th.lg{font-size:10.5px;letter-spacing:-.8px}
+  /* 세 표 모두 화면 폭 = 같은 너비, 표 안의 칸은 같은 폭 (첫 칸 '구분·영업담당'만 46px) */
+  .lleft{width:100%}.lsw .sumt{width:100%!important;table-layout:fixed}.lsw .sumt th,.lsw .sumt td{min-width:0!important;padding:4px 3px;font-size:11.5px;overflow:hidden;text-overflow:clip}
+  .lsw .sumt thead th{white-space:nowrap}.lsw .sumt thead th:first-child{width:46px}.lsw .sumt.salt thead th:first-child{width:auto}}
 @media (max-width:1100px){.lleft{width:auto}.lsumr{flex-wrap:wrap}.lkpis{width:auto;grid-template-columns:repeat(2,1fr)}.lsumrow{flex-wrap:wrap}}
 .sumwrap{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;padding:14px 20px 0}
 .wt{border-collapse:separate;border-spacing:0;font-size:12.5px;background:var(--panel);white-space:nowrap}
