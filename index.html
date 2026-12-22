@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261222005746">
+<meta name="hc-build" content="20261222010650">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -147,7 +147,7 @@ body.mob .app>.top{display:none}body.mob #view{padding-bottom:74px}
 .m-jc{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--panel);border:0;border-left:4px solid transparent;border-radius:12px;padding:9px 12px;margin-bottom:7px;cursor:pointer}.m-jc.late{border-left-color:#d9480f}.m-jc .h{display:flex;align-items:center;gap:7px}.m-jc .d{display:block;margin-top:4px;font-size:12.5px;color:var(--mute)}
 .m-st{font-size:11px;border:1px solid;border-radius:10px;padding:1px 7px;white-space:nowrap}.m-st.s1{color:var(--accent)}.m-st.s2{color:#2f9e44}.m-st.s3{color:#e67700}.m-st.s4{color:#868e96}.m-st.neg{color:#e03131}
 .m-jb{display:block;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:0;cursor:pointer}.m-jb .h{display:flex;align-items:center;gap:7px}.m-jb .d{display:block;margin-top:4px;font-size:12.5px;color:var(--mute)}
-div.m-jc{cursor:default}.m-1l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m-mini{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.m-mini a,.m-mini button{font:inherit;font-size:12px;font-weight:700;background:var(--accent-weak,#eef4fb);color:var(--accent);border:0;border-radius:8px;padding:5px 10px;text-decoration:none;cursor:pointer}
+div.m-jc{cursor:default}.m-mini .m-lwho{margin-left:auto;align-self:center;font-size:13px;white-space:nowrap}.m-1l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m-mini{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.m-mini a,.m-mini button{font:inherit;font-size:12px;font-weight:700;background:var(--accent-weak,#eef4fb);color:var(--accent);border:0;border-radius:8px;padding:5px 10px;text-decoration:none;cursor:pointer}
 .m-lt{font-size:11px;font-weight:700;border-radius:10px;padding:1px 7px;white-space:nowrap}.m-lt.o{background:#fff4d6;color:#b45309}.m-gh{display:flex;justify-content:space-between;align-items:baseline;margin:14px 4px 6px;font-size:13px}.m-gh b{color:#1f7a3d}.m-gh span{color:var(--mute);font-size:12px}.m-lt.c{background:#eceff3;color:#5b6673}.m-lt.v{background:#e6f4ea;color:#2f9e44}.m-lt.g{background:#e8f0fe;color:#1d5fa8}.m-lt.r{background:#ffe3e3;color:#c92a2a}.m-lt.x{border:1px solid var(--line);color:var(--mute)}
 .m-big{font-size:24px;font-weight:800;color:#d9480f;margin-top:2px}.m-jc .smc-t{-webkit-line-clamp:2}.m-jc .h a{color:inherit;text-decoration:none}
 body.mob .ntlist{padding:12px}body.mob .toolbar:has(+ .sec .warnbox),body.mob #view>.toolbar:first-child h2{display:none}body.mob .nt{border-radius:14px}body.mob .nt-au{display:none}body.mob .nt-h{flex-wrap:wrap}
@@ -1297,22 +1297,23 @@ function mobLeads(){const td=today();if(!ui.mlm)ui.mlm=thisMonth();if(!ui.mlk||!
   /* 미배정 = 영업담당이 정해지지 않은 상담 (월과 상관없이 전부) */
   const noSal=l=>!l.sales&&!String(l.sales_name||"").trim();const sets={unasg:all.filter(l=>noSal(l)&&l.status!=="종결"&&!isOrd(l)),open:M.filter(l=>leadOpen(l)&&!noSal(l)),ord:M.filter(isOrd),all:M};
   const RG=ui.mlreg;const RGL={n:"배정",o:"오더",m:"관리",e:"종결"};if(RG)sets.reg=M.filter(l=>l.sales===me.id&&leadRegOk(l,RG));const KK=RG?"reg":ui.mlk;
-  const LT={오더:"s2",종결:"s4",방문:"s1",관리:"s1",미수:"neg"};const srcs=[...new Set(sets[KK].map(l=>l.source||"").filter(Boolean))];if(ui.mls&&!srcs.includes(ui.mls))ui.mls="";
+  const LT={오더:"s2",종결:"s4",방문:"s1",관리:"s1",미수:"neg"};/* 칩: 배정 담당자별 (담당 없음 = 미배정) */const salN=l=>staffName(l.sales)||String(l.sales_name||"").trim()||"미배정";
+  const srcs=[...new Set(sets[KK].map(salN))].sort((a,b)=>(a==="미배정")-(b==="미배정")||sets[KK].filter(l=>salN(l)===b).length-sets[KK].filter(l=>salN(l)===a).length||KO.compare(a,b));if(ui.mls&&!srcs.includes(ui.mls))ui.mls="";
   view().innerHTML=`<div class="m-body"><div class="m-sb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mlQ" type="search" autocomplete="off" placeholder="업장명·대표자·연락처 찾기" aria-label="상담 검색" value="${esc(ui.mlq||"")}"></div>
     <div class="m-mon"><button type="button" data-mlm="-1" aria-label="지난달">‹</button><b>${y}년 ${m}월</b><button type="button" data-mlm="1" aria-label="다음 달">›</button></div>
     <div class="m-sum">${[["unasg","미배정","r"],["open","진행중",""],["ord","오더",""],["all","전체",""]].map(([k,l,c])=>`<button type="button" class="${!RG&&ui.mlk===k?"on":""} ${c}" data-mlk="${k}"><b>${sets[k].length}</b>${l}</button>`).join("")}</div>
-    <div class="m-chips m-kc">${RG?`<button type="button" class="on" id="mlRgX">내 DB · ${esc(RG.r==="합계"?"전 지역":RG.r)} ${RGL[RG.c]||""} ${sets.reg.length} ✕</button>`:""}<button type="button" class="${!RG&&!ui.mls?"on":""}" data-mls="">전체 ${sets[KK].length}</button>${srcs.map(x=>`<button type="button" class="${ui.mls===x?"on":""}" data-mls="${esc(x)}">${esc(x)} ${sets[KK].filter(l=>l.source===x).length}</button>`).join("")}</div>
+    <div class="m-chips m-kc">${RG?`<button type="button" class="on" id="mlRgX">내 DB · ${esc(RG.r==="합계"?"전 지역":RG.r)} ${RGL[RG.c]||""} ${sets.reg.length} ✕</button>`:""}<button type="button" class="${!RG&&!ui.mls?"on":""}" data-mls="">전체 ${sets[KK].length}</button>${srcs.map(x=>`<button type="button" class="${ui.mls===x?"on":""}" data-mls="${esc(x)}">${esc(x)} ${sets[KK].filter(l=>salN(l)===x).length}</button>`).join("")}</div>
     <p class="mapt" style="margin:-2px 2px 8px">${RG?`${m}월 내 DB 중 ${esc(RG.r==="합계"?"전 지역":RG.r)} ${RGL[RG.c]||""} 건 (✕를 누르면 해제)`:ui.mlk==="unasg"?"영업담당이 없는 상담 (월과 상관없이 전부)":`${m}월 전환율 ${M.length?Math.round(sets.ord.length*100/M.length):0}% (${sets.ord.length}/${M.length})`}</p><div id="mlL"></div></div><button type="button" class="m-fab" id="mlNew">＋ 상담 등록</button>`;
   const q=document.getElementById("mlQ");
-  const draw=()=>{ui.mlq=q.value;const qq=csN(q.value.trim());let list=qq?all:sets[KK].filter(l=>!ui.mls||l.source===ui.mls);
+  const draw=()=>{ui.mlq=q.value;const qq=csN(q.value.trim());let list=qq?all:sets[KK].filter(l=>!ui.mls||salN(l)===ui.mls);
     if(qq)list=list.filter(l=>csN([l.biz_name,l.ceo,l.phone,l.contact_phone,l.contact_name,l.address,l.org,l.branch].join(" ")).includes(qq));
     list=list.slice().sort((a,b)=>String(b.recv_date||"").localeCompare(String(a.recv_date||"")));const n=list.length;list=list.slice(0,150);
     document.getElementById("mlL").innerHTML=(qq?`<p class="mapt" style="margin:0 2px 8px">검색 결과 ${n}건 (전체 기간)</p>`:"")+list.map((l,i)=>{const ph=l.phone||l.contact_phone||"";const st=l.status||"없음";const dueL=leadOpen(l)&&l.next_date&&l.next_date<=td;
       const who=staffName(l.sales)||l.sales_name||"";
       const line=[l.item,l.note,dueL?(l.next_date===td?"오늘 연락":"연락일 "+ymd2(l.next_date)+" 지남"):l.next_date&&leadOpen(l)?"다음 연락 "+ymd2(l.next_date):""].filter(Boolean).join(" · ");
       return `<div class="m-jc ${dueL?"late":""}"><button type="button" class="m-jb" data-ml="${l.id}"><span class="h"><span class="m-t">${esc(ymd2(l.recv_date)||"-")}</span>${l.source?`<span class="m-lt x">${esc(l.source)}</span>`:""}<b class="m-n">${esc(l.biz_name||l.ceo||"(이름 없음)")}</b><span class="m-st ${LT[st]||"s4"}">${esc(st)}</span></span>
-        ${line?`<span class="d m-1l">${esc(line)}</span>`:""}<span class="d">${who?"👤 "+esc(who):'<b class="neg">미배정</b>'}${ph?" · "+esc(ph):""}</span></button>
-        <span class="m-mini">${ph?`<a href="tel:${esc(ph.replace(/[^\d+]/g,""))}">📞 전화</a><button type="button" data-mlsms="${i}">💬 문자</button>`:""}<button type="button" data-ml="${l.id}">✎ 상담 추가</button></span></div>`}).join("")
+        ${line?`<span class="d m-1l">${esc(line)}</span>`:""}${l.address?`<span class="d m-1l">📍 ${esc(l.address)}</span>`:""}${ph?`<span class="d">${esc(ph)}</span>`:""}</button>
+        <span class="m-mini">${ph?`<a href="tel:${esc(ph.replace(/[^\d+]/g,""))}">📞 전화</a><button type="button" data-mlsms="${i}">💬 문자</button>`:""}<button type="button" data-ml="${l.id}">✎ 상담 추가</button><span class="m-lwho">${who?"👤 "+esc(who):'<b class="neg">미배정</b>'}</span></span></div>`}).join("")
       +(n>150?`<p class="mapt m-more">${n}건 중 150건만 보입니다. 검색으로 좁혀 보세요.</p>`:"")+(!n?`<p class="mapt m-more">${qq?"찾는 상담이 없습니다.":"해당하는 상담이 없습니다."}</p>`:"");
     document.querySelectorAll("#mlL [data-ml]").forEach(b=>b.onclick=()=>{const l=all.find(x=>x.id===b.dataset.ml);if(l)leadDlg(l)});
     document.querySelectorAll("#mlL [data-mlsms]").forEach(b=>b.onclick=()=>{const l=list[+b.dataset.mlsms];const c=l.customer_id&&custById(l.customer_id);smsDlg({c:c||{name:l.biz_name||"",ceo:l.ceo||"",phone:l.phone||l.contact_phone||""}})})};
