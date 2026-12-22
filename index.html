@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261222004433">
+<meta name="hc-build" content="20261222005746">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -231,7 +231,7 @@ table[aria-label="내 DB 지역별"] tbody td{cursor:pointer}
 /* DB관리 위쪽: 왼쪽 = 카드 + 지역 표(카드 줄 = 지역 표 너비), 오른쪽 = 상태·영업담당 표 */
 .sumwrap.lsw{align-items:stretch}.lleft{display:flex;flex-direction:column;gap:8px;width:max-content;max-width:100%}
 .lkpis{display:grid!important;grid-template-columns:repeat(4,1fr);width:0;min-width:100%}.lkpis .kpi{min-width:0}
-.sumwrap.lsw>.sumbox,.sumwrap.lsw>.lsumr{align-self:flex-start}.lsumr{margin-top:0}.lkpis{flex:1}.lkpis .kpi{align-content:center}
+.sumwrap.lsw{row-gap:8px}.lhead{flex:1 0 100%;display:grid;gap:4px}.lsumrow.lsumr{margin-top:0;align-items:stretch}.lsumr>.sumbox{display:flex}.lsumr>.sumbox>table{height:100%}.lkpis{flex:1}.lkpis .kpi{align-content:center}
 .lsumrow{display:flex;gap:16px;align-items:flex-start;margin-top:4px}
 .lregt th,.lregt td{min-width:46px}.lregt thead th{white-space:nowrap}
 .lsw .sumt tbody tr.tot th,.lsw .sumt tbody tr.tot td{height:30px}
@@ -2837,14 +2837,18 @@ const regOrder=r=>{const i=(typeof AS_REG!=="undefined"?AS_REG:[]).findIndex(x=>
 /* l 목록 → {key:{n(배정),o(오더),m(관리),e(종결),u(미배정),t(합계)}} */
 function leadAgg(list,keyFn){const M=new Map();list.forEach(l=>{const k=keyFn(l);const o=M.get(k)||{n:0,o:0,m:0,e:0,u:0,t:0};o.t++;
   if(leadNoSal(l))o.u++;else o.n++;if(leadIsOrd(l))o.o++;else if(l.status==="종결")o.e++;else if(l.status==="관리")o.m++;M.set(k,o)});return M}
-function leadRegOk(l,g){if(!g)return true;if(g.r!=="합계"&&regShort(l.address)!==g.r)return false;const c=g.c;return c==="n"?!leadNoSal(l):c==="o"?leadIsOrd(l):c==="e"?!leadIsOrd(l)&&l.status==="종결":c==="m"?!leadIsOrd(l)&&l.status==="관리":c==="u"?leadNoSal(l):true}
+/* DB관리 구분(겹치지 않음): 오더 → 종결 → 관리 → 미배정(담당 없음) → 없음(그 외) 순서로 하나만 */
+function leadCat(l){return leadIsOrd(l)?"o":l.status==="종결"?"e":l.status==="관리"?"m":leadNoSal(l)?"u":"x"}
+const LCAT=[["o","오더"],["m","관리"],["e","종결"],["u","미배정"],["x","없음"]];const LCATN=Object.fromEntries(LCAT);
+function leadRegOk(l,g){if(!g)return true;if(g.r!=="합계"&&regShort(l.address)!==g.r)return false;const c=g.c;if(c&&c.startsWith("c:"))return leadCat(l)===c.slice(2);return c==="n"?!leadNoSal(l):c==="o"?leadIsOrd(l):c==="e"?!leadIsOrd(l)&&l.status==="종결":c==="m"?!leadIsOrd(l)&&l.status==="관리":c==="u"?leadNoSal(l):true}
 /* 홈의 ‘내 DB 지역별’ 숫자를 누르면 DB관리에서 그 지역·그 칸 건만 (PC·모바일 공통) */
 document.addEventListener("click",e=>{const td=e.target.closest('table[aria-label="내 DB 지역별"] tbody td');if(!td)return;const tr=td.parentElement;const r=((tr.querySelector("th")||{}).textContent||"").trim();if(!r)return;
   const c=["n","o","m","e"][[...tr.querySelectorAll("td")].indexOf(td)];if(!c)return;e.preventDefault();
   if(isMob()){Object.assign(ui,{mlm:thisMonth(),mlreg:{r,c},mls:"",mlq:"",view:"leads",_fresh:true});return render()}
   Object.assign(ui,{lm:thisMonth(),lall:false,lkpi:"",lrow:"",lsrc:"",lq:"",lsal:staffName(me.id)||me.name||"",lsalo:false,lreg:{r,c},view:"leads",_fresh:true});render()});
 /* DB관리 지역 표 (가로: 지역, 세로: 오더·관리·종결·미배정, 맨 아래 합계 = 그 지역 DB 전체 = 배정+미배정) */
-function leadRegTable(M){const rows=[...M.entries()].sort((a,b)=>regOrder(a[0])-regOrder(b[0]));const RC=[["o","오더"],["m","관리"],["e","종결"],["u","미배정"]];
+function leadRegTable(list){const M=new Map();list.forEach(l=>{const k=regShort(l.address);const o=M.get(k)||{o:0,m:0,e:0,u:0,x:0,t:0};o[leadCat(l)]++;o.t++;M.set(k,o)});
+  const rows=[...M.entries()].sort((a,b)=>regOrder(a[0])-regOrder(b[0]));const RC=LCAT.map(([c,l])=>["c:"+c,l]);RC.forEach(x=>rows.forEach(([,o])=>o[x[0]]=o[x[0].slice(2)]));
   const tot={};RC.forEach(([c])=>tot[c]=rows.reduce((t,[,o])=>t+(o[c]||0),0));const v=x=>x?x:`<span class="mapt">0</span>`;
   const on=(r,c)=>ui.lreg&&ui.lreg.r===r&&ui.lreg.c===c?"on":"";
   const td=(r,c,x,b)=>`<td class="cl ${on(r,c)}" data-rr="${esc(r)}" data-rc="${c}" role="button" title="이 건만 보기">${b?`<b>${x}</b>`:v(x)}</td>`;
@@ -2867,7 +2871,7 @@ function renderLeadView0(){
   const src=ui.lkpi&&KPI[ui.lkpi]?KPI[ui.lkpi][1]:mon;
   const srcs=[...new Set([...LSRC.filter(s=>mon.some(l=>l.source===s)),...mon.map(l=>l.source).filter(Boolean)])];
   const stOf=l=>LSTAT.includes(l.status)?l.status:"";
-  const cnt=(r,s)=>src.filter(l=>(r===null||stOf(l)===r)&&(s===null||(l.source||"")===s)).length;
+  const cnt=(r,s)=>src.filter(l=>(r===null||leadCat(l)===r)&&(s===null||(l.source||"")===s)).length;
   const qq=ui.lq.trim().toLowerCase().replace(/-/g,"");
   /* 영업담당별 배정·오더·전환율 (위 기준 월의 접수 건) */
   const salOf=l=>staffName(l.sales)||l.sales_name||"(미배정)";const isOrd=l=>l.status==="오더"||!!l.customer_id;
@@ -2881,28 +2885,28 @@ function renderLeadView0(){
     ${salRows.map(([k,o])=>`<tr class="${ui.lsal===k?"on":""}"><th>${esc(k)}</th>${sc(k,false,o.n)}${sc(k,true,o.o)}<td>${pct(o.o,o.n)}</td></tr>`).join("")||`<tr><td colspan="4" class="mapt">접수 건이 없습니다.</td></tr>`}
     <tr><th>합계</th>${sc("",false,`<b>${mon.length}</b>`)}${sc("*",true,`<b>${ord.length}</b>`)}<td><b>${pct(ord.length,mon.length)}</b></td></tr></tbody></table>`;
   const regOk=l=>leadRegOk(l,ui.lreg);
-  let list=src.filter(l=>regOk(l)&&(!ui.lsal||ui.lsal==="*"||salOf(l)===ui.lsal)&&(!ui.lsalo||isOrd(l))&&(ui.lrow===""||ui.lrow==="*"||stOf(l)===(ui.lrow==="(미정)"?"":ui.lrow))&&(ui.lsrc===""||ui.lsrc==="*"||(l.source||"")===(ui.lsrc==="(없음)"?"":ui.lsrc))
+  let list=src.filter(l=>regOk(l)&&(!ui.lsal||ui.lsal==="*"||salOf(l)===ui.lsal)&&(!ui.lsalo||isOrd(l))&&(ui.lrow===""||ui.lrow==="*"||leadCat(l)===ui.lrow)&&(ui.lsrc===""||ui.lsrc==="*"||(l.source||"")===(ui.lsrc==="(없음)"?"":ui.lsrc))
     &&(!qq||[l.biz_name,l.ceo,l.phone,l.contact_phone,l.contact_name,l.address,l.org,l.branch,l.receiver,l.sales_name,staffName(l.sales),l.note,...leadCons(l).map(c=>c.t)].join(" ").toLowerCase().replace(/-/g,"").includes(qq)));
   const S=leadGetSort();const cache=new Map();const v=(l)=>{if(!cache.has(l))cache.set(l,leadSortVal(S.c,l));return cache.get(l)};
   list.sort((a,b)=>{const A=v(a),B=v(b);const ea=A===""||A==null,eb=B===""||B==null;if(ea!==eb)return ea?1:-1;const r=typeof A==="number"&&typeof B==="number"?A-B:KO.compare(String(A),String(B));return r*S.d||regCmp(a,b)});
   list=cfApply("lead",list,(c,l)=>cfText(leadCell(c,l)));
   ui.lsel=ui.lsel||new Set();[...ui.lsel].forEach(id=>{if(!list.some(l=>l.id===id))ui.lsel.delete(id)});
   const cols=getCols("lead");const shown=list.slice(0,ui.xAll?1e9:(ui.lN||500));
-  const rowsS=[...LSTAT.filter(r=>r!=="미수"),"(미정)"],colsS=[...srcs,"(없음)"].filter((s,i,a)=>s!=="(없음)"||mon.some(l=>!l.source));
-  const sumT=`<table class="sumt lsum" aria-label="상담 집계"><thead><tr><th class="diag" aria-label="상태/구분"><span class="dg-t">구분</span><span class="dg-b">상태</span></th>${colsS.map(s=>{const t=String(s);return `<th class="${t.length>4?"lg":""}">${esc(t)}</th>`}).join("")}<th>합계</th></tr></thead><tbody>
-    ${rowsS.map(r=>`<tr class="${r==="오더"?"open":""}"><th>${r==="(미정)"?"없음":esc(r)}</th>${[...colsS,"*"].map(s=>`<td class="cl ${ui.lrow===r&&(ui.lsrc||"*")===s?"on":""}" data-r="${esc(r)}" data-s="${esc(s)}">${cnt(r==="(미정)"?"":r,s==="*"?null:s==="(없음)"?"":s)}</td>`).join("")}</tr>`).join("")}
+  const rowsS=LCAT.map(x=>x[0]),colsS=[...srcs,"(없음)"].filter((s,i,a)=>s!=="(없음)"||mon.some(l=>!l.source));
+  const sumT=`<table class="sumt lsum" aria-label="상담 집계"><thead><tr><th>구분</th>${colsS.map(s=>{const t=String(s);return `<th class="${t.length>4?"lg":""}">${esc(t)}</th>`}).join("")}<th>합계</th></tr></thead><tbody>
+    ${rowsS.map(r=>`<tr class="${r==="o"?"open":""}"><th>${LCATN[r]}</th>${[...colsS,"*"].map(s=>`<td class="cl ${ui.lrow===r&&(ui.lsrc||"*")===s?"on":""}" data-r="${esc(r)}" data-s="${esc(s)}">${cnt(r,s==="*"?null:s==="(없음)"?"":s)}</td>`).join("")}</tr>`).join("")}
     <tr><th>합계</th>${[...colsS,"*"].map(s=>`<td class="cl ${ui.lrow==="*"&&(ui.lsrc||"*")===s?"on":""}" data-r="*" data-s="${esc(s)}"><b>${cnt(null,s==="*"?null:s==="(없음)"?"":s)}</b></td>`).join("")}</tr></tbody></table>`;
-  const label=[ui.lreg?`${ui.lreg.r==="합계"?"전 지역":ui.lreg.r} ${{n:"배정",o:"오더",e:"종결",m:"관리",u:"미배정"}[ui.lreg.c]||""}`:"",ui.lsal&&ui.lsal!=="*"?"영업담당 "+ui.lsal:"",ui.lsalo?"오더":"",ui.lkpi&&KPI[ui.lkpi]?KPI[ui.lkpi][0]:"",ui.lrow&&ui.lrow!=="*"?(ui.lrow==="(미정)"?"상태 없음":ui.lrow):"",ui.lsrc&&ui.lsrc!=="*"?ui.lsrc:""].filter(Boolean).join(" · ");
+  const label=[ui.lreg?`${ui.lreg.r==="합계"?"전 지역":ui.lreg.r} ${({n:"배정",o:"오더",e:"종결",m:"관리",u:"미배정",t:"전체"}[ui.lreg.c]||LCATN[String(ui.lreg.c).slice(2)])||""}`:"",ui.lsal&&ui.lsal!=="*"?"영업담당 "+ui.lsal:"",ui.lsalo?"오더":"",ui.lkpi&&KPI[ui.lkpi]?KPI[ui.lkpi][0]:"",ui.lrow&&ui.lrow!=="*"?LCATN[ui.lrow]||"":"",ui.lsrc&&ui.lsrc!=="*"?ui.lsrc:""].filter(Boolean).join(" · ");
   const conv=mon.length?Math.round(ord.length*100/mon.length):0;
-  view().innerHTML=`<div class="sumwrap lsw"><div class="lleft"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">DB관리</h2>
+  view().innerHTML=`<div class="sumwrap lsw"><div class="lhead"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">DB관리</h2>
       <input id="lM" type="month" value="${esc(ui.lm)}" aria-label="기준 월" ${ui.lall?"disabled":""} style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.lm!==thisMonth()&&!ui.lall?`<button class="btn sm" type="button" id="lNow">이번 달</button>`:""}
       <label class="chip"><input type="checkbox" id="lAllP" ${ui.lall?"checked":""}>전체 기간</label></div>
-      <div class="kpis lkpis"><div class="kpi kc ${ui.lkpi==="mon"?"on":""}" data-lkpi="mon" role="button" tabindex="0"><span>${ui.lall?"전체 상담":"당월 접수"}</span><b>${mon.length}건</b></div>
+      <p class="mapt vhelp" style="margin:0">접수일자 기준으로 그달 상담 건이 나옵니다. ‘다음 연락일’이 오늘이거나 지난 건은 ‘연락할 건’에 모입니다.<br>숫자를 누르면 아래 목록이 그 건들로 바뀝니다.<br>구분은 한 건이 한 곳에만 들어갑니다: 오더 → 종결 → 관리 → 미배정(영업담당 없음) → 없음(그 외) 순서로 먼저 해당하는 곳.</p></div>
+      <div class="lleft"><div class="kpis lkpis"><div class="kpi kc ${ui.lkpi==="mon"?"on":""}" data-lkpi="mon" role="button" tabindex="0"><span>${ui.lall?"전체 상담":"당월 접수"}</span><b>${mon.length}건</b></div>
        <div class="kpi kc ${ui.lkpi==="ord"?"on":""}" data-lkpi="ord" role="button" tabindex="0"><span class="kconv"><span>계약(오더)</span><small>전환율 ${conv}%</small></span><b>${ord.length}건</b></div>
        <div class="kpi bad kc ${ui.lkpi==="due"?"on":""}" data-lkpi="due" role="button" tabindex="0"><span>연락할 건 (오늘까지)</span><b>${due.length}건</b></div>
        <div class="kpi kc ${ui.lkpi==="care"?"on":""}" data-lkpi="care" role="button" tabindex="0"><span>관리 중 (전체)</span><b>${care.length}건</b></div></div>
-      <p class="mapt vhelp" style="margin:0">접수일자 기준으로 그달 상담 건이 나옵니다. ‘다음 연락일’이 오늘이거나 지난 건은 ‘연락할 건’에 모입니다.<br>숫자를 누르면 아래 목록이 그 건들로 바뀝니다.</p>
-      <div class="lsumrow"><div class="sumbox">${leadRegTable(leadAgg(mon,l=>regShort(l.address)))}</div></div></div>
+      <div class="lsumrow"><div class="sumbox">${leadRegTable(mon)}</div></div></div>
      <div class="lsumrow lsumr"><div class="sumbox">${sumT}</div><div class="sumbox">${salT}</div></div></div>
    <div class="toolbar"><input id="lQ" type="search" placeholder="업장명·대표자·연락처·주소·소속·상담내용 검색" value="${esc(ui.lq)}">
      <div class="nav" role="group"><button type="button" id="lAll" class="${label||cfActive("lead")?"":"on"}" title="표·카드·열 필터를 모두 풀고 전체를 봅니다">전체</button></div><span class="mapt">${label?esc(label)+" · ":""}${list.length}건</span>
