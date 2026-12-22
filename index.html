@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261222053534">
+<meta name="hc-build" content="20261222053939">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -985,7 +985,7 @@ function mobHome(){const td=today(),mine=mobMine(),tech=mobTechOnly();
     box.querySelectorAll("[data-mn]").forEach(b=>b.onclick=()=>{if(ui.nopen===undefined)ui.nopen=new Set();ui.nopen.add(b.dataset.mn);ui.view="notice";ui.ntab="nt";ui._fresh=true;render()})};
   view().querySelectorAll("[data-mnt]").forEach(b=>b.onclick=()=>{ui.hnt=b.dataset.mnt;mNtLoad()});mNtLoad()}
 /* 모바일 카드 공통: 주소·연락처 줄은 항상, 담당자는 버튼 줄 오른쪽 끝 (DB관리 모바일과 같은 모양) */
-function mobCI(c){c=c||{};const ph=c.phone||c.phone2||"";return `<span class="d m-1l">📍 ${c.address?esc(c.address):'<span class="mapt">주소 없음</span>'}</span><span class="d">📞 ${ph?esc(ph):'<span class="mapt">연락처 없음</span>'}</span>`}
+function mobCI(c){c=c||{};const ph=c.phone||c.phone2||"";return `<span class="d m-1l">${c.address?esc(c.address):'<span class="mapt">주소 없음</span>'}</span><span class="d">${ph?esc(ph):'<span class="mapt">연락처 없음</span>'}</span>`}
 function mobMini(c,smsAttr,who,whoLbl){c=c||{};const ph=c.phone||c.phone2||"";return `<span class="m-mini">${ph?`<a href="tel:${esc(ph.replace(/[^\d+]/g,""))}">📞 전화</a>${smsAttr&&c.id?`<button type="button" ${smsAttr}="${c.id}">💬 문자</button>`:""}`:""}<span class="m-lwho">${who?"👤 "+esc(who):`<b class="neg">${whoLbl||"미배정"}</b>`}</span></span>`}
 function mobBindJobs(){view().querySelectorAll("[data-mj]").forEach(b=>b.onclick=()=>{const j=jobs.find(x=>x.id===b.dataset.mj);if(j)jobDlg(j)})}
 function mobUnpaidMap(){const m={};try{if(!ui.noRecv&&!mobTechOnly())recvItems().forEach(x=>{if(x.c&&x.open)m[x.c.id]=(m[x.c.id]||0)+Number(x.unpaid||0)})}catch(e){}return m}
@@ -1322,7 +1322,7 @@ function mobLeads(){const td=today();if(!ui.mlm)ui.mlm=thisMonth();if(!ui.mlk||!
       const who=staffName(l.sales)||l.sales_name||"";
       const line=[l.item,l.note,dueL?(l.next_date===td?"오늘 연락":"연락일 "+ymd2(l.next_date)+" 지남"):l.next_date&&leadOpen(l)?"다음 연락 "+ymd2(l.next_date):""].filter(Boolean).join(" · ");
       return `<div class="m-jc ${dueL?"late":""}"><button type="button" class="m-jb" data-ml="${l.id}"><span class="h"><span class="m-t">${esc(ymd2(l.recv_date)||"-")}</span>${l.source?`<span class="m-lt x">${esc(l.source)}</span>`:""}<b class="m-n">${esc(l.biz_name||l.ceo||"(이름 없음)")}</b><span class="m-st ${LT[st]||"s4"}">${esc(st)}</span></span>
-        ${line?`<span class="d m-1l">${esc(line)}</span>`:""}${l.address?`<span class="d m-1l">📍 ${esc(l.address)}</span>`:""}${ph?`<span class="d">${esc(ph)}</span>`:""}</button>
+        ${line?`<span class="d m-1l">${esc(line)}</span>`:""}${l.address?`<span class="d m-1l">${esc(l.address)}</span>`:""}${ph?`<span class="d">${esc(ph)}</span>`:""}</button>
         <span class="m-mini">${ph?`<a href="tel:${esc(ph.replace(/[^\d+]/g,""))}">📞 전화</a><button type="button" data-mlsms="${i}">💬 문자</button>`:""}<button type="button" data-ml="${l.id}">✎ 상담 추가</button><span class="m-lwho">${who?"👤 "+esc(who):'<b class="neg">미배정</b>'}</span></span></div>`}).join("")
       +(n>150?`<p class="mapt m-more">${n}건 중 150건만 보입니다. 검색으로 좁혀 보세요.</p>`:"")+(!n?`<p class="mapt m-more">${qq?"찾는 상담이 없습니다.":"해당하는 상담이 없습니다."}</p>`:"");
     document.querySelectorAll("#mlL [data-ml]").forEach(b=>b.onclick=()=>{const l=all.find(x=>x.id===b.dataset.ml);if(l)leadDlg(l)});
