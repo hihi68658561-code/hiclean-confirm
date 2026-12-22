@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261222055712">
+<meta name="hc-build" content="20261222060024">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -409,6 +409,11 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
 .card .d{font-size:13px;color:var(--mute);display:flex;gap:6px 12px;flex-wrap:wrap}
 .card.click{cursor:pointer}.card.click:hover{border-color:var(--accent)}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 20px 0}
+.kl-s{display:none}
+/* 당월 설치·A/S (좁은 화면): 제목·월 한 줄, 집계표 화면 폭·같은 칸, 검색 한 줄, 구분 탭 한 줄 */
+@media (max-width:760px){.wkw>.wkhd{width:100%}.wkt{flex-wrap:nowrap}.wkt h2{font-size:16px!important;white-space:nowrap}.wkt input[type=month]{min-width:0;flex:0 1 150px;margin-left:auto;font-size:13px}
+  .wkw>.sumbox{width:100%;flex:1 1 100%}.wksum{width:100%;table-layout:fixed}.wksum th,.wksum td{min-width:0!important;padding:4px 2px!important;text-align:center}.wksum th:first-child{width:56px}
+  .wkq{flex:1 1 100%;width:100%;box-sizing:border-box}.wknav{flex-wrap:nowrap;width:100%}.wknav>button{flex:1 1 0;padding-left:2px;padding-right:2px;white-space:nowrap}.wknav .kl-l{display:none}.wknav .kl-s{display:inline}}
 .toolbar select,.toolbar input{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)}
 .badge{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:10px;font-weight:700;background:var(--line2);color:var(--mute)}
 .badge.install{background:var(--ok-bg);color:var(--ok-fg)}.badge.as{background:var(--bad-bg);color:var(--bad-fg)}
@@ -5279,7 +5284,7 @@ function renderWorkView0(){
   {const td0=today();list=cfApply("work",list,(c,j)=>cfText(wCell(c,j,custById(j.customer_id)||{},ctrById(j.contract_id)||custContracts(j.customer_id)[0]||{},td0)))}
   const rowLabel=(WROWS.find(r=>r[0]===ui.wrow)||[0,"전체 기록"])[1];
   const WK=KINDS.filter(k=>k!=="etc"||WROWS.some(([r])=>Number(cnt(r,"etc"))>0));/* 기타는 그 달에 기타 건이 있을 때만 */
-  const sumT=`<table class="sumt" aria-label="${esc(ui.wm)} 작업 집계"><thead><tr><th></th>${WK.map(k=>`<th class="k-${k}">${KLABEL[k]}</th>`).join("")}<th>합계</th></tr></thead><tbody>
+  const sumT=`<table class="sumt wksum" aria-label="${esc(ui.wm)} 작업 집계"><thead><tr><th></th>${WK.map(k=>`<th class="k-${k}">${KLABEL[k]}</th>`).join("")}<th>합계</th></tr></thead><tbody>
     ${WROWS.map(([r,l])=>`<tr class="${r==="open"?"open":""}"><th>${l}</th>${[...WK,""].map(k=>`<td class="cl ${ui.wrow===r&&ui.wkind===k&&!ui.jpay?"on":""}" data-r="${r}" data-k="${k}" title="${l}${k?" · "+KLABEL[k]:""} 목록 보기">${cnt(r,k)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   const admin=isAdmin(),selOK=isOffice();
   const wcols=getCols("work");
@@ -5288,12 +5293,12 @@ function renderWorkView0(){
      ${rows.map((j,i)=>{const c=custById(j.customer_id)||{};const k=ctrById(j.contract_id)||custContracts(j.customer_id)[0]||{};
        return `<tr data-j="${j.id}">${selOK?`<td><input type="checkbox" class="jsel" data-js="${j.id}" ${ui.jsel.has(j.id)?"checked":""} aria-label="선택"></td>`:""}<td>${i+1}</td>${wcols.map(col=>wCell(col,j,c,k,td)).join("")}</tr>`}).join("")||`<tr><td colspan="${wcols.length+2}" class="mapt" style="cursor:default">해당하는 작업이 없습니다.</td></tr>`}</tbody></table></div>
      ${list.length>500?`<p class="mapt">앞의 500건만 보입니다. 검색이나 구분으로 좁혀 주세요.</p>`:""}</div>`};
-  view().innerHTML=`<div class="sumwrap"><div style="display:grid;gap:6px"><div style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;font-size:18px">당월 설치·A/S 전체리스트</h2>
+  view().innerHTML=`<div class="sumwrap wkw"><div class="wkhd" style="display:grid;gap:6px"><div class="wkt" style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;font-size:18px">당월 설치·A/S 전체리스트</h2>
       <input id="wM" type="month" value="${esc(ui.wm)}" aria-label="기준 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.wm!==thisMonth()?`<button class="btn sm" type="button" id="wNow">이번 달</button>`:""}</div>
       <p class="mapt vhelp" style="margin:0">숫자를 누르면 아래 목록이 그 건들로 바뀝니다.</p></div><div class="sumbox">${sumT}</div></div>
     <div class="toolbar">
-    <input id="jQ" type="search" placeholder="업체명(상호)·전화·주소·기사 검색" value="${esc(ui.jq)}" aria-label="검색">
-    <div class="nav" role="group" aria-label="구분">${[["","전체"],...KINDS.map(k=>[k,KLABEL[k]])].map(([k,l])=>`<button type="button" data-wk="${k}" class="${ui.wkind===k?"on":""}">${l}</button>`).join("")}</div>
+    <input id="jQ" class="wkq" type="search" placeholder="업체명(상호)·전화·주소·기사 검색" value="${esc(ui.jq)}" aria-label="검색">
+    <div class="nav wknav" role="group" aria-label="구분">${[["","전체"],...KINDS.filter(k=>k!=="etc").map(k=>[k,KLABEL[k]])].map(([k,l])=>{const sh={addon:"추.설",move:"이.설"}[k];return `<button type="button" data-wk="${k}" class="${ui.wkind===k?"on":""}">${sh?`<span class="kl-l">${l}</span><span class="kl-s">${sh}</span>`:l}</button>`}).join("")}</div>
     ${meHas("tech")?`<select id="jScope" aria-label="범위"><option value="mine" ${ui.jscope==="mine"?"selected":""}>내 배정 건</option><option value="all" ${ui.jscope==="all"?"selected":""}>전체</option></select>
     <div class="nav" role="group" aria-label="보기"><button type="button" data-wv="table" class="${ui.wview==="table"?"on":""}">표</button><button type="button" data-wv="card" class="${ui.wview==="card"?"on":""}">카드</button></div>`:""}
     <span style="flex:1"></span>
