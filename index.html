@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261222020613">
+<meta name="hc-build" content="20261222024446">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -4072,7 +4072,9 @@ function skInstalled(o){const j=skJobOf(o);if(j&&j.status==="완료")return j.do
 /* 설치가 끝난 고객의 '입고완료' 발주 → 자동으로 '출고완료' (출고일자 = 설치일) */
 /* 2026년 이전에 입고된 고객 발주(입고완료)는 모두 출고완료 처리 (출고일자 = 입고일자). '…재고' 업장은 실제 재고라 그대로 */
 const skOldOut=o=>o.status==="입고완료"&&!skIsStockOrder(o)&&!/재고/.test(o.site_name||"")&&String(o.in_date||o.order_date||"9")<"2026-01-01";
-async function skAutoOut(){if(!isOffice()||!skOrders)return;const t=skOrders.filter(o=>skOldOut(o)||(o.status==="입고완료"&&!skIsStockOrder(o)&&skInstalled(o)));
+/* 재고사용·중고사용(품목이 모두 재고에서 나감)은 입고 단계가 없으니 신규접수·발주완료여도 설치 완료면 출고완료 */
+const skAllStock=o=>{const its=o.items||[];return its.length>0&&its.every(it=>it.from_stock)};
+async function skAutoOut(){if(!isOffice()||!skOrders)return;const t=skOrders.filter(o=>skOldOut(o)||(!skIsStockOrder(o)&&skInstalled(o)&&(o.status==="입고완료"||(["신규접수","주문완료"].includes(o.status)&&skAllStock(o)))));
   for(const o of t){const d=skOldOut(o)?(o.in_date||o.order_date):skInstalled(o);const {error}=await sb.from("sink_orders").update({status:"출고완료",out_date:o.out_date||d}).eq("id",o.id);if(!error){o.status="출고완료";o.out_date=o.out_date||d}}}
 /* ===== 싱크대 재고: 품목 기준 =====
    재고는 '품명 및 규격' 글자가 같은 것끼리 한 품목. 입고분(발주)은 안에서만 쓰고, 쓸 때는 오래된 입고분부터 자동으로 뺀다 */
