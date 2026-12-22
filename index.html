@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261222053939">
+<meta name="hc-build" content="20261222054716">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -3970,7 +3970,7 @@ document.addEventListener("change",e=>{const t=e.target;if(!t||!t.matches||!t.ma
   const st=document.querySelector('#dlg select[name="status"]');if(!st||![...st.options].some(o=>o.value==="재고등록"))return;
   if(t.name==="out_date"){if(st.value!=="취소")st.value="출고완료"}else if(["신규접수","주문완료"].includes(st.value))st.value="입고완료";
   st.dispatchEvent(new Event("change",{bubbles:true}))});
-async function renderSinkView(){const off=isOffice();if(!skOrders)view().innerHTML=`<p class="mapt" style="padding:20px">불러오는 중…</p>`;await fetchSink();if(off&&!ui._skRmSync){ui._skRmSync=1;try{await sinkRemoveSync()}catch(_){}}if(off){try{await skRetFix()}catch(_){}}
+async function renderSinkView(){/* 모바일 화면에서 저장·삭제 뒤 다시 그릴 때 PC 화면이 그려지던 문제: 모바일이면 모바일 싱크대 화면으로 */if(isMob()){await fetchSink();return mobSink()}const off=isOffice();if(!skOrders)view().innerHTML=`<p class="mapt" style="padding:20px">불러오는 중…</p>`;await fetchSink();if(off&&!ui._skRmSync){ui._skRmSync=1;try{await sinkRemoveSync()}catch(_){}}if(off){try{await skRetFix()}catch(_){}}
   if(!off)ui.sktab="order";if(!ui.sktab)ui.sktab="order";XSEL.sink=ui.sktab==="stock"?".wt.skst":ui.sktab==="price"?".wt.spl":ui.sktab==="base"?".wt.skb":".wt.sk";XNAME.sink=ui.sktab==="stock"?"싱크대 재고현황":ui.sktab==="price"?"싱크대 단가표":"싱크대 발주";
   if(off){await fetchSkPrice();await fetchSkMap()}if(ui.sktab==="stock")return renderSinkStock();if(ui.sktab==="price")return renderSinkPrice();if(ui.sktab==="base")return renderSinkBase();
   ["skq"].forEach(k=>{if(ui[k]===undefined)ui[k]=""});if(ui.skst===undefined)ui.skst="";/* 기본: 전체 *//* 기본: 지난달~이번 달 발주 중 아직 출고 안 된 것 */
