@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261221085544">
+<meta name="hc-build" content="20261222004433">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -227,15 +227,15 @@ table[aria-label="내 DB 지역별"] tbody td{cursor:pointer}
 .sumt td.cl{cursor:pointer}.sumt td.cl:hover{background:var(--accent-weak)}.sumt td.on{outline:2px solid var(--accent);outline-offset:-2px;font-weight:700}
 .sumt tr.open td,.sumt tr.open th{font-weight:700;background:var(--warn-bg);color:var(--warn-fg)}
 .sumt .k-as{background:#efe2ff;color:#6b21a8}.sumt .k-install{background:var(--ok-bg);color:var(--ok-fg)}.sumt .k-remove{background:#fde2e2;color:#b42318}.sumt .k-addon{background:#fff3c4;color:#8a5a00}
-.kpi .kconv{display:flex;justify-content:space-between;align-items:baseline;gap:6px}.kpi .kconv small{white-space:nowrap}
-/* DB관리 위쪽: 카드 줄 = 아래 두 표 너비, 두 표 아래끝 = 지역 표 아래끝 */
+.kpi .kconv{display:flex;justify-content:space-between;align-items:baseline;gap:6px}.kpi .kconv small,.kpi .kconv>span{white-space:nowrap}.lkpis .kpi{padding-left:10px;padding-right:10px}
+/* DB관리 위쪽: 왼쪽 = 카드 + 지역 표(카드 줄 = 지역 표 너비), 오른쪽 = 상태·영업담당 표 */
 .sumwrap.lsw{align-items:stretch}.lleft{display:flex;flex-direction:column;gap:8px;width:max-content;max-width:100%}
 .lkpis{display:grid!important;grid-template-columns:repeat(4,1fr);width:0;min-width:100%}.lkpis .kpi{min-width:0}
-.sumwrap.lsw>.sumbox{align-self:flex-start}.lkpis{flex:1}.lkpis .kpi{align-content:center}
+.sumwrap.lsw>.sumbox,.sumwrap.lsw>.lsumr{align-self:flex-start}.lsumr{margin-top:0}.lkpis{flex:1}.lkpis .kpi{align-content:center}
 .lsumrow{display:flex;gap:16px;align-items:flex-start;margin-top:4px}
 .lregt th,.lregt td{min-width:46px}.lregt thead th{white-space:nowrap}
 .lsw .sumt tbody tr.tot th,.lsw .sumt tbody tr.tot td{height:30px}
-@media (max-width:1100px){.lleft{width:auto}.lkpis{width:auto;grid-template-columns:repeat(2,1fr)}.lsumrow{flex-wrap:wrap}}
+@media (max-width:1100px){.lleft{width:auto}.lsumr{flex-wrap:wrap}.lkpis{width:auto;grid-template-columns:repeat(2,1fr)}.lsumrow{flex-wrap:wrap}}
 .sumwrap{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;padding:14px 20px 0}
 .wt{border-collapse:separate;border-spacing:0;font-size:12.5px;background:var(--panel);white-space:nowrap}
 .wt th{position:sticky;top:0;z-index:1;background:var(--line2);font-weight:700;padding:6px 7px;border-bottom:1px solid var(--line);text-align:left}
@@ -2902,8 +2902,8 @@ function renderLeadView0(){
        <div class="kpi bad kc ${ui.lkpi==="due"?"on":""}" data-lkpi="due" role="button" tabindex="0"><span>연락할 건 (오늘까지)</span><b>${due.length}건</b></div>
        <div class="kpi kc ${ui.lkpi==="care"?"on":""}" data-lkpi="care" role="button" tabindex="0"><span>관리 중 (전체)</span><b>${care.length}건</b></div></div>
       <p class="mapt vhelp" style="margin:0">접수일자 기준으로 그달 상담 건이 나옵니다. ‘다음 연락일’이 오늘이거나 지난 건은 ‘연락할 건’에 모입니다.<br>숫자를 누르면 아래 목록이 그 건들로 바뀝니다.</p>
-      <div class="lsumrow"><div class="sumbox">${sumT}</div><div class="sumbox">${salT}</div></div></div>
-     <div class="sumbox">${leadRegTable(leadAgg(mon,l=>regShort(l.address)))}</div></div>
+      <div class="lsumrow"><div class="sumbox">${leadRegTable(leadAgg(mon,l=>regShort(l.address)))}</div></div></div>
+     <div class="lsumrow lsumr"><div class="sumbox">${sumT}</div><div class="sumbox">${salT}</div></div></div>
    <div class="toolbar"><input id="lQ" type="search" placeholder="업장명·대표자·연락처·주소·소속·상담내용 검색" value="${esc(ui.lq)}">
      <div class="nav" role="group"><button type="button" id="lAll" class="${label||cfActive("lead")?"":"on"}" title="표·카드·열 필터를 모두 풀고 전체를 봅니다">전체</button></div><span class="mapt">${label?esc(label)+" · ":""}${list.length}건</span>
      <span style="flex:1"></span>${isAdmin()?`<label class="chip"><input type="checkbox" id="lSelAll">전체 선택</label><button class="btn danger" type="button" id="lDel" disabled>선택 삭제 (0)</button>`:""}
