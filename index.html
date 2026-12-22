@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261222015947">
+<meta name="hc-build" content="20261222020613">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -220,7 +220,7 @@ table[aria-label="내 DB 지역별"] tbody td{cursor:pointer}
 .sumt.salt tr.on th{font-weight:700}.sumt.salt td.on{background:var(--accent-weak)}.sumt.salt tbody th{color:inherit}
 .sumt.lsum th.diag{position:relative;padding:0;background:linear-gradient(to top right,transparent calc(50% - .6px),var(--line) 50%,transparent calc(50% + .6px)),var(--panel)}
 .sumt.lsum th.diag .dg-t{position:absolute;top:3px;right:5px;font-size:12px}.sumt.lsum th.diag .dg-b{position:absolute;bottom:3px;left:5px;font-size:12px}
-.sumt.lsum thead th,.sumt.lsum2 thead th{height:44px;box-sizing:border-box;padding-top:0;padding-bottom:0}.sumt.lsum tbody th,.sumt.lsum tbody td,.sumt.lsum2 tbody th,.sumt.lsum2 tbody td{height:30px;box-sizing:border-box;padding-top:0;padding-bottom:0}
+.sumt.lsum thead th,.sumt.lsum2 thead th{height:30px;box-sizing:border-box;padding-top:0;padding-bottom:0}.sumt.lsum tbody th,.sumt.lsum tbody td,.sumt.lsum2 tbody th,.sumt.lsum2 tbody td{height:30px;box-sizing:border-box;padding-top:0;padding-bottom:0}
 .sumt.lsum2 thead th{vertical-align:middle}.sumt.lsum2 tbody th{text-align:center}
 .sumt.lsum{table-layout:fixed;width:auto}.sumt.lsum th,.sumt.lsum td{width:64px;min-width:64px;max-width:64px;text-align:center;padding:5px 4px}
 .sumt.lsum thead th{white-space:nowrap;overflow:hidden;font-size:12.5px;padding-left:2px;padding-right:2px;vertical-align:middle;letter-spacing:-.2px}.sumt.lsum thead th.lg{font-size:11.5px;letter-spacing:-.6px}.sumt.lsum tbody th{text-align:center}.sumt.lsum tbody td{text-align:right;padding-right:8px}
@@ -234,8 +234,8 @@ table[aria-label="내 DB 지역별"] tbody td{cursor:pointer}
 .sumwrap.lsw{row-gap:8px}.lhead{flex:1 0 100%;display:grid;gap:4px}.lsumrow.lsumr{margin-top:0;align-items:stretch}.lsumr>.sumbox{display:flex}.lsumr>.sumbox>table{height:100%}.lkpis{flex:1}.lkpis .kpi{align-content:center}
 .lsumrow{display:flex;gap:16px;align-items:flex-start;margin-top:4px}
 .lregt th,.lregt td{min-width:46px}.lregt thead th{white-space:nowrap}
-.lsw .sumt tbody tr.tot th,.lsw .sumt tbody tr.tot td{height:30px}
-@media (max-width:760px){.sumwrap.lsw>*{min-width:0;max-width:100%}.lsumrow>.sumbox{min-width:0;max-width:100%;flex:1 1 100%}.lsumr>.sumbox>table{height:auto}
+.lsw .sumt tbody tr.tot th,.lsw .sumt tbody tr.tot td{height:30px}.lsw .sumt thead th{height:30px!important}
+@media (max-width:760px){.sumwrap.lsw{row-gap:12px}.lleft,.lsumr,.lsumrow{gap:12px!important}.lsumrow{margin-top:0}.sumwrap.lsw>*{min-width:0;max-width:100%}.lsumrow>.sumbox{min-width:0;max-width:100%;flex:1 1 100%}.lsumr>.sumbox>table{height:auto}
   .sumt.lregt th,.sumt.lregt td{min-width:0;padding:4px 3px;font-size:11.5px}.sumt.lregt{width:100%}
   .sumt.lsum th,.sumt.lsum td{width:auto;min-width:0;max-width:none;padding:4px 3px}.sumt.lsum thead th.lg{font-size:10.5px;letter-spacing:-.8px}
   /* 세 표 모두 화면 폭 = 같은 너비, 표 안의 칸은 같은 폭 (첫 칸 '구분·영업담당'만 46px) */
@@ -395,7 +395,7 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
 @media (max-width:760px){.payadd{grid-template-columns:1fr 1fr}.payadd.lcadd{grid-template-columns:1fr auto}.payadd.lcadd textarea{grid-column:1/-1;grid-row:2}}
 .cplist{display:grid;gap:4px;max-height:60vh;overflow:auto}.cprow{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line2);padding:2px 0}
 .cprow span{display:flex;gap:4px}.sumbox{max-width:100%;overflow-x:auto}
-@media (max-width:760px){.sumwrap{padding:12px 16px 0}.sumt{font-size:12px}.sumt th,.sumt td{padding:4px 6px;min-width:0}}
+@media (max-width:760px){.sumwrap{padding:12px 16px 0;row-gap:12px}.sumt{font-size:12px}.sumt th,.sumt td{padding:4px 6px;min-width:0}}
 .nav{display:flex;gap:4px;flex-wrap:wrap}
 .nav button{border:1px solid transparent;background:none;padding:6px 12px;border-radius:6px;color:var(--mute);font-weight:500}
 .nav button.on{background:var(--accent-weak);color:var(--accent);font-weight:700}
