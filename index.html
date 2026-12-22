@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261222054716">
+<meta name="hc-build" content="20261222055223">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1398,7 +1398,7 @@ async function mobSink(){const SK_NOTOUT=o=>!["출고완료","취소","재고등
     document.getElementById("mkL").innerHTML=list.slice(0,150).map(o=>{const its=o.items||[];const lab=skStLabel(o);
       return `<button type="button" class="m-jc" data-mk="${o.id}"><span class="h"><span class="tag sk-${esc(o.status)}">${esc(lab==="주문완료"?"발주완료":lab)}</span><b class="m-n">${esc(o.site_name||"")}</b><span class="m-t">${esc(ymd2(o.order_date))}</span></span>
         ${its.slice(0,2).map(it=>`<span class="d" style="color:inherit">${esc(skSpec(it)||it.name||"")} × ${Number(it.qty||1)}</span>`).join("")}${its.length>2?`<span class="d">외 ${its.length-2}건</span>`:""}
-        <span class="d">${esc([o.in_date?"입고 "+ymd2(o.in_date):o.due_date?"입고예정 "+ymd2(o.due_date):"",o.out_date?"출고 "+ymd2(o.out_date):"",o.owner_name,o.memo].filter(Boolean).join(" · "))}</span></button>`}).join("")||`<p class="mapt m-more">해당하는 발주가 없습니다.</p>`;
+        <span class="d">${esc([o.in_date?"입고 "+ymd2(o.in_date):o.due_date?"입고예정 "+ymd2(o.due_date):"",o.out_date?"출고 "+ymd2(o.out_date):"",o.owner_name,skMemo(o)].filter(Boolean).join(" · "))}</span></button>`}).join("")||`<p class="mapt m-more">해당하는 발주가 없습니다.</p>`;
     document.querySelectorAll("#mkL [data-mk]").forEach(b=>b.onclick=()=>{const o=os.find(x=>x.id===b.dataset.mk);if(o)sinkDlg(o)})};
   q.addEventListener("input",draw);draw();view().querySelectorAll("[data-mss]").forEach(b=>b.onclick=()=>{ui.mss=b.dataset.mss;q.value="";ui.mkq="";mobSink()});
   const nb=document.getElementById("mkNew");if(nb)nb.onclick=()=>sinkDlg(null,{})}
@@ -3915,6 +3915,8 @@ async function skSyncJobs(){if(!skOrders||!isOffice())return 0;const since=addDa
   for(const id of ids){const j=jobs.find(x=>x.id===id);if(!j)continue;const t=skSpecForJob(id);if(t==null||t===String(j.sink_memo||""))continue;
     const {error}=await sb.from("jobs").update({sink_memo:t}).eq("id",id);if(!error){j.sink_memo=t;n++}}return n}
 /* 계약·작업 창에서 적어 자동으로 올라간 발주(아직 신규접수·주문완료, 발주 창에서 손대지 않음)는 계약·작업 창에서 계속 고칠 수 있음 */
+/* '작업 창에서 자동 등록'은 자동 등록 표시(내부용)라 화면·엑셀·검색에는 안 보이게 */
+const SK_AUTO_MEMO="작업 창에서 자동 등록";const skMemo=o=>o&&o.memo&&o.memo!==SK_AUTO_MEMO?o.memo:"";
 function skAutoEditable(o,jid){return o.memo==="작업 창에서 자동 등록"&&["신규접수","주문완료"].includes(o.status)&&(o.items||[]).length>0&&(o.items||[]).every(it=>it.job===jid)}
 function skLiveOrders(jid){return (skJobMap().get(jid)||[]).filter(o=>o.status!=="취소"&&o.status!=="재고등록")}
 let _skBack=null;
@@ -3955,7 +3957,7 @@ function skTxt(c,o){const E=v=>v==null||v===""||v===0?"(빈 칸)":String(v);cons
     case"spec":return per(it=>skShow(it));case"qty":return per(it=>it.qty||1);case"due":return E(ymd2(o.due_date));
     case"price":return per((it,i)=>{const L=skLine(o,i);return L.price?won0(L.price):""});case"sup":return per((it,i)=>{const L=skLine(o,i);return L.sup?won0(L.sup):""});
     case"vat":return per((it,i)=>{const L=skLine(o,i);return L.vat?won0(L.vat):""});case"tot":return per((it,i)=>{const L=skLine(o,i);return L.tot?won0(L.tot):""});
-    case"in":return E(/사용$|^(재고|중고)-/.test(skStLabel(o))?"":ymd2(o.in_date));case"out":return E(ymd2(o.out_date));case"memo":return E(o.memo);case"ded":return per((it,i)=>{const L=skLine(o,i);return L.deduct?won0(L.deduct):""})}return"(빈 칸)"}
+    case"in":return E(/사용$|^(재고|중고)-/.test(skStLabel(o))?"":ymd2(o.in_date));case"out":return E(ymd2(o.out_date));case"memo":return E(skMemo(o));case"ded":return per((it,i)=>{const L=skLine(o,i);return L.deduct?won0(L.deduct):""})}return"(빈 칸)"}
 /* 싱크대 발주서: 단가를 바꾸면 공제가(출고가)도 기준가격표 금액으로 같이 바뀜.
    이번에 공제가를 직접 고쳐 적은 경우만 그대로 둠. 기준가격표에 없는 단가면 원래 공제가를 두고 확인 표시 */
 document.addEventListener("input",e=>{const t=e.target;if(!t||!t.matches)return;
@@ -3982,7 +3984,7 @@ async function renderSinkView(){/* 모바일 화면에서 저장·삭제 뒤 다
   /* 재고에서 쓴 발주(재고사용·중고사용)는 신규접수·발주완료가 아니라 ‘재고’ 칩에서 본다 */
   const chipSt=o=>/사용$/.test(skStLabel(o))?"":o.status==="재고등록"?"입고완료":o.status;if(ui.skst==="재고등록")ui.skst="";
   let list=per.filter(o=>(!ui.skst||(ui.skst==="미출고"?SK_NOTOUT(o):chipSt(o)===ui.skst))
-    &&(!qq||[o.site_name,o.owner_name,o.memo,...(o.items||[]).map(skSpec)].join(" ").toLowerCase().includes(qq)));
+    &&(!qq||[o.site_name,o.owner_name,skMemo(o),...(o.items||[]).map(skSpec)].join(" ").toLowerCase().includes(qq)));
   const cnt=s=>per.filter(o=>chipSt(o)===s).length;const owners=[...new Set(skOrders.map(o=>o.owner_name).filter(Boolean))].sort(KO.compare);
   list=cfApply("sk",list,skTxt);skSortList(list);
   const tot={sup:0,vat:0,tot:0,deduct:0,qty:0};const cc=k=>` class="c-${k}"`;
@@ -3993,7 +3995,7 @@ async function renderSinkView(){/* 모바일 화면에서 저장·삭제 뒤 다
         <td class="skspec c-spec">${esc(skShow(it))}${it.from_stock&&(o.items||[]).some(x=>!x.from_stock)?` <span class="tag sk-재고등록" style="font-size:11px;padding:0 6px">재고</span>`:""}${it.note&&it.note!==it.sup?` <small class="mapt">(${esc(it.note)})</small>`:""}</td><td class="num c-qty">${esc(it.qty||1)}</td>
         ${head?`<td${rs}${cc("due")}>${esc(ymd2(o.due_date))}</td>`:""}
         ${off?`<td class="num c-price${L.est?" skest":""}" ${L.est?'title="단가표 기준 (발주서를 저장하면 확정)"':""}>${L.price?won0(L.price):""}</td><td class="num c-sup${L.est?" skest":""}">${L.sup?won0(L.sup):""}</td><td class="num c-vat${L.est?" skest":""}">${L.vat?won0(L.vat):""}</td><td class="num c-tot${L.est?" skest":""}">${L.tot?won0(L.tot):""}</td>`:""}
-        ${head?`<td${rs}${cc("in")}>${/사용$|^(재고|중고)-/.test(skStLabel(o))?"":esc(ymd2(o.in_date))}</td><td${rs}${cc("out")}>${esc(ymd2(o.out_date))}</td><td${rs} class="wrap memo c-memo"><div class="clamp">${esc(o.memo||"")}</div></td>`:""}
+        ${head?`<td${rs}${cc("in")}>${/사용$|^(재고|중고)-/.test(skStLabel(o))?"":esc(ymd2(o.in_date))}</td><td${rs}${cc("out")}>${esc(ymd2(o.out_date))}</td><td${rs} class="wrap memo c-memo"><div class="clamp">${esc(skMemo(o))}</div></td>`:""}
         ${off?`<td class="num skded c-ded${L.dEst?" skest":""}" ${L.dEst?'title="단가표 출고가 (발주서를 저장하면 확정)"':""}>${L.deduct?won0(L.deduct):""}</td>`:""}</tr>`}).join("")}).join("");
   view().innerHTML=`<div class="toolbar" style="padding:16px 20px 0;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">싱크대 발주</h2>${skTabs()}${off?"":`<span class="mapt">내 발주</span>`}<span style="flex:1"></span>${off?`<span style="position:relative"><button class="btn" type="button" id="skImp" aria-haspopup="menu">가져오기 ▾</button><input type="file" id="skHistIn" accept=".xlsx,.xls" hidden></span>`:""}${me.role==="tech"?"":`<button class="btn pri" type="button" id="skNew">+ 신규발주</button>`}</div>
    ${ui.noSink?`<div class="sec"><p class="warnbox">싱크대 발주를 쓰려면 Supabase SQL Editor에서 <b>phase1ze.sql</b>을 실행해 주세요.</p></div>`:""}
@@ -4138,7 +4140,7 @@ function skFixItemDlg(sp){const lots=skLotsOf(sp);const tot=lots.reduce((a,x)=>a
   q.addEventListener("input",draw);document.getElementById("sfixT").addEventListener("input",()=>{if(val("sfixT")){pick="";draw()}});draw();q.focus()}
 /* 재고수불부: 품목(품명 및 규격) 하나의 입고·출고를 날짜순으로, 재고수량을 이어서 계산 */
 function skLedger(sp,d1,d2,st,uses){const mv=[];
-  st.forEach(x=>{if(skSpec(x.it)!==sp)return;mv.push({d:String(x.o.in_date||x.o.order_date||""),who:x.o.site_name||"재고",memo:[x.it.note,x.o.memo].filter(Boolean).join(" · "),inq:x.qty,outq:0,o:x.o})});
+  st.forEach(x=>{if(skSpec(x.it)!==sp)return;mv.push({d:String(x.o.in_date||x.o.order_date||""),who:x.o.site_name||"재고",memo:[x.it.note,skMemo(x.o)].filter(Boolean).join(" · "),inq:x.qty,outq:0,o:x.o})});
   const ub=new Map();uses.forEach(u=>{if(!u.sit||skSpec(u.sit)!==sp)return;const out=u.o.out_date;const e=ub.get(u.o.id);if(e){e.outq+=u.q;return}/* 한 발주가 여러 입고분에서 나눠 써도 한 줄로 */
     const m={d:String(out||u.o.order_date||""),who:u.o.site_name||"",memo:[out?"":"출고예정",/^재고 조정/.test(u.o.site_name||"")?u.o.memo:u.o.owner_name].filter(Boolean).join(" · "),inq:0,outq:u.q,o:u.o,plan:!out};ub.set(u.o.id,m);mv.push(m)});
   mv.sort((a,b)=>a.d.localeCompare(b.d)||b.inq-a.inq);
@@ -4157,7 +4159,7 @@ function renderSinkStock(){const st=skStockItems();const live=st.filter(x=>x.rem
   st.forEach(x=>{const r=add(x.it,"stock",x.remain);r.tin+=x.qty;r.tout+=x.used;r.lots++;if(!r.fix)r.fix=skNeedsFix(x.it)});pend.forEach(x=>add(x.it,"pend",x.q));wait.forEach(x=>add(x.it,"wait",x.q));
   const qw=qq.split(/\s+/).filter(Boolean);
   const gl=Object.values(g).filter(x=>!qw.length||qw.every(w=>x.sp.toLowerCase().includes(w))).sort((a,b)=>(b.stock>0)-(a.stock>0)||KO.compare(a.sp,b.sp));
-  const mt=x=>!qq||[skSpec(x.it),x.o.site_name,x.o.owner_name,x.o.memo,x.so&&x.so.site_name].join(" ").toLowerCase().includes(qq);
+  const mt=x=>!qq||[skSpec(x.it),x.o.site_name,x.o.owner_name,skMemo(x.o),x.so&&x.so.site_name].join(" ").toLowerCase().includes(qq);
   const sum=live.reduce((a,x)=>a+x.remain,0);
   view().innerHTML=`<div class="toolbar" style="padding:16px 20px 0;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">싱크대 발주</h2>${skTabs()}<span style="flex:1"></span><button class="btn" type="button" id="skNewSt">+ 재고 발주</button></div>
    <div class="toolbar" style="flex-wrap:wrap"><input id="skStQ" type="search" placeholder="품목 검색 (예: 대배수구 700)" style="width:270px" value="${esc(ui.skstq)}">
@@ -4473,7 +4475,7 @@ function sinkDlg0(o,pre){const off=isOffice();const isNew=!o;pre=pre||{};const s
     ${dl("skPL",_skStd)}${dl("skN",SK_NAMES)}${dl("skO1",SK_OPT1)}${dl("skO2",SK_OPT2)}${dl("skH",SK_HOLE)}${dl("skW",SK_WHEEL)}
     ${off?`<h3 class="ksec">진행 (사무실)</h3><div class="g3">${sel("status","진행사항",SK_ST.map(v=>[v,skLbl(v)]),o.status)}${inp("in_date","입고일자",o.in_date||"","date")}${inp("out_date","출고일자",o.out_date||"","date")}</div>`
       :`<p class="mapt" style="margin:0">진행사항: <span class="tag sk-${esc(o.status)}">${esc(skLbl(o.status))}</span>${o.in_date?" · 입고 "+esc(o.in_date):""}${o.out_date?" · 출고 "+esc(o.out_date):""}</p>`}
-    <label class="f">비고·참조사항<textarea name="memo" rows="2" ${canEdit?"":"readonly"}>${esc(o.memo||"")}</textarea></label></div>`,
+    <label class="f">비고·참조사항<textarea name="memo" rows="2" ${canEdit?"":"readonly"}>${esc(skMemo(o))}</textarea></label></div>`,
    [...(()=>{/* 고객정보·계약정보 (연결된 고객이 있을 때) */const cc=(o&&o.customer_id&&custById(o.customer_id))||(o&&o.contract_id&&custById((ctrById(o.contract_id)||{}).customer_id))||(pre.c||null);if(!cc||me.role==="tech")return[];
       const kk=(o&&o.contract_id&&ctrById(o.contract_id))||pre.k||custContracts(cc.id)[0]||null;
       return [["고객정보","gocust",()=>{openCustPopup(cc,()=>{});return true}],...(kk?[["계약정보","gocust",()=>{contractDlg(cc,kk);return true}]]:[])]})(),
@@ -4490,7 +4492,7 @@ function sinkDlg0(o,pre){const off=isOffice();const isNew=!o;pre=pre||{};const s
       {const siteNow=((document.getElementById("skSite")||{}).value||"").trim()||(cust?cust.name:"");const stockOrd=skIsStockOrder({site_name:siteNow,customer_id:cust?cust.id:null,status:off?f.get("status"):o.status});
         const badI=stockOrd?its.filter(it=>!it.from_stock&&skNeedsFix(it)):[];if(badI.length&&!(await askConfirm(`재고로 넣는 품목 중 단가표와 맞지 않는 것이 있습니다:\n${badI.map(it=>"· "+skSpec(it)+" ("+skNeedsFix(it)+")").join("\n")}\n\n같은 물건이 다른 품목으로 따로 세어질 수 있습니다. 그래도 저장할까요?`)))return true}
       const _si=its.map(it=>it._si);its=its.map(({_si:_x,...r})=>r);
-      const site=(document.getElementById("skSite")||{}).value;const p={site_name:(site||"").trim()||(cust?cust.name:""),customer_id:cust?cust.id:null,contract_id:cust?ctrId:null,due_date:f.get("due_date")||null,items:its,memo:(f.get("memo")||"").trim()};
+      const site=(document.getElementById("skSite")||{}).value;const p={site_name:(site||"").trim()||(cust?cust.name:""),customer_id:cust?cust.id:null,contract_id:cust?ctrId:null,due_date:f.get("due_date")||null,items:its,memo:(f.get("memo")||"").trim()||(o.memo===SK_AUTO_MEMO?SK_AUTO_MEMO:"")};
       if(!p.site_name){toast("설치업장명을 고르거나 입력하세요 (재고면 ‘재고’)");return true}
       if(off){let on_=(f.get("owner_name")||"").trim();if(!on_&&cust){const w0=skOwnerOf(cust.id,ctrId);if(w0&&w0.owner_name)on_=w0.owner_name}const w=whoIs(on_);Object.assign(p,{owner:w.id,owner_name:w.name,order_date:f.get("order_date")||today(),status:f.get("status")||"신규접수",in_date:f.get("in_date")||null,out_date:f.get("out_date")||null})}
       else if(isNew)Object.assign(p,{owner:me.id,owner_name:me.name||"",order_date:today(),status:"신규접수"});
