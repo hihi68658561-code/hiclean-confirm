@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261222065442">
+<meta name="hc-build" content="20261222065848">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -410,6 +410,10 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
 .card.click{cursor:pointer}.card.click:hover{border-color:var(--accent)}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 20px 0}
 .kl-s{display:none}
+/* 재고관리 (좁은 화면): TYPE 정리 옆에 중고 내역, 생산입고 등록요망 한 줄, 검색 한 줄, 상태 탭 한 줄 */
+@media (max-width:760px){.sside{width:100%!important}.sside .ssin{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;align-items:start}.sside .ssin>.splanbox{grid-column:1/-1}
+  .sside .stafft th,.sside .stafft td{padding:3px 5px;font-size:11px}.sside .susedbox{max-height:none}
+  .stb>#sQ{flex:1 1 100%;width:100%;box-sizing:border-box}.snav{flex-wrap:nowrap;width:100%;gap:2px}.snav>button{flex:1 1 auto;padding:5px 3px;font-size:11.5px;white-space:nowrap;letter-spacing:-.5px}}
 /* A/S관리 (좁은 화면): 제목·월·분석 한 줄, 카드 4칸 같은 크기, 집계표+담당자 미수 나란히, 검색 한 줄, 버튼 한 줄 */
 @media (max-width:760px){.asw>.ashd{width:100%;flex:1 1 100%}.ast{flex-wrap:nowrap}.ast h2{white-space:nowrap;font-size:17px!important}.ast .asub{display:none}.ast input[type=month]{min-width:0;flex:0 1 140px;margin-left:auto;font-size:13px}.ast .btn{white-space:nowrap;padding:4px 6px;font-size:12px}
   .akp{display:grid!important;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px}.akp .kpi{min-width:0}.akp .kpi b{font-size:15px}
@@ -4677,8 +4681,8 @@ function stockListHtml(units,usedOnly){if(!ui.sst)ui.sst="in";if(ui.sq===undefin
   list=cfApply("stk",list,stkTxt);
   const cntSt=s=>units.filter(x=>(!usedOnly||x.u.used)&&stOk(x,s)).length;
   const shown=list.slice(0,ui.xAll?1e9:500);
-  return `<div class="toolbar" style="flex-wrap:wrap"><input id="sQ" type="search" placeholder="시리얼·번호·업장·메모 검색" value="${esc(ui.sq)}">
-     <div class="nav" role="group">${[["all","전체"],["in","재고"],["rsv","출고예정"],["out","출고"],["used","중고"],["x","생산예정"]].map(([k,l])=>`<button type="button" data-sst="${k}" class="${ui.sst===k?"on":""}">${l} ${cntSt(k)}</button>`).join("")}</div>
+  return `<div class="toolbar stb" style="flex-wrap:wrap"><input id="sQ" type="search" placeholder="시리얼·번호·업장·메모 검색" value="${esc(ui.sq)}">
+     <div class="nav snav" role="group">${[["all","전체"],["in","재고"],["rsv","출고예정"],["out","출고"],["used","중고"],["x","생산예정"]].map(([k,l])=>`<button type="button" data-sst="${k}" class="${ui.sst===k?"on":""}">${l} ${cntSt(k)}</button>`).join("")}</div>
      ${ui.sst==="out"?`<span style="display:inline-flex;align-items:center;gap:6px"><input id="sOutM" type="month" value="${esc(ui.soutm||"")}" aria-label="출고 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)"><button type="button" class="btn sm ${ui.soutm?"":"pri"}" id="sOutAll">전체 기간</button><span class="mapt">${ui.soutm?`${+ui.soutm.slice(5)}월 출고 ${list.length}대`:`전체 출고 ${list.length}대`}</span></span>`:""}
      ${f?`<span class="chip on">${f.spec?"중고 · "+esc(f.spec):`${esc((STK_MODELS[f.m]||{}).short||f.m)} ${f.s}${f.t}`}${f.lip===1?" 유턱":f.lip===0?" 무턱":""}${f.spec?"":f.dr==="R"?" 우":f.dr==="L"?" 좌":""} <button type="button" class="btn sm" id="sFx">✕</button></span>`:""}${cfClearBtn("stk")}<span style="flex:1"></span>
      <button class="btn" type="button" id="sImp">엑셀 업로드</button><button class="btn" type="button" id="sNewU">+ 중고 입고</button><button class="btn pri" type="button" id="sNew">+ 입고 등록</button><input type="file" id="sImpIn" accept=".xlsx,.xls" hidden></div>
