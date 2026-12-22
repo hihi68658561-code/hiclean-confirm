@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261222062117">
+<meta name="hc-build" content="20261222064230">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -409,7 +409,12 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
 .card .d{font-size:13px;color:var(--mute);display:flex;gap:6px 12px;flex-wrap:wrap}
 .card.click{cursor:pointer}.card.click:hover{border-color:var(--accent)}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 20px 0}
-.kl-s{display:none}label.chip.selhid{display:none!important}.selpx{cursor:pointer}
+.kl-s{display:none}
+/* 당월리스트 (좁은 화면): 카드 2칸+1칸, 집계표 화면 폭·같은 칸, 검색 한 줄, 버튼 한 줄 */
+@media (max-width:760px){.ctw>.cthd,.ctw>.sumbox{width:100%;flex:1 1 100%}.ckp{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.ckp .kpi{min-width:0}
+  .ckp [data-kpi=unpaid]{order:2}.ckp [data-kpi=pay]{order:3;grid-column:1/-1}.ckp .kpi b{font-size:15px;word-break:keep-all}
+  .ctsum{width:100%;table-layout:fixed}.ctsum th,.ctsum td{min-width:0!important;padding:4px 2px!important;text-align:center;font-size:11.5px}.ctsum th:first-child{width:56px}.ctsum thead th{white-space:nowrap;overflow:hidden;letter-spacing:-.6px}
+  .ctb>#cQ{flex:1 1 100%;width:100%;box-sizing:border-box}.ctb>.ctall,.ctb>.ctcnt{display:none}}label.chip.selhid{display:none!important}.selpx{cursor:pointer}
 @media (max-width:760px){.toolbar>.btn{padding:4px 5px;font-size:11px;letter-spacing:-.4px;white-space:nowrap;min-height:0;min-width:0;flex:1 1 auto}.toolbar{gap:4px;padding-left:12px!important;padding-right:12px!important}.toolbar>span[style*="flex:1"]{display:none}}
 /* 당월 설치·A/S (좁은 화면): 제목·월 한 줄, 집계표 화면 폭·같은 칸, 검색 한 줄, 구분 탭 한 줄 */
 @media (max-width:760px){.wkw>.wkhd{width:100%}.wkt{flex-wrap:nowrap}.wkt h2{font-size:16px!important;white-space:nowrap}.wkt input[type=month]{min-width:0;flex:0 1 150px;margin-left:auto;font-size:13px}
@@ -2092,7 +2097,7 @@ function renderCtrView0(){
   ui.csel=ui.csel||new Set();[...ui.csel].forEach(id=>{if(!list.some(x=>x.k.id===id))ui.csel.delete(id)});
   /* 영업: 무상증정·무상임대·경품·양도 칸은 숨김 */
   const TY=me.role==="sales"?["구매","무료체험","추가설치"]:[...CTYPES.filter(t=>t!=="양도"),"추가설치"];/* 양도는 집계에서 뺌 */
-  const sumT=`<table class="sumt" aria-label="${esc(ui.cm)} 계약 집계"><thead><tr><th></th>${TY.map(t=>`<th>${t}</th>`).join("")}<th>합계</th></tr></thead><tbody>
+  const sumT=`<table class="sumt ctsum" aria-label="${esc(ui.cm)} 계약 집계"><thead><tr><th></th>${TY.map(t=>`<th>${t}</th>`).join("")}<th>합계</th></tr></thead><tbody>
     ${CROWS.map(([r,l])=>`<tr class="${r==="unpaid"?"open":""}"><th>${l}</th>${[...TY,""].map(t=>`<td class="cl ${ui.crow===r&&ui.cct===t?"on":""}" data-r="${r}" data-t="${t}">${cnt(r,t)}</td>`).join("")}</tr>`).join("")}
     <tr><th>합계</th>${[...TY,""].map(t=>`<td class="cl ${ui.crow===""&&ui.cct===t&&t!==""?"on":""}" data-r="" data-t="${t}"><b>${cnt("",t)}</b></td>`).join("")}</tr></tbody></table>`;
   const cols=xSplitCols(getCols());const lab=Object.fromEntries(CCOLS.map(c=>[c[0],c[1]]));
@@ -2105,16 +2110,16 @@ function renderCtrView0(){
     return `<tr class="subt">${isOffice()?"<td></td>":""}<td></td>${cols.map(c=>MONEYC.has(c)?`<td class="num">${won0(t[c])}</td>`:c===labC?`<td>${esc(GL[g])} <small>(${xs.length}건)</small></td>`:"<td></td>").join("")}</tr>`};
   const tot={amount:0,card:0,cash:0,paid:0,unpaid:0,a_ultra:0,a_wash:0,a_parts:0};shown.forEach(x=>{tot.amount+=Number(x.k.amount||0);tot.a_ultra+=Number(x.k.amt_ultra||0);tot.a_wash+=Number(x.k.amt_wash||0);tot.a_parts+=Number(x.k.amt_parts||0);tot.card+=x.s.card;tot.cash+=x.s.other;tot.paid+=x.s.paid;if(x.s.n||x.k.stage==="미수")tot.unpaid+=x.s.unpaid});
   view().innerHTML=`${ui.noPay?`<div class="sec" style="max-width:none"><p class="warnbox">입금 내역 칸이 아직 없습니다. Supabase SQL Editor에서 <b>phase1h.sql</b>을 실행하면 입금·미수금·마감 체크를 쓸 수 있습니다.</p></div>`:""}
-   <div class="sumwrap"><div style="display:grid;gap:8px;align-content:start"><div style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;font-size:18px">당월리스트</h2>
+   <div class="sumwrap ctw"><div class="cthd" style="display:grid;gap:8px;align-content:start"><div style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;font-size:18px">당월리스트</h2>
       </div>
-      <div class="kpis"><div class="kpi kc ${ui.ckpi==="ctr"?"on":""}" data-kpi="ctr" role="button" tabindex="0"><span>${all?"전체":"당월"} 계약</span><b>${mC.length}건 · ${won0(mC.reduce((a,k)=>a+Number(k.amount||0),0))}원</b></div>
+      <div class="kpis ckp"><div class="kpi kc ${ui.ckpi==="ctr"?"on":""}" data-kpi="ctr" role="button" tabindex="0"><span>${all?"전체":"당월"} 계약</span><b>${mC.length}건 · ${won0(mC.reduce((a,k)=>a+Number(k.amount||0),0))}원</b></div>
        <div class="kpi kc ${ui.ckpi==="pay"?"on":""}" data-kpi="pay" role="button" tabindex="0"><span>${all?"전체":"당월"} 입금</span><b>${won0(mCard+mOther)}원</b><small>카드 ${won0(mCard)} · 현금+캐피탈 ${won0(mOther)}</small></div>
        <div class="kpi bad kc ${ui.ckpi==="unpaid"?"on":""}" data-kpi="unpaid" role="button" tabindex="0"><span>미수금 (미수 ${un.length}건)</span><b>${won0(unSum)}원</b></div></div>
       <p class="mapt vhelp" style="margin:0">${all?"월마감되지 않은 계약이 기간 상관없이 모두 나옵니다.":"당월 설치한 건(설치 전이면 계약일 기준), 당월 최종결제된 건, 그리고 해결되지 않은 미수 건이 함께 나옵니다."}<br>숫자를 누르면 아래 목록이 그 건들로 바뀝니다.</p></div>
      <div class="sumbox">${sumT}</div></div>
-   <div class="toolbar"><input id="cQ" type="search" placeholder="업체명(상호)·대표자·전화·시리얼·담당 검색" value="${esc(ui.cq)}">
-     <div class="nav" role="group"><button type="button" id="cAll" class="${ui.crow||ui.cct||ui.ckpi?"":"on"}">전체</button></div>
-     <span class="mapt">${ui.ckpi&&KPI[ui.ckpi]?esc(KPI[ui.ckpi][0])+" · ":""}${ui.crow?esc(CROWS.find(y=>y[0]===ui.crow)[1])+" · ":""}${ui.cct?esc(ui.cct)+" · ":""}${list.length}건</span>
+   <div class="toolbar ctb"><input id="cQ" type="search" placeholder="업체명(상호)·대표자·전화·시리얼·담당 검색" value="${esc(ui.cq)}">
+     <div class="nav ctall" role="group"><button type="button" id="cAll" class="${ui.crow||ui.cct||ui.ckpi?"":"on"}">전체</button></div>
+     <span class="mapt ctcnt">${ui.ckpi&&KPI[ui.ckpi]?esc(KPI[ui.ckpi][0])+" · ":""}${ui.crow?esc(CROWS.find(y=>y[0]===ui.crow)[1])+" · ":""}${ui.cct?esc(ui.cct)+" · ":""}${list.length}건</span>
      <span style="flex:1"></span>${isOffice()&&hasMonthCol()?`<button class="btn" type="button" id="cMonth" disabled>월마감 (0)</button>`:""}${isOffice()?`<label class="chip"><input type="checkbox" id="cSelAll">전체 선택</label>`:""}${isAdmin()?`<button class="btn danger" type="button" id="cDel" disabled>선택 삭제 (0)</button>`:""}${cfClearBtn("ctr")}${sortCustom()?`<button class="btn" type="button" id="cSortX" title="예정일·시간 빠른 순(기본)으로 되돌립니다" style="border-color:#e67e22;color:#c0560a">기본 정렬로</button>`:""}<button class="btn" type="button" id="cSort">정렬</button><button class="btn" type="button" id="cCols">입력화면설정</button>${isOffice()||me.role==="sales"?`<button class="btn pri" type="button" id="cNewK">+ 신규접수</button>`:""}</div>
    <div class="wrapx vis" style="padding-top:10px"><div class="wtbox"><table class="wt ct"><thead><tr>${isOffice()?"<th></th>":""}<th>순번</th>${colHead(cols,"ctr",MONEYC)}</tr></thead><tbody>
     ${shown.map((x,i)=>`<tr data-ck="${x.k.id}" class="rs-${esc(ctrRowCls(x.k))}">${isOffice()?`<td><input type="checkbox" class="csel" data-id="${x.k.id}" ${ui.csel.has(x.k.id)?"checked":""} aria-label="선택"></td>`:""}<td>${i+1}</td>${cols.map(c=>ctrCell(c,x.k,x.c,x.s,x.b)).join("")}</tr>${!shown[i+1]||shown[i+1].gs!==x.gs?subRow(x.gs):""}`).join("")||`<tr><td colspan="${cols.length+2}" class="mapt" style="cursor:default">해당하는 계약이 없습니다.</td></tr>`}</tbody>
@@ -6106,7 +6111,8 @@ new MutationObserver(()=>{if(document.querySelector("#view p.vhelp"))requestAnim
 /* 모든 목록: '전체 선택' 글자 칩 대신 표 맨 위 왼쪽 칸의 체크로 전체 선택 (원래 체크는 숨겨 두고 그대로 동작) */
 /* 좁은 화면: 목록 위 버튼 글자 줄여서 한 줄로 */
 const TB_SHORT={"입력화면설정":"화면설정","엑셀 업로드":"엑셀 업","엑셀 다운로드":"엑셀 다운","엑셀 다운로드 ▾":"엑셀 다운 ▾"};
-function shortTbBtns(){document.querySelectorAll("#view .toolbar>.btn").forEach(b=>{if(b.children.length)return;const t=b.textContent.trim();if(TB_SHORT[t]){b.title=b.title||t;b.textContent=TB_SHORT[t]}})}
+function shortTbBtns(){document.querySelectorAll("#view .toolbar>.btn").forEach(b=>{if(b.children.length)return;const t=b.textContent.trim();if(TB_SHORT[t]){b.title=b.title||t;b.textContent=TB_SHORT[t];return}
+  const m=t.match(/^(선택 삭제|월마감) \((\d+)\)$/);if(m){b.title=b.title||m[1];b.textContent=(m[1]==="선택 삭제"?"삭제":"마감")+" ("+m[2]+")"}})}
 function selAllToHead(){document.querySelectorAll("#view label.chip").forEach(lb=>{const inp=lb.querySelector("input[type=checkbox][id]");if(!inp||lb.textContent.trim()!=="전체 선택")return;
   const t=[...document.querySelectorAll("#view table.wt")].find(t=>t.tHead&&t.tBodies[0]&&t.tBodies[0].querySelector("input[type=checkbox]"));if(!t)return;
   const th=t.tHead.rows[0]&&t.tHead.rows[0].cells[0];if(!th)return;lb.classList.add("selhid");
