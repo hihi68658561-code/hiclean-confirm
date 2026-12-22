@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261222051706">
+<meta name="hc-build" content="20261222052139">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2265,10 +2265,11 @@ function asProd(j){const p=j.product||{};if(p.product||p.size||p.serial)return p
   if(!q)return p;const o=q.product;return Object.assign({},p,{product:o.product||"",size:o.size||"",serial:o.serial||""},!p.install_date&&o.install_date?{install_date:o.install_date}:{},!p.install_note&&o.install_note?{install_note:o.install_note}:{})}
 function asInstDate(j){if(!_instMap){_instMap={};jobs.forEach(x=>{if(x.kind!=="install"||x.status==="취소")return;const d=x.done_date||x.visit_date||"";if(d&&(!_instMap[x.customer_id]||d>_instMap[x.customer_id]))_instMap[x.customer_id]=d})}
   return (j.product||{}).install_date||_instMap[j.customer_id]||transInst(j.customer_id)||""}
+const asVD=j=>(j.status==="완료"&&j.done_date)?j.done_date:(j.visit_date||"");
 function asMoney(j){const p=asPay(j);return{cost:Number(j.cost||0),card:p.card,cash:p.cash,unpaid:p.unpaid}}
 const ACOLS=[
  ["basis","접수월",1],["rdate","접수일자",1],["kind","구분",1],["name","업체명(상호)",1],["ceo","대표자",0],["phone","전화번호",1],["addr","주소",1],["symptom","접수내용",1],["result","내용",1],
- ["visit","예정일",1],["wday","요일",1],["time","시간",0],["status","처리현황",1],["done","완료일",0],["idate","설치일",1],["product","제품",1],["size","규격",1],["serial","시리얼",1],["parts","교체부품",1],
+ ["visit","예정/완료일",1],["wday","요일",1],["time","시간",0],["status","처리현황",1],["done","완료일",0],["idate","설치일",1],["product","제품",1],["size","규격",1],["serial","시리얼",1],["parts","교체부품",1],
  ["tech","담당자",1],["action","조치방법",1],["cost","청구금액(총합계)",1],["trip","출장비",1],["pfee","부품비",1],["pmeth","청구방법",1],["ptype","유상/무상",1],
  ["pdate","입금일",1],["pname","입금자명",1],["unpaid","미수",1],["card","카드",1],["cash","현금",1],["closed","마감",1],["pmemo","입금 메모",0],["reg","등록일시",0]];
 const AMONEY=new Set(["cost","trip","pfee","unpaid","card","cash"]);
@@ -2285,8 +2286,8 @@ function asCell(col,j,c,m){const p=asProd(j);const td=today();
     case"addr":return `<td class="wrap memo" title="${esc(c.address||j.address||"")}"><div class="clamp">${esc(c.address||j.address||"")}</div></td>`;
     case"symptom":return `<td class="wrap memo" title="${esc(j.symptom||"")}"><div class="clamp">${esc(j.symptom||"")}</div></td>`;
     case"result":return `<td class="wrap memo" title="${esc(j.result||"")}"><div class="clamp">${esc(j.result||"")}</div></td>`;
-    case"visit":{const d=j.visit_date||"";const open=!["완료","취소"].includes(j.status);return `<td class="${open&&d?(d===td?"due":d<td?"late":""):""}">${esc(md(d))}</td>`}
-    case"wday":return `<td>${wday(j.visit_date)}</td>`;
+    case"visit":{/* 예정/완료일: 완료면 완료일, 아니면 예정일 (YY/MM/DD) */const d=asVD(j);const open=!["완료","취소"].includes(j.status);return `<td class="${open&&d?(d===td?"due":d<td?"late":""):""}">${esc(ymd2(d))}</td>`}
+    case"wday":return `<td>${wday(asVD(j))}</td>`;
     case"time":return `<td>${esc(fmtTime(j.visit_time))}</td>`;
     case"status":return `<td><span class="badge s-${esc(j.status)}">${esc(j.status)}</span></td>`;
     case"done":return `<td>${esc(ymd2(j.done_date))}</td>`;
@@ -2321,7 +2322,7 @@ function asSortKey(){return "hc.sort.as3."+(me&&me.id||"")}/* as3: 예전에 쌓
 function asGetSort(){try{const v=JSON.parse(localStorage.getItem(asSortKey())||"null");if(Array.isArray(v)&&v.length)return v}catch(e){}return ADEFSORT}
 function asSetSort(v){try{v?localStorage.setItem(asSortKey(),JSON.stringify(v)):localStorage.removeItem(asSortKey())}catch(e){}}
 function asSortVal(col,x){const j=x.j,m=x.m;
-  switch(col){case"reg":return j.created_at||"";case"basis":case"rdate":return j.request_date||"";case"visit":case"time":return j.visit_date?j.visit_date+" "+timeKey(j.visit_time):"";
+  switch(col){case"reg":return j.created_at||"";case"basis":case"rdate":return j.request_date||"";case"visit":return asVD(j)?asVD(j)+" "+timeKey(j.visit_time):"";case"time":return j.visit_date?j.visit_date+" "+timeKey(j.visit_time):"";
     case"wday":return j.visit_date?new Date(j.visit_date+"T00:00:00").getDay():"";case"done":return j.done_date||"";case"idate":return asInstDate(j);case"pdate":return j.pay_date||"";case"tax":return j.tax_date||"";
     case"cost":return m.cost;case"trip":return Number(j.trip_fee||0);case"pfee":return Number(j.part_fee||0);case"dist":return j.distance??"";case"unpaid":return m.unpaid;case"card":return m.card;case"cash":return m.cash;
     case"status":return JST.indexOf(j.status);case"name":return x.c.name||j.customer_name||"";}
