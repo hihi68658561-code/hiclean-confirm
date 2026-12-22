@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261222024446">
+<meta name="hc-build" content="20261222024534">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -369,7 +369,7 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
 .wgrid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,3fr);gap:14px;padding:6px 20px 20px}.wgrid .wtbox{max-height:calc(100vh - 330px)}.kpi.wstock b{font-size:26px;color:#1b1b1b}.kpi.wstock{background:#FFFF00;border-color:#e6c200}
 .wt.wi tbody tr,.wt.wm tbody tr{cursor:pointer}@media (max-width:760px){.wgrid{grid-template-columns:1fr;padding:6px 16px 16px}}
 .smtpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}.smtpl{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:10px 12px;cursor:pointer;display:grid;gap:6px}.smtpl:hover,.smtpl:focus-visible{border-color:var(--accent);outline:none;box-shadow:0 0 0 2px var(--accent-weak)}.smt-h{display:flex;align-items:center;gap:6px}.smt-h b{flex:1}.smt-c{font-size:13px;color:var(--mute);white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.rstages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.rstages .chip{justify-content:space-between;width:100%;box-sizing:border-box;margin:0;white-space:nowrap}span.tag[class*=" rs-"],span.tag[class^="rs-"]{display:inline-flex;justify-content:center;align-items:center;width:5.6em;box-sizing:border-box;padding-left:0;padding-right:0;white-space:nowrap;flex:none}.rstages .chip.on{outline:2px solid var(--accent)}
+/* 미수채권 단계 칩만 3×2 격자 (싱크대발주 칩은 한 줄 그대로) */.rstages.rsgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.rstages.rsgrid .chip{justify-content:space-between;width:100%;box-sizing:border-box;margin:0;white-space:nowrap}span.tag[class*=" rs-"],span.tag[class^="rs-"]{display:inline-flex;justify-content:center;align-items:center;width:5.6em;box-sizing:border-box;padding-left:0;padding-right:0;white-space:nowrap;flex:none}.rstages .chip.on{outline:2px solid var(--accent)}
 .ageb{display:grid;gap:4px}.agerow{display:grid;grid-template-columns:80px 1fr 110px 44px;gap:8px;align-items:center;border:0;background:none;padding:4px 6px;border-radius:6px;cursor:pointer;font:inherit;color:inherit;text-align:left}.agerow:hover,.agerow.on{background:var(--accent-weak)}.agerow>small{text-align:right;white-space:nowrap}.agerow>.num{text-align:right}
 .agebar{height:14px;background:var(--line2);border-radius:7px;overflow:hidden}.agebar i{display:block;height:100%;background:#f0ad4e}.agebar i.a30{background:#9ccc65}.agebar i.a60{background:#ffd54f}.agebar i.a90{background:#ffb74d}.agebar i.a180{background:#ff8a65}.agebar i.a999{background:#e53935}
 .wt.ld tr.rl-오더 td{background:#E2EFDA;color:#1b1b1b}.wt.ld tr.rl-미수 td{background:#F4D7DD;color:#1b1b1b}.wt.ld tr.rl-관리 td{background:#FFE699;color:#1b1b1b}.wt.ld tr.rl-관리:hover td{background:#ffdb70}.wt.ld tr.rl-방문 td{background:#FFF2CC;color:#1b1b1b}.wt.ld tr.rl-종결 td{background:#EEEEEE;color:#888}
@@ -3194,7 +3194,7 @@ case"next":return (x.cs&&x.cs.next_date)||"";case"idate":case"ym":return x.idate
        <div class="kpi kc"><span>이번 달 회수 (입금)</span><b>${won0(recovered)}원</b></div>
        <div class="kpi kc ${ui.rkpi==="due"?"on":""}" data-rkpi="due" role="button" tabindex="0"><span>오늘 조치할 건</span><b>${due.length}건</b></div>
        <div class="kpi bad kc ${ui.rkpi==="broke"?"on":""}" data-rkpi="broke" role="button" tabindex="0"><span>약속일 지난 건</span><b>${broke.length}건</b></div></div>
-      <div class="rstages">${stages.map(s=>`<button type="button" class="chip ${ui.rstage===s.s?"on":""}" data-rst="${esc(s.s)}"><span class="tag rs-${esc(s.s)}">${esc(s.s)}</span> ${s.n}건</button>`).join("")}</div>
+      <div class="rstages rsgrid">${stages.map(s=>`<button type="button" class="chip ${ui.rstage===s.s?"on":""}" data-rst="${esc(s.s)}"><span class="tag rs-${esc(s.s)}">${esc(s.s)}</span> ${s.n}건</button>`).join("")}</div>
       <div class="ageb">${ages.map(a=>`<button type="button" class="agerow ${ui.rage===a.k?"on":""}" data-age="${a.k}"><span>${a.l}</span><span class="agebar"><i style="width:${Math.round(a.amt*100/maxA)}%" class="${a.k}"></i></span><span class="num">${won0(a.amt)}</span><small class="mapt">${a.n}건</small></button>`).join("")}</div>
       <p class="mapt vhelp" style="margin:0">채권연령은 설치일 기준입니다(설치 전이면 계약일). 당월 설치는 ‘당월매출’, 약속일이 1일 지나면 ‘관리’로 자동 표시됩니다. 불량·법적조치 등은 직접 지정하세요. 미수금이 0원이 되면 회수완료가 됩니다.</p></div>
      <div class="sumbox">${ownT}</div></div>
