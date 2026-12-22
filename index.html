@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261222042224">
+<meta name="hc-build" content="20261222051321">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -5502,8 +5502,8 @@ function jobDlg(j,c,kind,tpl,preset){
    ${isNew||off?`<div class="kpick chk" role="radiogroup" aria-label="구분">${canCtr?`<label><input type="radio" name="kind" value="ctr" ${wantCtr?"checked":""}>계약</label>`:""}${KINDS.filter(k=>!(nTitle&&k==="install")&&(k!=="etc"||j.kind==="etc")).map(k=>`<label><input type="radio" name="kind" value="${k}" ${!wantCtr&&j.kind===k?"checked":""}>${KLABEL[k]}</label>`).join("")}<input name="kind_label" id="jKL" value="${esc(j.kind_label||"")}" placeholder="기타 구분 직접 입력 (예: 점검)" aria-label="기타 구분" style="display:${!wantCtr&&j.kind==="etc"?"inline-block":"none"};min-width:200px"></div>`:""}
    <p class="mapt" id="jCtrHint" style="margin:0;display:${wantCtr?"block":"none"}">고객을 고르면 계약 창이 바로 열립니다.</p>
    <div id="jBody" style="display:${wantCtr?"none":"grid"};gap:10px">
-   <div class="g3">${sel("status","상태",JST,j.status,!can)}${inp("request_date","접수일",j.request_date,"date",!off&&!isNew)}${inp("done_date","완료일",j.done_date,"date",!can)}</div>
-   <div class="g3">${inp("visit_date","방문(예정)일",j.visit_date,"date",!(off||isNew))}${he?`<label class="f">작업시작 ~ 종료<span style="display:flex;gap:6px"><input name="visit_time" value="${esc(fmtTime(j.visit_time))}" ${off||isNew?"":"readonly"} placeholder="14:00" aria-label="작업시작"><input name="end_time" value="${esc(fmtTime(j.end_time))}" ${can?"":"readonly"} placeholder="15:40" aria-label="작업종료"></span></label>`:inp("visit_time","시간",j.visit_time,"text",!(off||isNew))}${inp("tech_names","외부업체·배송·기타",j.tech_names,"text",!off)}</div>
+   <div class="g3">${sel("status","상태",JST,j.status,!can)}${inp("request_date","접수일",j.request_date,"date",!off&&!isNew)}${/* 방문(예정)일·완료일을 한 칸으로: 완료 전엔 예정일, 완료면 완료일 */inp("visit_date","예정/완료일",(j.status==="완료"&&j.done_date)?j.done_date:j.visit_date,"date",!(off||isNew||can))}</div>
+   <div class="g3">${he?`<label class="f">작업시작 ~ 종료<span style="display:flex;gap:6px"><input name="visit_time" value="${esc(fmtTime(j.visit_time))}" ${off||isNew?"":"readonly"} placeholder="14:00" aria-label="작업시작"><input name="end_time" value="${esc(fmtTime(j.end_time))}" ${can?"":"readonly"} placeholder="15:40" aria-label="작업종료"></span></label>`:inp("visit_time","시간",j.visit_time,"text",!(off||isNew))}${inp("tech_names","외부업체·배송·기타",j.tech_names,"text",!off)}</div>
    <div class="f mapt">담당 기사 ${off?"(여러 명 선택 가능)":""}</div>
    <div class="chk">${techs.map(t=>`<label><input type="checkbox" name="tech" value="${t.user_id}" ${(j.techs||[]).includes(t.user_id)?"checked":""} ${off?"":"disabled"}>${esc(t.name)}</label>`).join("")||`<span class="mapt">등록된 기사가 없습니다. ‘직원’ 화면에서 기사를 등록하세요.</span>`}</div>
    <label class="f">${j.kind==="as"?"불편사항·접수 내용":"요청 사항"}<textarea name="symptom" ${(off||isNew)?"":"readonly"}>${esc(j.symptom)}</textarea></label>
@@ -5547,9 +5547,8 @@ function jobDlg(j,c,kind,tpl,preset){
      const nk_=f.get("kind")||j.kind;if(nk_!==j.kind&&!isNew){j=Object.assign({},j,{kind:nk_})}else j.kind=nk_;
      if(j.kind==="addon"&&(off||isNew)){j.product={product:(f.get("add_item")||"").trim(),size:(f.get("add_size")||"").trim()}}
      if(j.kind==="etc"&&!(f.get("kind_label")||"").trim()){toast("기타 구분 이름을 입력하세요 (예: 점검)");return true}
-     const ctrSel=document.querySelector('#jf select[name="ctr_pick"]');const pt={...(ctrSel&&ctrSel.value!==(j.contract_id||"")?{contract_id:ctrSel.value||null,...(["install","remove"].includes(j.kind)&&ctrSel.value?{product:productOf(ctrById(ctrSel.value))}:{})}:{}),kind:j.kind,...("kind_label" in j||j.kind==="etc"?{kind_label:j.kind==="etc"?(f.get("kind_label")||"").trim():""}:{}),...(j.kind==="addon"&&(off||isNew)?{product:j.product}:{}),status:f.get("status")||j.status,done_date:f.get("done_date")||null,result:f.get("result")||""};
+     const ctrSel=document.querySelector('#jf select[name="ctr_pick"]');const pt={...(ctrSel&&ctrSel.value!==(j.contract_id||"")?{contract_id:ctrSel.value||null,...(["install","remove"].includes(j.kind)&&ctrSel.value?{product:productOf(ctrById(ctrSel.value))}:{})}:{}),kind:j.kind,...("kind_label" in j||j.kind==="etc"?{kind_label:j.kind==="etc"?(f.get("kind_label")||"").trim():""}:{}),...(j.kind==="addon"&&(off||isNew)?{product:j.product}:{}),status:f.get("status")||j.status,done_date:(f.get("status")||j.status)==="완료"?(f.get("visit_date")||j.done_date||today()):null,result:f.get("result")||""};
      if(pt.status==="완료"&&!pt.done_date)pt.done_date=today();
-     if(pt.done_date&&pt.status!=="완료"&&pt.status!=="취소")pt.status="완료";
      if(asLike(j)){Object.assign(pt,{paid_type:f.get("paid_type")||"",cost:Number(f.get("cost")||0)||0,pay_status:f.get("pay_status")||"",pay_method:f.get("pay_method")||"",pay_date:f.get("pay_date")||null,pay_name:(f.get("pay_name")||"").trim(),pay_memo:(f.get("pay_memo")||"").trim()});
        if(pt.paid_type==="무상"){pt.cost=0;pt.pay_status="";pt.pay_method=""}else{if(pt.cost&&!pt.paid_type)pt.paid_type="유상";if(pt.pay_method&&!pt.pay_status&&pt.cost)pt.pay_status="완료";if(pt.pay_status==="완료"&&!pt.pay_date)pt.pay_date=today()}
        if(off)pt.closed=!!f.get("closed");
