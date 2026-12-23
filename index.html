@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261223062024">
+<meta name="hc-build" content="20261223062140">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -421,7 +421,7 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
   .atb>#aQ{flex:1 1 100%;width:100%;box-sizing:border-box}.atb>.aall,.atb>.acnt{display:none}}
 /* 당월리스트 (좁은 화면): 카드 2칸+1칸, 집계표 화면 폭·같은 칸, 검색 한 줄, 버튼 한 줄 */
 @media (max-width:760px){.ctw>.cthd,.ctw>.sumbox{width:100%;flex:1 1 100%}.ckp{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.ckp .kpi{min-width:0}
-  .ckp [data-kpi=unpaid]{order:2}.ckp [data-kpi=pay]{order:3;grid-column:1/-1}.ckp .kpi b{font-size:15px;word-break:keep-all}
+  .ckp [data-kpi=pay]{display:grid!important;grid-template-columns:1fr auto;align-items:baseline;column-gap:8px}.ckp [data-kpi=pay]>small{grid-column:1/-1}.ckp [data-kpi=pay]>b{text-align:right}.ckp [data-kpi=unpaid]{order:2}.ckp [data-kpi=pay]{order:3;grid-column:1/-1}.ckp .kpi b{font-size:15px;word-break:keep-all}
   .ctsum{width:100%;table-layout:fixed}.ctsum th,.ctsum td{min-width:0!important;padding:4px 2px!important;text-align:center;font-size:11.5px}.ctsum th:first-child{width:56px}.ctsum thead th{white-space:nowrap;overflow:hidden;letter-spacing:-.6px}
   .ctb>#cQ{flex:1 1 100%;width:100%;box-sizing:border-box}.ctb>.ctall,.ctb>.ctcnt{display:none}}label.chip.selhid{display:none!important}.selpx{cursor:pointer}
 @media (max-width:760px){.toolbar>.btn{padding:4px 5px;font-size:11px;letter-spacing:-.4px;white-space:nowrap;min-height:0;min-width:0;flex:1 1 auto}.toolbar{gap:4px;padding-left:12px!important;padding-right:12px!important}.toolbar>span[style*="flex:1"]{display:none}}
@@ -2121,7 +2121,7 @@ function renderCtrView0(){
   view().innerHTML=`${ui.noPay?`<div class="sec" style="max-width:none"><p class="warnbox">입금 내역 칸이 아직 없습니다. Supabase SQL Editor에서 <b>phase1h.sql</b>을 실행하면 입금·미수금·마감 체크를 쓸 수 있습니다.</p></div>`:""}
    <div class="sumwrap ctw"><div class="cthd" style="display:grid;gap:8px;align-content:start"><div style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;font-size:18px">당월리스트</h2>
       </div>
-      <div class="kpis ckp"><div class="kpi kc ${ui.ckpi==="ctr"?"on":""}" data-kpi="ctr" role="button" tabindex="0"><span>${all?"전체":"당월"} 계약</span><b>${mC.length}건 · ${won0(mC.reduce((a,k)=>a+Number(k.amount||0),0))}원</b></div>
+      <div class="kpis ckp"><div class="kpi kc ${ui.ckpi==="ctr"?"on":""}" data-kpi="ctr" role="button" tabindex="0"><span class="kconv"><span>${all?"전체":"당월"} 계약</span><small>${mC.length}건</small></span><b>${won0(mC.reduce((a,k)=>a+Number(k.amount||0),0))}원</b></div>
        <div class="kpi kc ${ui.ckpi==="pay"?"on":""}" data-kpi="pay" role="button" tabindex="0"><span>${all?"전체":"당월"} 입금</span><b>${won0(mCard+mOther)}원</b><small>카드 ${won0(mCard)} · 현금+캐피탈 ${won0(mOther)}</small></div>
        <div class="kpi bad kc ${ui.ckpi==="unpaid"?"on":""}" data-kpi="unpaid" role="button" tabindex="0"><span>미수금 (미수 ${un.length}건)</span><b>${won0(unSum)}원</b></div></div>
       <p class="mapt vhelp" style="margin:0">${all?"월마감되지 않은 계약이 기간 상관없이 모두 나옵니다.":"당월 설치한 건(설치 전이면 계약일 기준), 당월 최종결제된 건, 그리고 해결되지 않은 미수 건이 함께 나옵니다."}<br>숫자를 누르면 아래 목록이 그 건들로 바뀝니다.</p></div>
