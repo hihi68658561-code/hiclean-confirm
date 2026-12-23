@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261223062246">
+<meta name="hc-build" content="20261223062446">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -409,7 +409,7 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
 .card .d{font-size:13px;color:var(--mute);display:flex;gap:6px 12px;flex-wrap:wrap}
 .card.click{cursor:pointer}.card.click:hover{border-color:var(--accent)}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 20px 0}
-.kl-s{display:none}
+.kl-s{display:none}.btn.bnew{background:#f5821f;border-color:#f5821f;color:#fff;font-weight:700}.btn.bnew:hover{background:#e06f10;border-color:#e06f10}
 /* 재고관리 (좁은 화면): TYPE 정리 옆에 중고 내역, 생산입고 등록요망 한 줄, 검색 한 줄, 상태 탭 한 줄 */
 @media (max-width:760px){.sside{width:100%!important}.sside .ssin{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;align-items:start}.sside .ssin>.splanbox{grid-column:1/-1}
   .sside .stafft th,.sside .stafft td{padding:3px 5px;font-size:11px}.sside .susedbox{max-height:none}
@@ -1463,8 +1463,7 @@ function lastStage(id){const k=custContracts(id)[0];return k?k.stage:""}
 function renderCustView(){
   view().innerHTML=`<div class="body"><aside><div class="search">
     <div class="csf" role="search">${CSF.map(([k,l,ph])=>`<label class="csr"><span>${l}</span><span class="csi"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input data-cs="${k}" type="search" placeholder="${ph}" value="${esc((ui.cs||{})[k]||"")}" autocomplete="off"></span></label>`).join("")}</div>
-    <div class="row"><span id="cnt"></span><span style="flex:1"></span><button class="btn sm" type="button" id="csClr">초기화</button><button class="btn pri sm" type="button" id="csGo" title="검색 (Enter)">검색</button></div>
-    ${isOffice()||me.role==="sales"?`<div class="row" style="justify-content:flex-end"><button class="btn sm" id="bNewC">+ 새 고객</button></div>`:""}</div>
+    <div class="row"><span id="cnt"></span><span style="flex:1"></span><button class="btn sm" type="button" id="csClr">초기화</button><button class="btn pri sm" type="button" id="csGo" title="검색 (Enter)">검색</button>${isOffice()||me.role==="sales"?`<button class="btn sm bnew" type="button" id="bNewC">+ 새 고객</button>`:""}</div></div>
     <div class="clist" id="clist"></div></aside><div class="mback" id="mBack"><b id="mBackT"></b><button type="button" class="btn sm close" id="mBackB">닫기</button></div><main id="main"></main></div>`;
   ui.stage=ui.ctype=ui.grade="";
   const go=()=>{ui.cs={};document.querySelectorAll("[data-cs]").forEach(i=>{ui.cs[i.dataset.cs]=i.value});renderCustList()};
