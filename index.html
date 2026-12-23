@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261223070930">
+<meta name="hc-build" content="20261223071218">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -424,7 +424,7 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
   .sknav{flex-wrap:nowrap!important;gap:3px!important;width:100%}.sknav>.chip{flex:1 1 auto;min-width:0;padding:4px 3px;font-size:11.5px;white-space:nowrap;justify-content:center;gap:2px;letter-spacing:-.4px}.sknav .tag{padding:1px 4px;font-size:11px;min-width:0!important;width:auto!important}.sknav .kl-l{display:none}.sknav .kl-s{display:inline}
   .smtpls{display:none!important}.smhd,.smrowtop #smTAdd{display:none!important}.smrowtop>.btn{flex:1 1 0}.smrowtop>span[style*="flex:1"]{display:none}
   .smqrow{padding:0 20px 8px}.smqrow>#smQ{width:100%!important;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);font:inherit;font-size:14px}
-  .smcards{display:grid;gap:6px}.smcard{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}.smr1{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mut,#667085)}.smr1 .smcu{font-weight:700;color:inherit}.smr2{display:flex;gap:8px;align-items:flex-start;margin-top:4px;font-size:13px}.smr2 .smc{flex:1;min-width:0}.smr2 .smty{flex:none;font-size:12px;font-weight:700;color:var(--accent)}.catb>#caQ{flex:1 1 100%;width:100%!important;box-sizing:border-box}.catb>#caCnt{display:none}.atb>#aQ,.ltb>#lQ{flex:1 1 100%;width:100%;box-sizing:border-box}.atb>.aall,.atb>.acnt,.ltb>.lall,.ltb>.lcnt{display:none}}
+  .smcards{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}#smAll{min-width:0;max-width:100%;box-sizing:border-box}.smcard .smc-t{overflow-wrap:anywhere;word-break:break-all}.smcard{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}.smr1{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mut,#667085)}.smr1 .smcu{font-weight:700;color:inherit}.smr2{display:flex;gap:8px;align-items:flex-start;margin-top:4px;font-size:13px}.smr2 .smc{flex:1;min-width:0}.smr2 .smty{flex:none;font-size:12px;font-weight:700;color:var(--accent)}.catb>#caQ{flex:1 1 100%;width:100%!important;box-sizing:border-box}.catb>#caCnt{display:none}.atb>#aQ,.ltb>#lQ{flex:1 1 100%;width:100%;box-sizing:border-box}.atb>.aall,.atb>.acnt,.ltb>.lall,.ltb>.lcnt{display:none}}
 /* 당월리스트 (좁은 화면): 카드 2칸+1칸, 집계표 화면 폭·같은 칸, 검색 한 줄, 버튼 한 줄 */
 @media (max-width:760px){.ctw>.cthd,.ctw>.sumbox{width:100%;flex:1 1 100%}.ckp{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.ckp .kpi{min-width:0}
   .ckp [data-kpi=pay]{display:grid!important;grid-template-columns:1fr auto;align-items:baseline;column-gap:8px}.ckp [data-kpi=pay]>small{grid-column:1/-1}.ckp [data-kpi=pay]>b{text-align:right}.ckp [data-kpi=unpaid]{order:2}.ckp [data-kpi=pay]{order:3;grid-column:1/-1}.ckp .kpi b{font-size:15px;word-break:keep-all}
