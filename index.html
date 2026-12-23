@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261223063248">
+<meta name="hc-build" content="20261223063440">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -418,7 +418,7 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
 @media (max-width:760px){.asw>.ashd{width:100%;flex:1 1 100%}.ast{flex-wrap:nowrap}.ast h2{white-space:nowrap;font-size:17px!important}.ast .asub{display:none}.ast input[type=month]{min-width:0;flex:0 1 140px;margin-left:auto;font-size:13px}.ast .btn{white-space:nowrap;padding:4px 6px;font-size:12px}.akp [data-akpi=pay] small{display:none}.ast #aAna{order:1}.ast input[type=month]{order:2}.ast #aNow{order:3}
   .akp{display:grid!important;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px}.akp .kpi{min-width:0}.akp .kpi b{font-size:15px}
   .asw>.sumbox{flex:1 1 0;min-width:0}.asw>.sumbox>.sumt{width:100%;table-layout:fixed}.asw .sumt th,.asw .sumt td{min-width:0!important;padding:4px 2px!important;font-size:11px;text-align:center;white-space:nowrap;overflow:hidden;letter-spacing:-.5px}.asw .sumt th:first-child{width:46px}
-  .atb>#aQ,.ltb>#lQ{flex:1 1 100%;width:100%;box-sizing:border-box}.atb>.aall,.atb>.acnt,.ltb>.lall,.ltb>.lcnt{display:none}}
+  .catb>#caQ{flex:1 1 100%;width:100%!important;box-sizing:border-box}.catb>#caCnt{display:none}.atb>#aQ,.ltb>#lQ{flex:1 1 100%;width:100%;box-sizing:border-box}.atb>.aall,.atb>.acnt,.ltb>.lall,.ltb>.lcnt{display:none}}
 /* 당월리스트 (좁은 화면): 카드 2칸+1칸, 집계표 화면 폭·같은 칸, 검색 한 줄, 버튼 한 줄 */
 @media (max-width:760px){.ctw>.cthd,.ctw>.sumbox{width:100%;flex:1 1 100%}.ckp{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.ckp .kpi{min-width:0}
   .ckp [data-kpi=pay]{display:grid!important;grid-template-columns:1fr auto;align-items:baseline;column-gap:8px}.ckp [data-kpi=pay]>small{grid-column:1/-1}.ckp [data-kpi=pay]>b{text-align:right}.ckp [data-kpi=unpaid]{order:2}.ckp [data-kpi=pay]{order:3;grid-column:1/-1}.ckp .kpi b{font-size:15px;word-break:keep-all}
@@ -2187,8 +2187,8 @@ function renderAllView0(){
   sortCtrList(list);list=list.filter(x=>!x.a).concat(list.filter(x=>x.a));/* 추가설치는 맨 아래 */
   list=cfApply("all",list,(c,x)=>cfText(ctrCell(c,x.k,x.c,x.s,x.b)));
   const cols=xSplitCols(getCols("all").filter(k=>!(me.role==="sales"&&CHKCOLS.includes(k))));const shown=list.slice(0,ui.xAll||ui.allFull?1e9:ui.allN);
-  view().innerHTML=`<div class="toolbar"><h2 style="margin:0;font-size:18px">전체리스트</h2><span class="mapt">월마감(OK)된 계약</span>${hasMonthCol()?"":`<span class="warnbox" style="margin:0">월마감을 쓰려면 Supabase에서 phase1x.sql을 실행해 주세요.</span>`}</div>
-   <div class="toolbar"><input id="caQ" type="search" style="width:270px" placeholder="업체명(상호)·대표자·전화·주소·시리얼·담당 검색" value="${esc(ui.aq2)}">
+  view().innerHTML=`<div class="toolbar"><h2 style="margin:0;font-size:18px">전체리스트</h2><p class="mapt vhelp" style="margin:0">월마감(OK)된 계약이 기간 상관없이 모두 나옵니다.</p>${hasMonthCol()?"":`<span class="warnbox" style="margin:0">월마감을 쓰려면 Supabase에서 phase1x.sql을 실행해 주세요.</span>`}</div>
+   <div class="toolbar catb"><input id="caQ" type="search" style="width:270px" placeholder="업체명(상호)·대표자·전화·주소·시리얼·담당 검색" value="${esc(ui.aq2)}">
      <button type="button" class="btn${ui.allFull?" pri":""}" id="caFull" title="${ui.allFull?"다시 300건씩 나눠 봅니다":"300건씩 끊지 않고 전부 한 번에 봅니다"}">${ui.allFull?"300건씩 보기":"전체"}</button>
      <span class="mapt" id="caCnt">${list.length}건${list.length>shown.length?` 중 ${shown.length}건 표시`:""}</span>
      <span style="flex:1"></span>${isAdmin()&&hasMonthCol()?`<button class="btn" type="button" id="caBulk">일괄 월마감</button>`:""}${cfClearBtn("all")}${sortCustom()?`<button class="btn" type="button" id="caSortX" title="예정일·시간 빠른 순(기본)으로 되돌립니다" style="border-color:#e67e22;color:#c0560a">기본 정렬로</button>`:""}<button class="btn" type="button" id="caSort">정렬</button><button class="btn" type="button" id="caCols">입력화면설정</button>${isOffice()||me.role==="sales"?`<button class="btn pri" type="button" id="caNewK">+ 신규접수</button>`:""}</div>
@@ -6118,7 +6118,7 @@ window.addEventListener("scroll",()=>{const o=document.getElementById("hlpPop");
 new MutationObserver(()=>{if(document.querySelector("#view p.vhelp"))requestAnimationFrame(()=>helpify(document.getElementById("view")));if(document.querySelector("#view label.chip:not(.selhid) input[type=checkbox][id]"))requestAnimationFrame(selAllToHead);if(window.innerWidth<760)requestAnimationFrame(()=>{shortTbBtns();mergeXlsBtns()})}).observe(document.getElementById("view"),{childList:true,subtree:true});
 /* 모든 목록: '전체 선택' 글자 칩 대신 표 맨 위 왼쪽 칸의 체크로 전체 선택 (원래 체크는 숨겨 두고 그대로 동작) */
 /* 좁은 화면: 목록 위 버튼 글자 줄여서 한 줄로 */
-const TB_SHORT={"입력화면설정":"화면설정","엑셀 업로드":"엑셀 업","엑셀 다운로드":"엑셀 다운","엑셀 다운로드 ▾":"엑셀 다운 ▾"};
+const TB_SHORT={"일괄 월마감":"일괄마감","300건씩 보기":"300건씩","입력화면설정":"화면설정","엑셀 업로드":"엑셀 업","엑셀 다운로드":"엑셀 다운","엑셀 다운로드 ▾":"엑셀 다운 ▾"};
 function shortTbBtns(){document.querySelectorAll("#view .toolbar>.btn").forEach(b=>{if(b.children.length)return;const t=b.textContent.trim();if(TB_SHORT[t]){b.title=b.title||t;b.textContent=TB_SHORT[t];return}
   const m=t.match(/^(선택 삭제|월마감) \((\d+)\)$/);if(m){b.title=b.title||m[1];b.textContent=(m[1]==="선택 삭제"?"삭제":"마감")+" ("+m[2]+")"}})}
 /* 좁은 화면: 엑셀 업로드·다운로드 두 버튼을 '엑셀 ▾' 하나로 */
