@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261223072255">
+<meta name="hc-build" content="20261223073547">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -148,7 +148,7 @@ body.mob .app>.top{display:none}body.mob #view{padding-bottom:74px}
 .m-st{font-size:11px;border:1px solid;border-radius:10px;padding:1px 7px;white-space:nowrap}.m-st.s1{color:var(--accent)}.m-st.s2{color:#2f9e44}.m-st.s3{color:#e67700}.m-st.s4{color:#868e96}.m-st.neg{color:#e03131}
 .m-jb{display:block;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:0;cursor:pointer}.m-jb .h{display:flex;align-items:center;gap:7px}.m-jb .d{display:block;margin-top:4px;font-size:12.5px;color:var(--mute)}
 div.m-jc{cursor:default}
-/* 작업 창: 담당 기사 줄 오른쪽에 A/S 항목(분석용) */.jtrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.jtrow>.chk{flex:1 1 auto}.jasi{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:13px;color:var(--mut,#667085);white-space:nowrap}.jasi select{width:240px;max-width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);font-size:14px;color:inherit}.m-mini .m-lwho{margin-left:auto;align-self:center;font-size:13px;white-space:nowrap}.m-mini:has(>a+a,>button+button+a){gap:4px}.m-mini:has(>*:nth-child(5)) a,.m-mini:has(>*:nth-child(5)) button{padding:5px 7px}.m-1l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m-mini{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.m-mini a,.m-mini button{font:inherit;font-size:12px;font-weight:700;background:var(--accent-weak,#eef4fb);color:var(--accent);border:0;border-radius:8px;padding:5px 10px;text-decoration:none;cursor:pointer}
+/* 작업 창: 담당 기사 줄 오른쪽에 A/S 항목(분석용) */.jtrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.jtrow>.chk{flex:1 1 auto}.jasi{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:13px;color:var(--mut,#667085);white-space:nowrap}.jasi select{width:240px;max-width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);font-size:14px;color:inherit}.m-prod{color:var(--accent,#1f5fae)!important;font-weight:600}.m-cuw{text-align:right;margin:2px 0 0!important;font-size:13px}.m-cuw:empty{display:none}.m-mini .m-lwho{margin-left:auto;align-self:center;font-size:13px;white-space:nowrap}.m-mini:has(>a+a,>button+button+a){gap:4px}.m-mini:has(>*:nth-child(5)) a,.m-mini:has(>*:nth-child(5)) button{padding:5px 7px}.m-1l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m-mini{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.m-mini a,.m-mini button{font:inherit;font-size:12px;font-weight:700;background:var(--accent-weak,#eef4fb);color:var(--accent);border:0;border-radius:8px;padding:5px 10px;text-decoration:none;cursor:pointer}
 .m-lt{font-size:11px;font-weight:700;border-radius:10px;padding:1px 7px;white-space:nowrap}.m-lt.o{background:#fff4d6;color:#b45309}.m-gh{display:flex;justify-content:space-between;align-items:baseline;margin:14px 4px 6px;font-size:13px}.m-gh b{color:#1f7a3d}.m-gh span{color:var(--mute);font-size:12px}.m-lt.c{background:#eceff3;color:#5b6673}.m-lt.v{background:#e6f4ea;color:#2f9e44}.m-lt.g{background:#e8f0fe;color:#1d5fa8}.m-lt.r{background:#ffe3e3;color:#c92a2a}.m-lt.x{border:1px solid var(--line);color:var(--mute)}
 .m-big{font-size:24px;font-weight:800;color:#d9480f;margin-top:2px}.m-jc .smc-t{-webkit-line-clamp:2}.m-jc .h a{color:inherit;text-decoration:none}
 body.mob .ntlist{padding:12px}body.mob .toolbar:has(+ .sec .warnbox),body.mob #view>.toolbar:first-child h2{display:none}body.mob .nt{border-radius:14px}body.mob .nt-au{display:none}body.mob .nt-h{flex-wrap:wrap}
@@ -1012,6 +1012,9 @@ function mobHome(){const td=today(),mine=mobMine(),tech=mobTechOnly();
   view().querySelectorAll("[data-mnt]").forEach(b=>b.onclick=()=>{ui.hnt=b.dataset.mnt;mNtLoad()});mNtLoad()}
 /* 모바일 카드 공통: 주소·연락처 줄은 항상, 담당자는 버튼 줄 오른쪽 끝 (DB관리 모바일과 같은 모양) */
 function mobCI(c){c=c||{};const ph=c.phone||c.phone2||"";return `<span class="d m-1l">${c.address?esc(c.address):'<span class="mapt">주소 없음</span>'}</span><span class="d">${ph?esc(ph):'<span class="mapt">연락처 없음</span>'}</span>`}
+/* 모바일 카드: 제품(제품명 사이즈 시리얼)은 파란 글씨 한 줄. 계약이 없으면 고객의 최근 계약 */
+function mobProd(c,k,j){if(!k&&j&&j.contract_id)k=ctrById(j.contract_id);if(!k&&c&&c.id){k=custContracts(c.id).filter(x=>x.product||x.serial).sort((a,b)=>String(b.install_date||b.contract_date||"").localeCompare(String(a.install_date||a.contract_date||"")))[0]}
+  if(!k)return "";const t=[prodName(k.product),k.size,k.serial].filter(Boolean).join(" ");return t?`<span class="d m-1l m-prod">${esc(t)}</span>`:""}
 function mobMini(c,smsAttr,who,whoLbl){c=c||{};const ph=c.phone||c.phone2||"";return `<span class="m-mini">${ph?`<a href="tel:${esc(ph.replace(/[^\d+]/g,""))}">📞 전화</a>${smsAttr&&c.id?`<button type="button" ${smsAttr}="${c.id}">💬 문자</button>`:""}`:""}<span class="m-lwho">${who?"👤 "+esc(who):`<b class="neg">${whoLbl||"미배정"}</b>`}</span></span>`}
 function mobBindJobs(){view().querySelectorAll("[data-mj]").forEach(b=>b.onclick=()=>{const j=jobs.find(x=>x.id===b.dataset.mj);if(j)jobDlg(j)})}
 function mobUnpaidMap(){const m={};try{if(!ui.noRecv&&!mobTechOnly())recvItems().forEach(x=>{if(x.c&&x.open)m[x.c.id]=(m[x.c.id]||0)+Number(x.unpaid||0)})}catch(e){}return m}
@@ -1029,7 +1032,7 @@ function mobCust(){const tech=mobTechOnly();if(!ui.mchip)ui.mchip="all";
     if(qq)list=list.filter(c=>custSearchText(c).includes(qq));
     if(ui.mchip!=="recent")list=list.slice().sort((a,b)=>String(b.updated_at||"").localeCompare(String(a.updated_at||"")));
     const n=list.length;list=list.slice(0,60);
-    document.getElementById("mCl").innerHTML=list.map(c=>`<button type="button" class="m-cu" data-mcu="${c.id}">${up[c.id]>0?`<span class="m-tg r">미수</span>`:""}<b>${esc(c.name||"")}</b><p>${esc([c.phone||c.phone2,staffName(c.owner)||c.owner_name].filter(Boolean).join(" · "))}</p>${c.address?`<p>${esc(c.address)}</p>`:""}</button>`).join("")
+    document.getElementById("mCl").innerHTML=list.map(c=>`<button type="button" class="m-cu" data-mcu="${c.id}">${up[c.id]>0?`<span class="m-tg r">미수</span>`:""}<b>${esc(c.name||"")}</b><p>${c.address?esc(c.address):'<span class="mapt">주소 없음</span>'}</p><p>${c.phone||c.phone2?esc(c.phone||c.phone2):'<span class="mapt">연락처 없음</span>'}</p>${mobProd(c).replace('class="d m-1l m-prod"','class="m-prod m-1l" style="display:block"')}<p class="m-cuw">${(()=>{const w=staffName(c.owner)||c.owner_name;return w?"👤 "+esc(w):""})()}</p></button>`).join("")
       +(n>60?`<p class="mapt m-more">${n.toLocaleString()}곳 중 60곳만 보입니다. 검색으로 좁혀 보세요.</p>`:"")+(!n?`<p class="mapt m-more">${ui.mchip==="recent"&&!qq?"최근 본 고객이 없습니다.":"찾는 고객이 없습니다."}</p>`:"");
     document.querySelectorAll("#mCl [data-mcu]").forEach(b=>b.onclick=()=>{ui.sel=b.dataset.mcu;ui.mdet=true;ui.mfull=false;ui._mY=window.scrollY;ui._fresh=true;render()})};
   q.addEventListener("input",draw);view().querySelectorAll("[data-mc]").forEach(b=>b.onclick=()=>{ui.mchip=b.dataset.mc;view().querySelectorAll("[data-mc]").forEach(x=>x.classList.toggle("on",x===b));draw()});draw();
@@ -1091,7 +1094,7 @@ function mobWork(){if(!ui.wm)ui.wm=thisMonth();if(!ui.mwr)ui.mwr="open";if(ui.mw
       const prod=[prodName(pr.product),pr.size].filter(Boolean).join(" ");
       const pay=j.paid_type==="무상"?"무상":Number(j.cost||0)?`유상 ${won0(j.cost)}${j.pay_method?" · "+esc(j.pay_method):""}${j.pay_status==="미수"?' · <b class="neg">미수</b>':""}`:"";
       const txt=j.status==="완료"?[esc(j.result||j.action||j.symptom||prod),pay].filter(Boolean).join(" · "):[esc(j.symptom||prod||j.sink_memo||""),carry.has(j.id)?"이월":""].filter(Boolean).join(" · ");
-      return `<div class="m-jc ${carry.has(j.id)&&j.status!=="완료"?"late":""}"><button type="button" class="m-jb" data-mj="${j.id}"><span class="h"><span class="m-t">${md(j.status==="완료"?(j.done_date||j.visit_date):(j.visit_date||j.request_date))}</span><span class="badge ${j.kind}">${esc(kl(j)||j.kind)}</span><b class="m-n">${esc(j.customer_name||(c&&c.name)||"")}</b><span class="m-st ${ST[j.status]||"s4"}">${esc(j.status)}</span></span>${txt?`<span class="d m-1l">${txt}</span>`:""}${mobCI(c)}</button>${mobMini(c,"data-mws",whoOf(j))}</div>`}).join("")
+      return `<div class="m-jc ${carry.has(j.id)&&j.status!=="완료"?"late":""}"><button type="button" class="m-jb" data-mj="${j.id}"><span class="h"><span class="m-t">${md(j.status==="완료"?(j.done_date||j.visit_date):(j.visit_date||j.request_date))}</span><span class="badge ${j.kind}">${esc(kl(j)||j.kind)}</span><b class="m-n">${esc(j.customer_name||(c&&c.name)||"")}</b><span class="m-st ${ST[j.status]||"s4"}">${esc(j.status)}</span></span>${mobCI(c)}${mobProd(c,null,j)}${txt?`<span class="d m-1l">${txt}</span>`:""}</button>${mobMini(c,"data-mws",whoOf(j))}</div>`}).join("")
       +(list.length>200?`<p class="mapt m-more">${list.length}건 중 200건만 보입니다. 검색이나 종류로 좁혀 보세요.</p>`:"")+(!list.length?`<p class="mapt m-more">${qq?"찾는 작업이 없습니다.":"해당하는 작업이 없습니다."}</p>`:"");
     mobBindJobs();document.querySelectorAll("#mwL [data-mws]").forEach(b=>b.onclick=()=>{const c=custById(b.dataset.mws);if(c)smsDlg({c})})};
   q.addEventListener("input",draw);draw();
@@ -1112,7 +1115,7 @@ function mobAsm(){_instMap=null;if(!ui.am)ui.am=thisMonth();if(!ui.mak||!["open"
   const card=j=>{const c=custById(j.customer_id)||{};const mo=asMoney(j);const ph=c.phone||c.phone2||"";const who=whoOf(j);const late=["접수","배정"].includes(j.status)&&j.visit_date&&j.visit_date<td;
     const un=j.pay_status==="미수"&&j.status!=="취소"?mo.unpaid:0;const d=j.status==="완료"?(j.done_date||j.request_date):(j.visit_date||j.request_date);
     return `<div class="m-jc ${un||late?"late":""}"><button type="button" class="m-jb" data-maj="${j.id}"><span class="h"><span class="m-t">${esc(d?ymd2(d):"-")}</span><span class="m-lt ${j.kind==="move"?"o":"g"}">${esc(kl(j)||"A/S")}</span><b class="m-n">${esc(j.customer_name||c.name||"(이름 없음)")}</b><span class="m-st ${un?"neg":ST[j.status]||"s4"}">${esc(un?"미수":j.status||"-")}</span></span>
-      ${j.symptom?`<span class="d m-1l">${esc(j.symptom)}</span>`:""}${mobCI(c)}
+      ${mobCI(c)}${mobProd(c,null,j)}${j.symptom?`<span class="d m-1l">${esc(j.symptom)}</span>`:""}
       <span class="d">${ptOf(j)==="무상"?"무상":mo.cost?`청구 <b>${won0(mo.cost)}</b>`:'<span class="mapt">금액 미정</span>'}${un?` · <b class="neg">미수 ${won0(un)}</b>`:""}${!j.visit_date&&j.status!=="완료"&&j.status!=="취소"?' · <span class="neg">방문일 없음</span>':""}</span></button>
       ${mobMini(c,"data-mas",who)}</div>`};
   view().innerHTML=`<div class="m-body"><div class="m-sb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="maQ" type="search" autocomplete="off" placeholder="업체명·전화·고장내용·기사 찾기" aria-label="A/S 검색" value="${esc(ui.maq||"")}"></div>
@@ -1269,7 +1272,7 @@ async function mobStock(){if(!stkUnits)view().innerHTML=`<p class="mapt" style="
 function mobCtrCard(x){const ST={완료:"s2",확정:"s1",미정:"s3",미수:"neg",보류:"s3",취소:"s4",접수:"s3",배정:"s1"};const k=x.k,c=x.c,a=x.a;const st=a?(a.status||""):(k.stage||"");const ph=c.phone||c.phone2||"";const who=a?"":(s3Text(k)||staffName(c.owner)||c.owner_name||"");
     const d=baseDate(k);const un=x.s&&x.s.unpaid>0&&(x.s.n||k.stage==="미수")?x.s.unpaid:0;
     return `<div class="m-jc ${un?"late":""}"><button type="button" class="m-jb" ${a?`data-mca="${a.id}"`:`data-mck="${k.id}"`}><span class="h"><span class="m-t">${esc(d?ymd2(d):"날짜 없음")}</span><span class="m-lt ${a?"o":"g"}">${esc(x.a?"추가설치":(x.k.contract_type||"구매"))}</span><b class="m-n">${esc(c.name||"(이름 없음)")}</b><span class="m-st ${ST[st]||"s4"}">${esc(st||"-")}</span></span>
-      ${(a?(a.parts||a.symptom||""):k.product)?`<span class="d m-1l">${esc(a?(a.parts||a.symptom||""):k.product)}</span>`:""}${mobCI(c)}
+      ${mobCI(c)}${mobProd(c,a?null:k,a)}${a&&(a.parts||a.symptom)?`<span class="d m-1l">${esc(a.parts||a.symptom)}</span>`:""}
       <span class="d">${a?"":`금액 <b>${won0(k.amount||0)}</b>`}${un?` · <b class="neg">미수 ${won0(un)}</b>`:!a&&x.s&&x.s.paid?` · 입금 ${won0(x.s.paid)}`:""}</span></button>
       ${mobMini(c,"data-mcs",a?(whoOf(a)||""):who,a?"미배정":"담당 없음")}</div>`}
 /* 모바일 전체리스트 (월마감된 계약 · 기준 틀) */
@@ -1348,7 +1351,7 @@ function mobLeads(){const td=today();if(!ui.mlm)ui.mlm=thisMonth();if(!ui.mlk||!
       const who=staffName(l.sales)||l.sales_name||"";
       const line=[l.item,l.note,dueL?(l.next_date===td?"오늘 연락":"연락일 "+ymd2(l.next_date)+" 지남"):l.next_date&&leadOpen(l)?"다음 연락 "+ymd2(l.next_date):""].filter(Boolean).join(" · ");
       return `<div class="m-jc ${dueL?"late":""}"><button type="button" class="m-jb" data-ml="${l.id}"><span class="h"><span class="m-t">${esc(ymd2(l.recv_date)||"-")}</span>${l.source?`<span class="m-lt x">${esc(l.source)}</span>`:""}<b class="m-n">${esc(l.biz_name||l.ceo||"(이름 없음)")}</b><span class="m-st ${LT[st]||"s4"}">${esc(st)}</span></span>
-        ${line?`<span class="d m-1l">${esc(line)}</span>`:""}${l.address?`<span class="d m-1l">${esc(l.address)}</span>`:""}${ph?`<span class="d">${esc(ph)}</span>`:""}</button>
+        ${mobCI({address:l.address,phone:ph})}${line?`<span class="d m-1l">${esc(line)}</span>`:""}</button>
         <span class="m-mini">${ph?`<a href="tel:${esc(ph.replace(/[^\d+]/g,""))}">📞 전화</a><button type="button" data-mlsms="${i}">💬 문자</button>`:""}<button type="button" data-ml="${l.id}">✎ 상담 추가</button>${l.address?`<a href="https://map.kakao.com/link/search/${encodeURIComponent(l.address)}" target="_blank" rel="noopener">🗺️ 길찾기</a>`:""}<span class="m-lwho">${who?"👤 "+esc(who):'<b class="neg">미배정</b>'}</span></span></div>`}).join("")
       +(n>150?`<p class="mapt m-more">${n}건 중 150건만 보입니다. 검색으로 좁혀 보세요.</p>`:"")+(!n?`<p class="mapt m-more">${qq?"찾는 상담이 없습니다.":"해당하는 상담이 없습니다."}</p>`:"");
     document.querySelectorAll("#mlL [data-ml]").forEach(b=>b.onclick=()=>{const l=all.find(x=>x.id===b.dataset.ml);if(l)leadDlg(l)});
@@ -1406,9 +1409,9 @@ function mobRecv(){if(ui.mrs===undefined)ui.mrs="";const td=today();let rv=[];tr
     const what=x=>x.t==="ctr"?"계약 잔금":x.t==="as"?`${kl(x.j)||"A/S"} 비용`:"기타 채권";
     document.getElementById("mrL").innerHTML=list.slice(0,150).map((x,i)=>{const ph=x.c&&(x.c.phone||x.c.phone2)||"";const cs=x.cs||{};
       return `<div class="m-jc ${broke(x)||dueN(x)?"late":""}"><button type="button" class="m-jb" data-mr="${i}"><span class="h">${broke(x)?`<span class="m-lt r">약속 지남</span>`:x.stage?`<span class="tag rs-${esc(x.stage)}">${esc(x.stage)}</span>`:""}<b class="m-n">${esc(x.c&&x.c.name||"")}</b><b class="neg">${won0(x.unpaid)}</b></span>
-        <span class="d">${esc([what(x),x.idate?ymd2(x.idate)+(x.days>0?` (${x.days}일)`:""):""].filter(Boolean).join(" · "))}</span>
-        <span class="d m-1l">${esc([cs.promise_date?"약속 "+ymd2(cs.promise_date):"",cs.next_date?"다음 연락 "+ymd2(cs.next_date):"",x.c&&(staffName(x.c.owner)||x.c.owner_name)&&"👤 "+(staffName(x.c.owner)||x.c.owner_name)].filter(Boolean).join(" · ")||"연락 기록 없음")}</span></button>
-        <span class="m-mini">${ph?`<a href="tel:${esc(ph.replace(/[^\d+]/g,""))}">📞 전화</a><button type="button" data-mrsms="${i}">💬 문자</button>`:""}<button type="button" data-mr="${i}">✎ 기록</button></span></div>`}).join("")||`<p class="mapt m-more">해당하는 미수가 없습니다.</p>`;
+        ${mobCI(x.c)}${mobProd(x.c,x.t==="ctr"?x.k:null,x.t==="as"?x.j:null)}<span class="d">${esc([what(x),x.idate?ymd2(x.idate)+(x.days>0?` (${x.days}일)`:""):""].filter(Boolean).join(" · "))}</span>
+        <span class="d m-1l">${esc([cs.promise_date?"약속 "+ymd2(cs.promise_date):"",cs.next_date?"다음 연락 "+ymd2(cs.next_date):""].filter(Boolean).join(" · ")||"연락 기록 없음")}</span></button>
+        <span class="m-mini">${ph?`<a href="tel:${esc(ph.replace(/[^\d+]/g,""))}">📞 전화</a><button type="button" data-mrsms="${i}">💬 문자</button>`:""}<button type="button" data-mr="${i}">✎ 기록</button><span class="m-lwho">${(()=>{const w=x.c&&(staffName(x.c.owner)||x.c.owner_name);return w?"👤 "+esc(w):'<b class="neg">담당 없음</b>'})()}</span></span></div>`}).join("")||`<p class="mapt m-more">해당하는 미수가 없습니다.</p>`;
     document.querySelectorAll("#mrL [data-mr]").forEach(b=>b.onclick=()=>recvDlg(list[+b.dataset.mr]));
     document.querySelectorAll("#mrL [data-mrsms]").forEach(b=>b.onclick=()=>smsDlg({c:list[+b.dataset.mrsms].c}))};
   q.addEventListener("input",draw);draw();view().querySelectorAll("[data-mrs]").forEach(b=>b.onclick=()=>{ui.mrs=b.dataset.mrs;mobRecv()});view().querySelectorAll("[data-mrk]").forEach(b=>b.onclick=()=>{ui.mrk=b.dataset.mrk;ui.mrs="";q.value="";ui.mrq="";mobRecv()})}
@@ -1424,7 +1427,7 @@ async function mobSink(){const SK_NOTOUT=o=>!["출고완료","취소","재고등
     document.getElementById("mkL").innerHTML=list.slice(0,150).map(o=>{const its=o.items||[];const lab=skStLabel(o);
       return `<button type="button" class="m-jc" data-mk="${o.id}"><span class="h"><span class="tag sk-${esc(o.status)}">${esc(lab==="주문완료"?"발주완료":lab)}</span><b class="m-n">${esc(o.site_name||"")}</b><span class="m-t">${esc(ymd2(o.order_date))}</span></span>
         ${its.slice(0,2).map(it=>`<span class="d" style="color:inherit">${esc(skSpec(it)||it.name||"")} × ${Number(it.qty||1)}</span>`).join("")}${its.length>2?`<span class="d">외 ${its.length-2}건</span>`:""}
-        <span class="d">${esc([o.in_date?"입고 "+ymd2(o.in_date):o.due_date?"입고예정 "+ymd2(o.due_date):"",o.out_date?"출고 "+ymd2(o.out_date):"",o.owner_name,skMemo(o)].filter(Boolean).join(" · "))}</span></button>`}).join("")||`<p class="mapt m-more">해당하는 발주가 없습니다.</p>`;
+        <span class="d">${esc([o.in_date?"입고 "+ymd2(o.in_date):o.due_date?"입고예정 "+ymd2(o.due_date):"",o.out_date?"출고 "+ymd2(o.out_date):"",skMemo(o)].filter(Boolean).join(" · "))}</span>${o.owner_name?`<span class="d m-cuw">👤 ${esc(o.owner_name)}</span>`:""}</button>`}).join("")||`<p class="mapt m-more">해당하는 발주가 없습니다.</p>`;
     document.querySelectorAll("#mkL [data-mk]").forEach(b=>b.onclick=()=>{const o=os.find(x=>x.id===b.dataset.mk);if(o)sinkDlg(o)})};
   q.addEventListener("input",draw);draw();view().querySelectorAll("[data-mss]").forEach(b=>b.onclick=()=>{ui.mss=b.dataset.mss;q.value="";ui.mkq="";mobSink()});
   const nb=document.getElementById("mkNew");if(nb)nb.onclick=()=>sinkDlg(null,{})}
