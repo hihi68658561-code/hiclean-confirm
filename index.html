@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261223062446">
+<meta name="hc-build" content="20261223063248">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2930,8 +2930,8 @@ function renderLeadView0(){
   const label=[ui.lreg?`${ui.lreg.r==="합계"?"전 지역":ui.lreg.r} ${({n:"배정",o:"오더",e:"종결",m:"관리",u:"미배정",t:"전체"}[ui.lreg.c]||LCATN[String(ui.lreg.c).slice(2)])||""}`:"",ui.lsal&&ui.lsal!=="*"?"영업담당 "+ui.lsal:"",ui.lsalo?"오더":"",ui.lkpi&&KPI[ui.lkpi]?KPI[ui.lkpi][0]:"",ui.lrow&&ui.lrow!=="*"?LCATN[ui.lrow]||"":"",ui.lsrc&&ui.lsrc!=="*"?ui.lsrc:""].filter(Boolean).join(" · ");
   const conv=mon.length?Math.round(ord.length*100/mon.length):0;
   view().innerHTML=`<div class="sumwrap lsw"><div class="lhead"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">DB관리</h2>
-      <input id="lM" type="month" value="${esc(ui.lm)}" aria-label="기준 월" ${ui.lall?"disabled":""} style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.lm!==thisMonth()&&!ui.lall?`<button class="btn sm" type="button" id="lNow">이번 달</button>`:""}
-      <label class="chip"><input type="checkbox" id="lAllP" ${ui.lall?"checked":""}>전체 기간</label></div>
+      <label class="chip" title="기간 상관없이 전체"><input type="checkbox" id="lAllP" ${ui.lall?"checked":""}>전체</label>
+      <input id="lM" type="month" value="${esc(ui.lm)}" aria-label="기준 월" ${ui.lall?"disabled":""} style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.lm!==thisMonth()&&!ui.lall?`<button class="btn sm" type="button" id="lNow">이번 달</button>`:""}</div>
       <p class="mapt vhelp" style="margin:0">접수일자 기준으로 그달 상담 건이 나옵니다. ‘다음 연락일’이 오늘이거나 지난 건은 ‘연락할 건’에 모입니다.<br>숫자를 누르면 아래 목록이 그 건들로 바뀝니다.<br>구분은 한 건이 한 곳에만 들어갑니다: 오더 → 종결 → 관리 → 미배정(영업담당 없음) → 없음(그 외) 순서로 먼저 해당하는 곳.</p></div>
       <div class="lleft"><div class="kpis lkpis"><div class="kpi kc ${ui.lkpi==="mon"?"on":""}" data-lkpi="mon" role="button" tabindex="0"><span>${ui.lall?"전체 상담":"당월 접수"}</span><b>${mon.length}건</b></div>
        <div class="kpi kc ${ui.lkpi==="ord"?"on":""}" data-lkpi="ord" role="button" tabindex="0"><span class="kconv"><span>계약(오더)</span><small>전환율 ${conv}%</small></span><b>${ord.length}건</b></div>
