@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261223063440">
+<meta name="hc-build" content="20261223063508">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -418,7 +418,7 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
 @media (max-width:760px){.asw>.ashd{width:100%;flex:1 1 100%}.ast{flex-wrap:nowrap}.ast h2{white-space:nowrap;font-size:17px!important}.ast .asub{display:none}.ast input[type=month]{min-width:0;flex:0 1 140px;margin-left:auto;font-size:13px}.ast .btn{white-space:nowrap;padding:4px 6px;font-size:12px}.akp [data-akpi=pay] small{display:none}.ast #aAna{order:1}.ast input[type=month]{order:2}.ast #aNow{order:3}
   .akp{display:grid!important;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px}.akp .kpi{min-width:0}.akp .kpi b{font-size:15px}
   .asw>.sumbox{flex:1 1 0;min-width:0}.asw>.sumbox>.sumt{width:100%;table-layout:fixed}.asw .sumt th,.asw .sumt td{min-width:0!important;padding:4px 2px!important;font-size:11px;text-align:center;white-space:nowrap;overflow:hidden;letter-spacing:-.5px}.asw .sumt th:first-child{width:46px}
-  .catb>#caQ{flex:1 1 100%;width:100%!important;box-sizing:border-box}.catb>#caCnt{display:none}.atb>#aQ,.ltb>#lQ{flex:1 1 100%;width:100%;box-sizing:border-box}.atb>.aall,.atb>.acnt,.ltb>.lall,.ltb>.lcnt{display:none}}
+  .rtb>#rQ{flex:1 1 100%;width:100%;box-sizing:border-box}.rtb>.rall,.rtb>.rcnt{display:none}.rtb>label.chip{font-size:11.5px;padding:4px 6px;white-space:nowrap;letter-spacing:-.4px}.catb>#caQ{flex:1 1 100%;width:100%!important;box-sizing:border-box}.catb>#caCnt{display:none}.atb>#aQ,.ltb>#lQ{flex:1 1 100%;width:100%;box-sizing:border-box}.atb>.aall,.atb>.acnt,.ltb>.lall,.ltb>.lcnt{display:none}}
 /* 당월리스트 (좁은 화면): 카드 2칸+1칸, 집계표 화면 폭·같은 칸, 검색 한 줄, 버튼 한 줄 */
 @media (max-width:760px){.ctw>.cthd,.ctw>.sumbox{width:100%;flex:1 1 100%}.ckp{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.ckp .kpi{min-width:0}
   .ckp [data-kpi=pay]{display:grid!important;grid-template-columns:1fr auto;align-items:baseline;column-gap:8px}.ckp [data-kpi=pay]>small{grid-column:1/-1}.ckp [data-kpi=pay]>b{text-align:right}.ckp [data-kpi=unpaid]{order:2}.ckp [data-kpi=pay]{order:3;grid-column:1/-1}.ckp .kpi b{font-size:15px;word-break:keep-all}
@@ -3222,8 +3222,8 @@ case"next":return (x.cs&&x.cs.next_date)||"";case"idate":case"ym":return x.idate
       <div class="ageb">${ages.map(a=>`<button type="button" class="agerow ${ui.rage===a.k?"on":""}" data-age="${a.k}"><span>${a.l}</span><span class="agebar"><i style="width:${Math.round(a.amt*100/maxA)}%" class="${a.k}"></i></span><span class="num">${won0(a.amt)}</span><small class="mapt">${a.n}건</small></button>`).join("")}</div>
       <p class="mapt vhelp" style="margin:0">채권연령은 설치일 기준입니다(설치 전이면 계약일). 당월 설치는 ‘당월매출’, 약속일이 1일 지나면 ‘관리’로 자동 표시됩니다. 불량·법적조치 등은 직접 지정하세요. 미수금이 0원이 되면 회수완료가 됩니다.</p></div>
      <div class="sumbox">${ownT}</div></div>
-   <div class="toolbar"><input id="rQ" type="search" placeholder="업체명(상호)·담당자·진행단계·전화·관리이력 검색" value="${esc(ui.rq)}">
-     <div class="nav" role="group"><button type="button" id="rAll" class="${label?"":"on"}">전체</button></div><span class="mapt">${label?esc(label)+" · ":""}${list.length}건</span>
+   <div class="toolbar rtb"><input id="rQ" type="search" placeholder="업체명(상호)·담당자·진행단계·전화·관리이력 검색" value="${esc(ui.rq)}">
+     <div class="nav rall" role="group"><button type="button" id="rAll" class="${label?"":"on"}">전체</button></div><span class="mapt rcnt">${label?esc(label)+" · ":""}${list.length}건</span>
      <label class="chip"><input type="checkbox" id="rDone" ${ui.rdone?"checked":""}>회수완료·대손 포함</label>
      <span style="flex:1"></span>${cfClearBtn("recv")}<button class="btn" type="button" id="rCols">입력화면설정</button>${isOffice()&&hasRecvX()?`<button class="btn" type="button" id="rImp">엑셀 업로드</button><button class="btn pri" type="button" id="rNew">+ 채권 직접 등록</button>`:""}</div>
    <div class="wrapx vis" style="padding-top:10px"><div class="wtbox"><table class="wt rv"><thead><tr><th>순번</th>${colHead(cols,"recv",RMONEY)}</tr></thead><tbody>
