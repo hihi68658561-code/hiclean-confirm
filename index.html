@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261223073837">
+<meta name="hc-build" content="20261223074615">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -409,7 +409,9 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
 .card .d{font-size:13px;color:var(--mute);display:flex;gap:6px 12px;flex-wrap:wrap}
 .card.click{cursor:pointer}.card.click:hover{border-color:var(--accent)}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 20px 0}
-.kl-s{display:none}.sumwrap.rsw{row-gap:8px;align-items:stretch}.rhead{flex:1 0 100%;display:flex;align-items:center;gap:8px}.rsw>.rleft{align-content:start}.rsw>.rown{display:flex;align-self:stretch}.rsw>.rown>table{height:100%}@media (max-width:760px){.rsw>.rown>table{height:auto}}.smsel{display:none;gap:6px;align-items:center;margin-bottom:8px}.smsel select{flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);font:inherit;font-size:14px}.dpbr{display:none}.dpord{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field);font:inherit;font-size:13px}.btn.bnew{background:#f5821f;border-color:#f5821f;color:#fff;font-weight:700}.btn.bnew:hover{background:#e06f10;border-color:#e06f10}
+.kl-s{display:none}.sumwrap.rsw{row-gap:8px;align-items:stretch}
+/* 미수채권 PC: 카드 제목 줄(회수율 포함)은 한 줄, 칸은 그만큼 넓게(4칸 같은 폭). 단계 칩은 4칸×2줄, 카드 줄과 같은 총 폭 */
+@media (min-width:761px){.rkpis{grid-template-columns:repeat(4,minmax(185px,1fr))!important}.rkpis .kconv{flex-wrap:nowrap}.rkpis .kconv>small{font-size:11px;letter-spacing:-.3px}.sumwrap.rsw{flex-wrap:wrap}.rsw>.rown{flex:1 1 0;min-width:0;overflow-x:auto}.rsw>.rown th,.rsw>.rown td{padding-left:6px!important;padding-right:6px!important}.rkpis .kconv>span,.rkpis .kconv>small{white-space:nowrap}.rstages.rsgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}}.rhead{flex:1 0 100%;display:flex;align-items:center;gap:8px}.rsw>.rleft{align-content:start}.rsw>.rown{display:flex;align-self:stretch}.rsw>.rown>table{height:100%}@media (max-width:760px){.rsw>.rown>table{height:auto}}.smsel{display:none;gap:6px;align-items:center;margin-bottom:8px}.smsel select{flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);font:inherit;font-size:14px}.dpbr{display:none}.dpord{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field);font:inherit;font-size:13px}.btn.bnew{background:#f5821f;border-color:#f5821f;color:#fff;font-weight:700}.btn.bnew:hover{background:#e06f10;border-color:#e06f10}
 /* 재고관리 (좁은 화면): TYPE 정리 옆에 중고 내역, 생산입고 등록요망 한 줄, 검색 한 줄, 상태 탭 한 줄 */
 @media (max-width:760px){.sside{width:100%!important}.sside .ssin{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;align-items:start}.sside .ssin>.splanbox{grid-column:1/-1}.sside .ssin{align-items:stretch!important}.sside .ssin>.slegend,.sside .ssin>.susedbox{height:100%;border-radius:0!important;overflow:visible}.sside .ssin>.susedbox>.sused{height:100%}.sside .stafft{border-radius:0!important}.stb>.btn{flex:1 1 0!important}
   .sside .stafft th,.sside .stafft td{padding:3px 5px;font-size:11px}.sside .susedbox{max-height:none}
@@ -3222,7 +3224,7 @@ case"next":return (x.cs&&x.cs.next_date)||"";case"idate":case"ym":return x.idate
   const tot={};RMONEY.forEach(c=>tot[c]=0);shown.forEach(x=>{tot.amount+=x.amount;tot.card+=x.card;tot.cash+=x.cash;tot.paid+=x.paid;tot.unpaid+=x.unpaid;if(x.t==="ctr"){tot.ultra+=Number(x.k.amt_ultra||0);tot.wash+=Number(x.k.amt_wash||0);tot.parts+=Number(x.k.amt_parts||0)}});
   const label=[ui.rkpi&&KPI[ui.rkpi]?KPI[ui.rkpi][0]:"",ui.rown,ui.rkind,ui.rage?AGES.find(a=>a[0]===ui.rage)[1]:"",ui.rstage].filter(Boolean).join(" · ");
   view().innerHTML=`${hasRecvX()?"":`<div class="sec" style="max-width:none"><p class="warnbox">담당자·진행단계·채권분류와 가불금·대여금 등록을 쓰려면 Supabase에서 <b>phase1za.sql</b>을 실행해 주세요.</p></div>`}
-   <div class="sumwrap rsw"><div class="rhead"><h2 style="margin:0;font-size:18px">미수채권현황</h2><p class="mapt vhelp" style="margin:0">채권연령은 설치일 기준입니다(설치 전이면 계약일). 당월 설치는 ‘당월매출’, 약속일이 1일 지나면 ‘관리’로 자동 표시됩니다. 불량·법적조치 등은 직접 지정하세요. 미수금이 0원이 되면 회수완료가 됩니다.</p></div><div class="rleft" style="display:grid;gap:8px;align-content:start;width:fit-content;max-width:670px">
+   <div class="sumwrap rsw"><div class="rhead"><h2 style="margin:0;font-size:18px">미수채권현황</h2><p class="mapt vhelp" style="margin:0">채권연령은 설치일 기준입니다(설치 전이면 계약일). 당월 설치는 ‘당월매출’, 약속일이 1일 지나면 ‘관리’로 자동 표시됩니다. 불량·법적조치 등은 직접 지정하세요. 미수금이 0원이 되면 회수완료가 됩니다.</p></div><div class="rleft" style="display:grid;gap:8px;align-content:start;width:fit-content">
       <div class="kpis rkpis" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr))"><div class="kpi bad kc ${ui.rkpi==="open"?"on":""}" data-rkpi="open" role="button" tabindex="0"><span class="kconv"><span>총 미수금 (${open.length}건)</span><small>회수율 ${oT.rate}%</small></span><b>${won0(sum(open))}원</b></div>
        <div class="kpi kc"><span>이번 달 회수 (입금)</span><b>${won0(recovered)}원</b></div>
        <div class="kpi kc ${ui.rkpi==="due"?"on":""}" data-rkpi="due" role="button" tabindex="0"><span>오늘 조치할 건</span><b>${due.length}건</b></div>
