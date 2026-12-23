@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261223075628">
+<meta name="hc-build" content="20261223085513">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -409,7 +409,7 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
 .card .d{font-size:13px;color:var(--mute);display:flex;gap:6px 12px;flex-wrap:wrap}
 .card.click{cursor:pointer}.card.click:hover{border-color:var(--accent)}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 20px 0}
-.kl-s{display:none}.sumwrap.rsw{row-gap:8px;align-items:stretch}
+.kl-s{display:none}.tag.ls-x보류,.tag.ls-x취소{background:#f1f3f5!important;color:#868e96!important;border-color:#ced4da!important;text-decoration:none}.tag.ls-x취소{color:#c92a2a!important}.sumwrap.rsw{row-gap:8px;align-items:stretch}
 /* 미수채권 PC: 카드 제목 줄(회수율 포함)은 한 줄, 칸은 그만큼 넓게(4칸 같은 폭). 단계 칩은 4칸×2줄, 카드 줄과 같은 총 폭 */
 @media (min-width:761px){.rkpis{grid-template-columns:repeat(4,minmax(185px,1fr))!important}.rkpis .kconv{flex-wrap:nowrap}.rkpis .kconv>small{font-size:11px;letter-spacing:-.3px}.sumwrap.rsw{flex-wrap:wrap}.rsw>.rown{flex:1 1 0;min-width:0;overflow-x:auto}.rsw>.rown th,.rsw>.rown td{padding-left:6px!important;padding-right:6px!important}.rkpis .kconv>span,.rkpis .kconv>small{white-space:nowrap}.rstages.rsgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}}.rhead{flex:1 0 100%;display:flex;align-items:center;gap:8px}.rsw>.rleft{align-content:start}.rsw>.rown{display:flex;align-self:stretch}.rsw>.rown>table{height:100%}@media (max-width:760px){.rsw>.rown>table{height:auto}}.smsel{display:none;gap:6px;align-items:center;margin-bottom:8px}.smsel select{flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);font:inherit;font-size:14px}.dpbr{display:none}.dpord{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field);font:inherit;font-size:13px}.btn.bnew{background:#f5821f;border-color:#f5821f;color:#fff;font-weight:700}.btn.bnew:hover{background:#e06f10;border-color:#e06f10}
 /* 재고관리 (좁은 화면): TYPE 정리 옆에 중고 내역, 생산입고 등록요망 한 줄, 검색 한 줄, 상태 탭 한 줄 */
@@ -1351,7 +1351,7 @@ function mobLeads(){const td=today();if(!ui.mlm)ui.mlm=thisMonth();if(!ui.mlk||!
   const draw=()=>{ui.mlq=q.value;const qq=csN(q.value.trim());let list=qq?all:sets[KK].filter(l=>!ui.mls||salN(l)===ui.mls);
     if(qq)list=list.filter(l=>csN([l.biz_name,l.ceo,l.phone,l.contact_phone,l.contact_name,l.address,l.org,l.branch].join(" ")).includes(qq));
     list=list.slice().sort((a,b)=>String(b.recv_date||"").localeCompare(String(a.recv_date||"")));const n=list.length;list=list.slice(0,150);
-    document.getElementById("mlL").innerHTML=(qq?`<p class="mapt" style="margin:0 2px 8px">검색 결과 ${n}건 (전체 기간)</p>`:"")+list.map((l,i)=>{const ph=l.phone||l.contact_phone||"";const st=l.status||"없음";const dueL=leadOpen(l)&&l.next_date&&l.next_date<=td;
+    document.getElementById("mlL").innerHTML=(qq?`<p class="mapt" style="margin:0 2px 8px">검색 결과 ${n}건 (전체 기간)</p>`:"")+list.map((l,i)=>{const ph=l.phone||l.contact_phone||"";const st=leadStLabel(l)||"없음";const dueL=leadOpen(l)&&l.next_date&&l.next_date<=td;
       const who=staffName(l.sales)||l.sales_name||"";
       const line=[l.item,l.note,dueL?(l.next_date===td?"오늘 연락":"연락일 "+ymd2(l.next_date)+" 지남"):l.next_date&&leadOpen(l)?"다음 연락 "+ymd2(l.next_date):""].filter(Boolean).join(" · ");
       return `<div class="m-jc ${dueL?"late":""}"><button type="button" class="m-jb" data-ml="${l.id}"><span class="h"><span class="m-t">${esc(ymd2(l.recv_date)||"-")}</span>${l.source?`<span class="m-lt x">${esc(l.source)}</span>`:""}<b class="m-n">${esc(l.biz_name||l.ceo||"(이름 없음)")}</b><span class="m-st ${LT[st]||"s4"}">${esc(st)}</span></span>
@@ -2848,7 +2848,7 @@ function leadOpen(l){return l.status!=="종결"&&l.status!=="오더"&&!l.custome
 function leadDue(l){return leadOpen(l)&&l.next_date&&l.next_date<=today()}
 function leadCell(col,l){const td=today();const last=leadLast(l);
   switch(col){
-    case"status":return `<td>${l.status?`<span class="tag ls-${esc(l.status)}">${esc(l.status)}</span>`:""}</td>`;
+    case"status":{const sub=leadOrdSub(l);return `<td>${sub?`<span class="tag ls-오더 ls-x${sub}">오더-${esc(sub)}</span>`:l.status?`<span class="tag ls-${esc(l.status)}">${esc(l.status)}</span>`:""}</td>`}
     case"rdate":return `<td>${esc(ymd2(l.recv_date))}</td>`;
     case"item":return `<td>${esc(l.item)}</td>`;case"source":return `<td>${esc(l.source)}</td>`;case"receiver":return `<td>${esc(l.receiver)}</td>`;
     case"org":return `<td>${esc(l.org)}</td>`;case"branch":return `<td>${esc(l.branch)}</td>`;case"contact":return `<td>${esc(l.contact_name)}</td>`;
@@ -2875,6 +2875,10 @@ function leadSortVal(c,l){switch(c){case"rdate":return l.recv_date||"";case"fdat
   case"ccount":return leadCons(l).length;case"reg":return l.created_at||"";case"status":return LSTAT.indexOf(l.status);}return cfText(leadCell(c,l)).replace("(빈 칸)","")}
 /* ===== DB(상담) 통계: 지역(시·도) / 담당자별 배정·오더·관리·종결 ===== */
 const leadIsOrd=l=>l.status==="오더"||!!l.customer_id;
+/* 오더가 된 DB의 계약이 보류·취소면 '오더-보류'·'오더-취소'로 표시 (그 고객의 가장 최근 계약 기준) */
+function leadOrdSub(l){if(!l||!l.customer_id||!leadIsOrd(l))return "";const ks=custContracts(l.customer_id);if(!ks.length)return "";
+  const k=[...ks].sort((a,b)=>String(b.contract_date||b.created_at||"").localeCompare(String(a.contract_date||a.created_at||"")))[0];return k&&(k.stage==="보류"||k.stage==="취소")?k.stage:""}
+const leadStLabel=l=>{const sub=leadOrdSub(l);return sub?"오더-"+sub:(l.status||"")};
 const leadNoSal=l=>!l.sales&&!String(l.sales_name||"").trim();
 function regShort(a){a=String(a||"").trim();const r=(typeof AS_REG!=="undefined"?AS_REG:[]).find(([,re])=>re.test(a));return r?r[0].replace(/^\d+\./,""):"미상"}
 const regOrder=r=>{const i=(typeof AS_REG!=="undefined"?AS_REG:[]).findIndex(x=>x[0].replace(/^\d+\./,"")===r);return i<0?99:i};
