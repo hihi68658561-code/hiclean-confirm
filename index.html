@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261223065255">
+<meta name="hc-build" content="20261223065617">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -409,7 +409,7 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
 .card .d{font-size:13px;color:var(--mute);display:flex;gap:6px 12px;flex-wrap:wrap}
 .card.click{cursor:pointer}.card.click:hover{border-color:var(--accent)}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 20px 0}
-.kl-s{display:none}.dpbr{display:none}.dpord{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field);font:inherit;font-size:13px}.btn.bnew{background:#f5821f;border-color:#f5821f;color:#fff;font-weight:700}.btn.bnew:hover{background:#e06f10;border-color:#e06f10}
+.kl-s{display:none}.smsel{display:none;gap:6px;align-items:center;margin-bottom:8px}.smsel select{flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);font:inherit;font-size:14px}.dpbr{display:none}.dpord{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field);font:inherit;font-size:13px}.btn.bnew{background:#f5821f;border-color:#f5821f;color:#fff;font-weight:700}.btn.bnew:hover{background:#e06f10;border-color:#e06f10}
 /* 재고관리 (좁은 화면): TYPE 정리 옆에 중고 내역, 생산입고 등록요망 한 줄, 검색 한 줄, 상태 탭 한 줄 */
 @media (max-width:760px){.sside{width:100%!important}.sside .ssin{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;align-items:start}.sside .ssin>.splanbox{grid-column:1/-1}.sside .ssin{align-items:stretch!important}.sside .ssin>.slegend,.sside .ssin>.susedbox{height:100%;border-radius:0!important;overflow:visible}.sside .ssin>.susedbox>.sused{height:100%}.sside .stafft{border-radius:0!important}.stb>.btn{flex:1 1 0!important}
   .sside .stafft th,.sside .stafft td{padding:3px 5px;font-size:11px}.sside .susedbox{max-height:none}
@@ -422,7 +422,7 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
   .dppaste,.dpsum{display:none!important}.dptb .dpbr{display:block;flex-basis:100%;height:0}.dptb input[type=date]{flex:1 1 0;min-width:0}.dptb>.btn.sm{flex:1 1 auto;padding:5px 4px;font-size:12px}.dptb>.dpord{flex:0 0 auto;font-size:12px;padding:5px 4px}.dptb>span[style*="flex:1"]{display:none}
   .dptb2>#dpQq{flex:1 1 100%;width:100%!important;box-sizing:border-box}.dptb2{flex-wrap:wrap}.dptb2>span[style*="flex:1"]{display:none}.toolbar>.schtab{display:flex;flex:1 1 100%}.toolbar>.schtab>button{flex:1 1 0;justify-content:center;text-align:center}.schips{flex-wrap:nowrap!important;gap:4px!important;width:100%}.schips>label.chip{flex:1 1 0;min-width:0;padding:4px 4px;font-size:12px;gap:3px;justify-content:center;white-space:nowrap;overflow:hidden}.schips>label.chip input{margin:0}.sktb>#skQ{flex:1 1 100%;width:100%;box-sizing:border-box}.sktb>.skmr{display:flex!important;flex:1 1 100%}.sktb>.skmr input{flex:1 1 0;min-width:0}.sktb>.skcnt{display:none}.sktb #skImp{padding:4px 5px;font-size:11px;letter-spacing:-.4px;white-space:nowrap;min-height:0}.sktb>span:has(#skImp){flex:1 1 auto;display:flex}.sktb>span:has(#skImp)>#skImp{flex:1 1 auto}
   .sknav{flex-wrap:nowrap!important;gap:3px!important;width:100%}.sknav>.chip{flex:1 1 auto;min-width:0;padding:4px 3px;font-size:11.5px;white-space:nowrap;justify-content:center;gap:2px;letter-spacing:-.4px}.sknav .tag{padding:1px 4px;font-size:11px;min-width:0!important;width:auto!important}.sknav .kl-l{display:none}.sknav .kl-s{display:inline}
-  .catb>#caQ{flex:1 1 100%;width:100%!important;box-sizing:border-box}.catb>#caCnt{display:none}.atb>#aQ,.ltb>#lQ{flex:1 1 100%;width:100%;box-sizing:border-box}.atb>.aall,.atb>.acnt,.ltb>.lall,.ltb>.lcnt{display:none}}
+  .smtpls{display:none!important}.smsel{display:flex!important}#smQ{flex:1 1 auto;min-width:0;width:auto!important}.catb>#caQ{flex:1 1 100%;width:100%!important;box-sizing:border-box}.catb>#caCnt{display:none}.atb>#aQ,.ltb>#lQ{flex:1 1 100%;width:100%;box-sizing:border-box}.atb>.aall,.atb>.acnt,.ltb>.lall,.ltb>.lcnt{display:none}}
 /* 당월리스트 (좁은 화면): 카드 2칸+1칸, 집계표 화면 폭·같은 칸, 검색 한 줄, 버튼 한 줄 */
 @media (max-width:760px){.ctw>.cthd,.ctw>.sumbox{width:100%;flex:1 1 100%}.ckp{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.ckp .kpi{min-width:0}
   .ckp [data-kpi=pay]{display:grid!important;grid-template-columns:1fr auto;align-items:baseline;column-gap:8px}.ckp [data-kpi=pay]>small{grid-column:1/-1}.ckp [data-kpi=pay]>b{text-align:right}.ckp [data-kpi=unpaid]{order:2}.ckp [data-kpi=pay]{order:3;grid-column:1/-1}.ckp .kpi b{font-size:15px;word-break:keep-all}
@@ -3539,14 +3539,19 @@ async function smsDlg(opts){opts=opts||{};let c=opts.c||null;let v={};let imgs=(
 }
 /* 상단 '문자' 메뉴: 보내기 + 최근 보낸 문자 */
 async function renderSmsView(){const tpls=await loadSmsTpl(true);const off=isOffice();
-  view().innerHTML=`<div class="toolbar" style="padding:16px 20px 0"><h2 style="margin:0;font-size:18px">문자</h2><input id="smQ" type="search" style="width:270px" placeholder="문구·업체명·번호·내용 검색" value="${esc(ui.smq||"")}" aria-label="문자 검색"><span class="mapt" id="smQn"></span><span style="flex:1"></span><button class="btn pri" type="button" id="smGo">+ 문자 보내기</button></div>
-   <div style="padding:12px 20px 0"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b>자주 쓰는 문구</b><span class="mapt">누르면 그 문구로 문자 창이 열립니다${off?" · ✎로 수정":""}</span><span style="flex:1"></span>${off&&!ui.noSms?`<button class="btn sm" type="button" id="smTAdd">+ 문구 추가</button>`:""}</div>
+  view().innerHTML=`<div class="toolbar" style="padding:16px 20px 0"><h2 style="margin:0;font-size:18px">문자</h2><p class="mapt vhelp" style="margin:0">자주 쓰는 문구를 누르면 그 문구로 문자 창이 열립니다.${off?" ✎로 문구를 고칠 수 있습니다.":""}</p><input id="smQ" type="search" style="width:270px" placeholder="문구·업체명·번호·내용 검색" value="${esc(ui.smq||"")}" aria-label="문자 검색"><span class="mapt" id="smQn"></span><span style="flex:1"></span><button class="btn pri" type="button" id="smGo">+ 문자 보내기</button></div>
+   <div style="padding:12px 20px 0"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b class="smhd">자주 쓰는 문구</b><span style="flex:1"></span>${off&&!ui.noSms?`<button class="btn sm" type="button" id="smTAdd">+ 문구 추가</button>`:""}</div>
+    ${tpls.length?`<div class="smsel"><select id="smTSel" aria-label="자주 쓰는 문구"><option value="">자주 쓰는 문구 선택 → 문자 창 열기</option>${tpls.map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join("")}</select>${off?`<button type="button" class="btn sm" id="smTEd" title="문구 수정">✎</button>`:""}</div>`:""}
     <div class="smtpls">${tpls.map(x=>`<div class="smtpl" role="button" tabindex="0" data-tp="${x.id}"><div class="smt-h"><b>${esc(x.title)}</b>${off?`<button type="button" class="btn sm" data-te="${x.id}" title="수정" aria-label="${esc(x.title)} 수정">✎</button>`:""}</div><div class="smt-c">${esc(x.content)}</div></div>`).join("")||`<span class="mapt">${ui.noSms?"Supabase에서 phase1zc.sql을 실행하면 문구를 저장할 수 있습니다.":"저장된 문구가 없습니다."}</span>`}</div></div>
    <div id="smAll" class="mapt" style="padding:12px 20px">불러오는 중…</div>`;
   document.getElementById("smGo").onclick=()=>smsDlg({});
   view().querySelectorAll("[data-tp]").forEach(el=>{const go=e=>{if(e.target.closest("[data-te]"))return;const x=tpls.find(y=>y.id===el.dataset.tp);smsDlg({tpl:x&&x.title})};el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go(e)}}});
   view().querySelectorAll("[data-te]").forEach(b=>b.onclick=e=>{e.stopPropagation();smsTplDlg(tpls.find(y=>y.id===b.dataset.te))});
   const ta_=document.getElementById("smTAdd");if(ta_)ta_.onclick=()=>smsTplDlg(null);
+  /* 좁은 화면: 자주 쓰는 문구는 선택칸, '+ 문자 보내기'는 '+ 문구 추가' 옆으로 */
+  {const sel=document.getElementById("smTSel");if(sel)sel.onchange=()=>{const x=tpls.find(y=>y.id===sel.value);sel.value="";if(x)smsDlg({tpl:x.title})};
+   const ed=document.getElementById("smTEd");if(ed)ed.onclick=()=>{openDlg("고칠 문구 고르기",`<div style="display:grid;gap:6px">${tpls.map(x=>`<button type="button" class="btn" data-tedp="${x.id}" style="justify-content:flex-start">✎ ${esc(x.title)}</button>`).join("")}</div>`,[]);document.querySelectorAll("[data-tedp]").forEach(b=>b.onclick=()=>{document.getElementById("dlg").close();smsTplDlg(tpls.find(y=>y.id===b.dataset.tedp))})};
+   if(window.innerWidth<760){const go=document.getElementById("smGo"),hd=document.querySelector(".smhd");if(go&&hd){const row=hd.parentElement;go.classList.add("sm");row.appendChild(go)}}}
   /* 검색: 자주 쓰는 문구(제목·내용)와 보낸 문자(업체명·번호·내용·보낸 사람)를 함께 거른다. 보낸 문자는 서버에서 전체 기록을 찾는다 */
   let seq=0;
   const run=async()=>{const q=(ui.smq||"").trim(),ql=q.toLowerCase(),my=++seq;
