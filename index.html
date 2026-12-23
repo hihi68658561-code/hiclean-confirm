@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261223071855">
+<meta name="hc-build" content="20261223072255">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -3552,7 +3552,7 @@ async function renderSmsView(){const tpls=await loadSmsTpl(true);const off=isOff
   const ta_=document.getElementById("smTAdd");if(ta_)ta_.onclick=()=>smsTplDlg(null);
   /* 좁은 화면: 자주 쓰는 문구는 선택칸, '+ 문자 보내기'는 '+ 문구 추가' 옆으로 */
   {const sel=document.getElementById("smTSel");if(sel)sel.onchange=()=>{const x=tpls.find(y=>y.id===sel.value);sel.value="";if(x)smsDlg({tpl:x.title})};
-   const ed=document.getElementById("smTEd");if(ed)ed.onclick=()=>{openDlg("고칠 문구 고르기",`<div style="display:grid;gap:6px">${tpls.map(x=>`<button type="button" class="btn" data-tedp="${x.id}" style="justify-content:flex-start">✎ ${esc(x.title)}</button>`).join("")}</div>`,[]);document.querySelectorAll("[data-tedp]").forEach(b=>b.onclick=()=>{document.getElementById("dlg").close();smsTplDlg(tpls.find(y=>y.id===b.dataset.tedp))})};
+   const ed=document.getElementById("smTEd");if(ed)ed.onclick=()=>{openDlg("고칠 문구 고르기",`<div style="display:grid;gap:6px">${tpls.map(x=>`<button type="button" class="btn" data-tedp="${x.id}" style="justify-content:flex-start">✎ ${esc(x.title)}</button>`).join("")}</div>`,[["닫기"]]);document.querySelectorAll("[data-tedp]").forEach(b=>b.onclick=()=>{document.getElementById("dlg").close();smsTplDlg(tpls.find(y=>y.id===b.dataset.tedp))})};
    /* 좁은 화면: [자주 쓰는 문구 ▾](문구 추가·수정) [문자 보내기] 한 줄, 검색창은 보낸 문자 바로 위 */
    if(window.innerWidth<760){const go=document.getElementById("smGo"),hd=document.querySelector(".smhd"),q=document.getElementById("smQ"),all=document.getElementById("smAll");
     if(go&&hd){const row=hd.parentElement;row.classList.add("smrowtop");go.textContent="문자 보내기";
