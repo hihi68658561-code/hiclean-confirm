@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261223062140">
+<meta name="hc-build" content="20261223062246">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -418,7 +418,7 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
 @media (max-width:760px){.asw>.ashd{width:100%;flex:1 1 100%}.ast{flex-wrap:nowrap}.ast h2{white-space:nowrap;font-size:17px!important}.ast .asub{display:none}.ast input[type=month]{min-width:0;flex:0 1 140px;margin-left:auto;font-size:13px}.ast .btn{white-space:nowrap;padding:4px 6px;font-size:12px}.akp [data-akpi=pay] small{display:none}.ast #aAna{order:1}.ast input[type=month]{order:2}.ast #aNow{order:3}
   .akp{display:grid!important;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px}.akp .kpi{min-width:0}.akp .kpi b{font-size:15px}
   .asw>.sumbox{flex:1 1 0;min-width:0}.asw>.sumbox>.sumt{width:100%;table-layout:fixed}.asw .sumt th,.asw .sumt td{min-width:0!important;padding:4px 2px!important;font-size:11px;text-align:center;white-space:nowrap;overflow:hidden;letter-spacing:-.5px}.asw .sumt th:first-child{width:46px}
-  .atb>#aQ{flex:1 1 100%;width:100%;box-sizing:border-box}.atb>.aall,.atb>.acnt{display:none}}
+  .atb>#aQ,.ltb>#lQ{flex:1 1 100%;width:100%;box-sizing:border-box}.atb>.aall,.atb>.acnt,.ltb>.lall,.ltb>.lcnt{display:none}}
 /* 당월리스트 (좁은 화면): 카드 2칸+1칸, 집계표 화면 폭·같은 칸, 검색 한 줄, 버튼 한 줄 */
 @media (max-width:760px){.ctw>.cthd,.ctw>.sumbox{width:100%;flex:1 1 100%}.ckp{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.ckp .kpi{min-width:0}
   .ckp [data-kpi=pay]{display:grid!important;grid-template-columns:1fr auto;align-items:baseline;column-gap:8px}.ckp [data-kpi=pay]>small{grid-column:1/-1}.ckp [data-kpi=pay]>b{text-align:right}.ckp [data-kpi=unpaid]{order:2}.ckp [data-kpi=pay]{order:3;grid-column:1/-1}.ckp .kpi b{font-size:15px;word-break:keep-all}
@@ -2940,8 +2940,8 @@ function renderLeadView0(){
        <div class="kpi kc ${ui.lkpi==="care"?"on":""}" data-lkpi="care" role="button" tabindex="0"><span>관리 중 (전체)</span><b>${care.length}건</b></div></div>
       <div class="lsumrow"><div class="sumbox">${leadRegTable(mon)}</div></div></div>
      <div class="lsumrow lsumr"><div class="sumbox">${sumT}</div><div class="sumbox">${salT}</div></div></div>
-   <div class="toolbar"><input id="lQ" type="search" placeholder="업장명·대표자·연락처·주소·소속·상담내용 검색" value="${esc(ui.lq)}">
-     <div class="nav" role="group"><button type="button" id="lAll" class="${label||cfActive("lead")?"":"on"}" title="표·카드·열 필터를 모두 풀고 전체를 봅니다">전체</button></div><span class="mapt">${label?esc(label)+" · ":""}${list.length}건</span>
+   <div class="toolbar ltb"><input id="lQ" type="search" placeholder="업장명·대표자·연락처·주소·소속·상담내용 검색" value="${esc(ui.lq)}">
+     <div class="nav lall" role="group"><button type="button" id="lAll" class="${label||cfActive("lead")?"":"on"}" title="표·카드·열 필터를 모두 풀고 전체를 봅니다">전체</button></div><span class="mapt lcnt">${label?esc(label)+" · ":""}${list.length}건</span>
      <span style="flex:1"></span>${isAdmin()?`<label class="chip"><input type="checkbox" id="lSelAll">전체 선택</label><button class="btn danger" type="button" id="lDel" disabled>선택 삭제 (0)</button>`:""}
      ${cfClearBtn("lead")}<button class="btn" type="button" id="lCols">입력화면설정</button>${isOffice()?`<button class="btn" type="button" id="lImp">엑셀 업로드</button>`:""}<button class="btn pri" type="button" id="lNew">+ 상담 등록</button></div>
    <div class="wrapx vis" style="padding-top:10px"><div class="wtbox"><table class="wt ld"><thead><tr>${isAdmin()?"<th></th>":""}<th>순번</th>${colHead(cols,"lead",new Set(["ccount"]))}</tr></thead><tbody>
