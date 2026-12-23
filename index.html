@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261223055703">
+<meta name="hc-build" content="20261223055802">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -415,7 +415,7 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
   .sside .stafft th,.sside .stafft td{padding:3px 5px;font-size:11px}.sside .susedbox{max-height:none}
   .stb>#sQ{flex:1 1 100%;width:100%;box-sizing:border-box}.snav{flex-wrap:nowrap;width:100%;gap:2px}.snav>button{flex:1 1 auto;padding:5px 3px;font-size:11.5px;white-space:nowrap;letter-spacing:-.5px}}
 /* A/S관리 (좁은 화면): 제목·월·분석 한 줄, 카드 4칸 같은 크기, 집계표+담당자 미수 나란히, 검색 한 줄, 버튼 한 줄 */
-@media (max-width:760px){.asw>.ashd{width:100%;flex:1 1 100%}.ast{flex-wrap:nowrap}.ast h2{white-space:nowrap;font-size:17px!important}.ast .asub{display:none}.ast input[type=month]{min-width:0;flex:0 1 140px;margin-left:auto;font-size:13px}.ast .btn{white-space:nowrap;padding:4px 6px;font-size:12px}.ast #aAna{order:1}.ast input[type=month]{order:2}.ast #aNow{order:3}
+@media (max-width:760px){.asw>.ashd{width:100%;flex:1 1 100%}.ast{flex-wrap:nowrap}.ast h2{white-space:nowrap;font-size:17px!important}.ast .asub{display:none}.ast input[type=month]{min-width:0;flex:0 1 140px;margin-left:auto;font-size:13px}.ast .btn{white-space:nowrap;padding:4px 6px;font-size:12px}.akp [data-akpi=pay] small{display:none}.ast #aAna{order:1}.ast input[type=month]{order:2}.ast #aNow{order:3}
   .akp{display:grid!important;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px}.akp .kpi{min-width:0}.akp .kpi b{font-size:15px}
   .asw>.sumbox{flex:1 1 0;min-width:0}.asw>.sumbox>.sumt{width:100%;table-layout:fixed}.asw .sumt th,.asw .sumt td{min-width:0!important;padding:4px 2px!important;font-size:11px;text-align:center;white-space:nowrap;overflow:hidden;letter-spacing:-.5px}.asw .sumt th:first-child{width:46px}
   .atb>#aQ{flex:1 1 100%;width:100%;box-sizing:border-box}.atb>.aall,.atb>.acnt{display:none}}
@@ -2410,7 +2410,7 @@ function renderAsView0(){
   view().innerHTML=`${hasAsx()||!all.length?"":`<div class="sec" style="max-width:none"><p class="warnbox">A/S 상세 칸(조치방법·출장비·부품비·거리·만족도·세금계산서)이 아직 없습니다. Supabase SQL Editor에서 <b>phase1q.sql</b>을 실행해 주세요.</p></div>`}
    <div class="sumwrap asw"><div class="ashd" style="display:grid;gap:8px;align-content:start"><div class="ast" style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;font-size:18px">A/S관리</h2><span class="mapt asub">A/S·이전설치</span>
       <input id="aM" type="month" value="${esc(ui.am)}" aria-label="기준 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.am!==thisMonth()?`<button class="btn sm" type="button" id="aNow">이번 달</button>`:""}${isOffice()?`<button class="btn sm" type="button" id="aAna" title="A/S 항목·지역·설치년도·제품별 월간 분석">📊 A/S 분석</button>`:""}</div>
-      <div class="kpis akp"><div class="kpi kc ${ui.akpi==="rcv"?"on":""}" data-akpi="rcv" role="button" tabindex="0"><span>당월 접수</span><b>${mR.length}건</b><small>유상 ${mR.filter(j=>asPt(j)==="유상").length} · 무상 ${mR.filter(j=>asPt(j)==="무상").length}</small></div>
+      <div class="kpis akp"><div class="kpi kc ${ui.akpi==="rcv"?"on":""}" data-akpi="rcv" role="button" tabindex="0"><span class="kconv"><span>당월 접수</span><small>유상 ${mR.filter(j=>asPt(j)==="유상").length} · 무상 ${mR.filter(j=>asPt(j)==="무상").length}</small></span><b>${mR.length}건</b></div>
        <div class="kpi kc ${ui.akpi==="pay"?"on":""}" data-akpi="pay" role="button" tabindex="0"><span>당월 입금</span><b>${won0(mCard+mCash)}원</b><small>카드 ${won0(mCard)} · 현금 ${won0(mCash)}</small></div>
        <div class="kpi bad kc ${ui.akpi==="unpaid"?"on":""}" data-akpi="unpaid" role="button" tabindex="0"><span>미수금 (미수 ${un.length}건)</span><b>${won0(unSum)}원</b></div>
        <div class="kpi kc ${ui.akpi==="open"?"on":""}" data-akpi="open" role="button" tabindex="0"><span>미처리 (전체)</span><b>${op.length}건</b></div></div>
