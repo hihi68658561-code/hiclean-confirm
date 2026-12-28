@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261223085513">
+<meta name="hc-build" content="20261228041648">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1820,8 +1820,11 @@ function openViewer(list,i,c,after){
   d.showModal();draw();
 }
 /* 사진 삭제 권한: 사무실·관리자, 또는 내가 올린 사진 (기사는 phase1zz.sql 실행 후) */
-const canDelFile=f=>!f.pseudo&&(isOffice()||(!!me.id&&f.created_by===me.id));
-async function delCustFile(f){const {error:e1}=await sb.storage.from("bizdocs").remove([f.path]);const {error,count}=await sb.from("customer_files").delete({count:"exact"}).eq("id",f.id);
+/* 고객정보에 따로 보관된 사업자등록증(biz_doc)도 사무실은 지울 수 있게 */
+const canDelFile=f=>f.pseudo?isOffice():(isOffice()||(!!me.id&&f.created_by===me.id));
+async function delCustFile(f){if(f.pseudo){const {error:e1}=await sb.storage.from("bizdocs").remove([f.path]);const {error}=await sb.from("customers").update({biz_doc:null}).eq("id",f.customer_id);
+    if(error){toast("삭제하지 못했습니다: "+error.message);return false}const c=custById(f.customer_id);if(c)c.biz_doc=null;if(e1)console.warn("등록증 파일 삭제 실패",e1);return true}
+  const {error:e1}=await sb.storage.from("bizdocs").remove([f.path]);const {error,count}=await sb.from("customer_files").delete({count:"exact"}).eq("id",f.id);
   if(error||e1||count===0){toast("삭제하지 못했습니다"+(error||e1?": "+(error||e1).message:"")+(!isOffice()?" — Supabase에서 phase1zz.sql을 실행해야 기사도 본인 사진을 지울 수 있습니다":""));return false}return true}
 /* 접수건 사진 (설치·철거·A/S 창 안) */
 function renderJobFiles(j,c){const box=document.getElementById("jobFiles");if(!box)return;const list=jobFiles(j);const can=!ui.noFiles&&(isOffice()||canEditJob(j)||(c&&canEditCust(c)));
