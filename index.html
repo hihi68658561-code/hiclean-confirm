@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261228052232">
+<meta name="hc-build" content="20261228052934">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -6531,7 +6531,7 @@ function renderLeadAnaView(){if(!isOffice()){view().innerHTML=`<div class="empty
   const cy=+thisMonth().slice(0,4);if(!ui.lay)ui.lay=cy;const Y=ui.lay;const lastM=Y===cy?+thisMonth().slice(5):12;
   const all=(leads||[]).filter(l=>/^\d{4}-\d{2}/.test(String(l.recv_date||"")));const inY=(l,y)=>String(l.recv_date).slice(0,4)===String(y);
   const prev=all.filter(l=>inY(l,Y-1)),cur=all.filter(l=>inY(l,Y));const months=[];for(let m=ui.laAll?1:Math.max(1,lastM-2);m<=lastM;m++)months.push(`${Y}-${String(m).padStart(2,"0")}`);
-  const groups=[{t:`${Y-1}년 누적`,ls:prev,cum:1,nm:12},...months.map(ym=>({t:`${ym.slice(2,4)}년${ym.slice(5)}월`,ls:cur.filter(l=>String(l.recv_date).slice(0,7)===ym)})),{t:`${Y}년 누적`,ls:cur,cum:1,nm:lastM}];
+  /* 전년 내역이 없으면 전년 누적 칸은 뺌 */const groups=[...(prev.length?[{t:`${Y-1}년 누적`,ls:prev,cum:1,nm:12}]:[]),...months.map(ym=>({t:`${ym.slice(2,4)}년${ym.slice(5)}월`,ls:cur.filter(l=>String(l.recv_date).slice(0,7)===ym)})),{t:`${Y}년 누적`,ls:cur,cum:1,nm:lastM}];
   const src=l=>l.source==="중앙회"?"중":l.source==="인바운드"?"인":"기";const pct=(a,b)=>b?(a*100/b).toFixed(1)+"%":"";const isO=l=>leadCat(l)==="o";
   const xl=[];const W=110+groups.length*4*66;
   const shell=(title,h2,body)=>`<div class="wtbox" style="margin:0 20px 18px;overflow-x:auto"><table class="wt aana" style="width:${W}px"><colgroup><col style="width:110px">${groups.map(()=>'<col style="width:66px">'.repeat(4)).join("")}</colgroup><thead><tr><th rowspan="2" class="ah gl">${esc(title)}</th>${groups.map((g,i)=>`<th colspan="4" class="gl ${g.cum?"cum":i%2?"mo1":"mo2"}">${esc(g.t)}</th>`).join("")}</tr>
@@ -6540,7 +6540,7 @@ function renderLeadAnaView(){if(!isOffice()){view().innerHTML=`<div class="empty
   /* 표1 상태 */
   const t1=(()=>{const h2=g=>g.cum?["중앙회","인바운드","합계","비율"]:["중앙회","인바운드","기타","월계"];
     const cell=(g,f)=>{const ls=g.ls.filter(f);const c=k=>ls.filter(l=>src(l)===k).length;return g.cum?[c("중"),c("인"),ls.length,ls.length?pct(ls.length,g.ls.length):""]:[c("중"),c("인"),c("기"),ls.length]};
-    const rows=LCAT.map(([k,n])=>[n,...groups.flatMap(g=>cell(g,l=>leadCat(l)===k))]);const sum=["합계",...groups.flatMap(g=>cell(g,()=>true).map((v,i)=>g.cum&&i===3?"100%":v))];
+    const rows=LCAT.map(([k,n])=>[n,...groups.flatMap(g=>cell(g,l=>leadCat(l)===k))]);const sum=["합계",...groups.flatMap(g=>cell(g,()=>true).map((v,i)=>g.cum&&i===3?(g.ls.length?"100%":""):v))];
     const rate=groups.map(g=>{const r=k=>{const ls=g.ls.filter(l=>src(l)===k);return pct(ls.filter(isO).length,ls.length)};return g.cum?[r("중"),r("인"),`월평균 ${Math.round(g.ls.length/(g.nm||12))}건`,""]:[pct(g.ls.filter(isO).length,g.ls.length),"","",""]});
     xl.push(["상태",...groups.flatMap(g=>[g.t,"","",""])],["",...groups.flatMap(h2)],...rows,sum,["전환율",...rate.flat()],[]);
     return shell("상태",h2,rows.map(r=>tr(r)).join("")+tr(sum,"atot")+`<tr class="aext"><th class="gl">전환율</th>${groups.map((g,i)=>g.cum?`<td class="num">${rate[i][0]}</td><td class="num">${rate[i][1]}</td><td colspan="2" class="mapt gl">${rate[i][2]}</td>`:`<td colspan="4" class="num gl">${rate[i][0]}</td>`).join("")}</tr>`)})();
