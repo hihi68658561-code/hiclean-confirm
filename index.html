@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261228063643">
+<meta name="hc-build" content="20261228063804">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2428,8 +2428,8 @@ function renderAsView0(){
   const tot={cost:0,trip:0,pfee:0,unpaid:0,card:0,cash:0};shown.forEach(x=>{tot.cost+=x.m.cost;tot.trip+=Number(x.j.trip_fee||0);tot.pfee+=Number(x.j.part_fee||0);tot.unpaid+=x.m.unpaid;tot.card+=x.m.card;tot.cash+=x.m.cash});
   const label=[ui.akpi&&KPI[ui.akpi]?KPI[ui.akpi][0]:"",ui.atech,ui.arow?ASTAT.find(y=>y[0]===ui.arow)[1]:"",ui.apt].filter(Boolean).join(" · ");
   view().innerHTML=`${hasAsx()||!all.length?"":`<div class="sec" style="max-width:none"><p class="warnbox">A/S 상세 칸(조치방법·출장비·부품비·거리·만족도·세금계산서)이 아직 없습니다. Supabase SQL Editor에서 <b>phase1q.sql</b>을 실행해 주세요.</p></div>`}
-   <div class="sumwrap asw"><div class="ashd" style="display:grid;gap:8px;align-content:start"><div class="ast" style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;font-size:18px">A/S관리</h2><span class="mapt asub">A/S·이전설치</span>
-      <input id="aM" type="month" value="${esc(ui.am)}" aria-label="기준 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.am!==thisMonth()?`<button class="btn sm" type="button" id="aNow">이번 달</button>`:""}${isOffice()?`<button class="btn sm" type="button" id="aAna" title="A/S 항목·지역·설치년도·제품별 월간 분석">📊 A/S 분석</button>`:""}</div>
+   <div class="sumwrap asw"><div class="ashd" style="display:grid;gap:8px;align-content:start"><div class="ast" style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;font-size:18px">A/S관리</h2>${isOffice()?`<button class="btn sm" type="button" id="aAna" title="A/S 항목·지역·설치년도·제품별 월간 분석">📊 A/S 분석</button>`:""}
+      <input id="aM" type="month" value="${esc(ui.am)}" aria-label="기준 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.am!==thisMonth()?`<button class="btn sm" type="button" id="aNow">이번 달</button>`:""}</div>
       <div class="kpis akp"><div class="kpi kc ${ui.akpi==="rcv"?"on":""}" data-akpi="rcv" role="button" tabindex="0"><span class="kconv"><span>당월 접수</span><small>유상 ${mR.filter(j=>asPt(j)==="유상").length} · 무상 ${mR.filter(j=>asPt(j)==="무상").length}</small></span><b>${mR.length}건</b></div>
        <div class="kpi kc ${ui.akpi==="pay"?"on":""}" data-akpi="pay" role="button" tabindex="0"><span>당월 입금</span><b>${won0(mCard+mCash)}원</b><small>카드 ${won0(mCard)} · 현금 ${won0(mCash)}</small></div>
        <div class="kpi bad kc ${ui.akpi==="unpaid"?"on":""}" data-akpi="unpaid" role="button" tabindex="0"><span>미수금 (미수 ${un.length}건)</span><b>${won0(unSum)}원</b></div>
