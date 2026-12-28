@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261228042016">
+<meta name="hc-build" content="20261228044324">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -5307,7 +5307,7 @@ function wCell(col,j,c,k,td){let p=liveProd(j);
   }return "<td></td>"}
 function renderWorkView(){const _sv=snapScroll();renderWorkView0();restoreScroll(_sv)}
 function renderWorkView0(){
-  if(!ui.wm)ui.wm=thisMonth();if(!ui.wrow)ui.wrow="open";if(ui.wkind===undefined)ui.wkind="";
+  if(!ui.wm)ui.wm=thisMonth();if(!ui.wrow)ui.wrow="open";if(ui.wkind===undefined)ui.wkind="";/* 처음 열면 접수 건부터 */if(ui.wst===undefined)ui.wst="접수";
   if(me.role!=="tech"||!ui.wview||ui.wview==="pay")ui.wview=me.role==="tech"&&window.innerWidth<800&&ui.wview!=="table"?"card":"table";ui.jpay="";if(ui.wrow==="all")ui.wrow="open";
   const scoped=jobs.filter(j=>ui.jscope!=="mine"||(j.techs||[]).includes(me.id));
   const B=monthBuckets(scoped,ui.wm);
@@ -5315,7 +5315,8 @@ function renderWorkView0(){
   const payOk=j=>!ui.jpay||(j.kind==="as"&&(ui.jpay==="open"?(!j.closed&&j.status!=="취소"):ui.jpay==="cancel"?j.status==="취소":j.pay_status===ui.jpay));
   const rowPool=(ui.jpay==="open"||ui.jpay==="cancel"||ui.wrow==="all")?scoped:B[ui.wrow]||[];
   const qq=ui.jq.toLowerCase();
-  let list=rowPool.filter(j=>(!ui.wkind||j.kind===ui.wkind)&&payOk(j)
+  const stPool=rowPool.filter(j=>(!ui.wkind||j.kind===ui.wkind)&&payOk(j));const stN=st=>stPool.filter(j=>j.status===st).length;
+  let list=rowPool.filter(j=>(!ui.wkind||j.kind===ui.wkind)&&payOk(j)&&(!ui.wst||j.status===ui.wst)
      &&(!qq||[j.customer_name,j.address,j.tech_names,j.symptom,(j.product||{}).serial,(ctrById(j.contract_id)||{}).serial,whoOf(j),(custById(j.customer_id)||{}).phone,(custById(j.customer_id)||{}).search_text].join(" ").toLowerCase().includes(qq)));
   const far="9999-12-31";
   /* 기본 정렬: 일정 잡힌 건(예정일·시간 빠른 순 → 설치·추가설치·철거·A/S 순) 위, 일정 없는 건(구분 순 → 접수일 빠른 순) 아래 */
@@ -5344,7 +5345,7 @@ function renderWorkView0(){
       <p class="mapt vhelp" style="margin:0">숫자를 누르면 아래 목록이 그 건들로 바뀝니다.</p></div><div class="sumbox">${sumT}</div></div>
     <div class="toolbar">
     <input id="jQ" class="wkq" type="search" placeholder="업체명(상호)·전화·주소·기사 검색" value="${esc(ui.jq)}" aria-label="검색">
-    <div class="nav wknav" role="group" aria-label="구분">${[["","전체"],...KINDS.filter(k=>k!=="etc").map(k=>[k,KLABEL[k]])].map(([k,l])=>{const sh={addon:"추.설",move:"이.설"}[k];return `<button type="button" data-wk="${k}" class="${ui.wkind===k?"on":""}">${sh?`<span class="kl-l">${l}</span><span class="kl-s">${sh}</span>`:l}</button>`}).join("")}</div>
+    <div class="nav wknav" role="group" aria-label="처리 상태">${[["","전체",stPool.length],["접수","접수",stN("접수")],["배정","배정",stN("배정")]].map(([k,l,n])=>`<button type="button" data-wst="${k}" class="${ui.wst===k?"on":""}">${l} ${n}</button>`).join("")}</div>
     ${meHas("tech")?`<select id="jScope" aria-label="범위"><option value="mine" ${ui.jscope==="mine"?"selected":""}>내 배정 건</option><option value="all" ${ui.jscope==="all"?"selected":""}>전체</option></select>
     <div class="nav" role="group" aria-label="보기"><button type="button" data-wv="table" class="${ui.wview==="table"?"on":""}">표</button><button type="button" data-wv="card" class="${ui.wview==="card"?"on":""}">카드</button></div>`:""}
     <span style="flex:1"></span>
@@ -5355,8 +5356,8 @@ function renderWorkView0(){
   view().querySelectorAll(".wtbox").forEach(hbar);
   const re=()=>renderWorkView();
   const wc=document.getElementById("wCols");if(wc)wc.onclick=()=>colPicker(re,"work");cfBind("work",re);
-  view().querySelectorAll(".sumt td.cl").forEach(td=>td.onclick=()=>{ui.wrow=td.dataset.r;ui.wkind=td.dataset.k;ui.jpay="";if(ui.wview==="pay")ui.wview="table";re()});
-  view().querySelectorAll("[data-wk]").forEach(b=>b.onclick=()=>{ui.wkind=b.dataset.wk;if(ui.wview==="pay"&&ui.wkind!=="as")ui.wview="table";re()});
+  view().querySelectorAll(".sumt td.cl").forEach(td=>td.onclick=()=>{ui.wrow=td.dataset.r;ui.wkind=td.dataset.k;ui.jpay="";ui.wst="";if(ui.wview==="pay")ui.wview="table";re()});
+  view().querySelectorAll("[data-wst]").forEach(b=>b.onclick=()=>{ui.wst=b.dataset.wst;re()});
   view().querySelectorAll("[data-wv]").forEach(b=>b.onclick=()=>{ui.wview=b.dataset.wv;if(ui.wview==="pay")ui.wkind="as";re()});
   document.getElementById("wM").onchange=e=>{if(e.target.value){ui.wm=e.target.value;re()}};
   const wn=document.getElementById("wNow");if(wn)wn.onclick=()=>{ui.wm=thisMonth();re()};
