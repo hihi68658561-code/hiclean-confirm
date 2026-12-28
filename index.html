@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261228044324">
+<meta name="hc-build" content="20261228052232">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1448,7 +1448,7 @@ function render0(){
   if((ui.view==="ctrm"||ui.view==="allm")&&ctrLite())ui.view="home";
   const tabs=[["home","홈"],["cust","고객조회"]];if(me.role!=="tech")tabs.push(["leads","DB관리"]);if(me.role!=="sales"||meHas("tech"))tabs.push(["work","당월 설치·A/S 전체리스트"]);if(me.role!=="tech")tabs.push(...(ctrLite()?[]:[["ctrm","당월리스트"],["allm","전체리스트"]]),...(me.role==="sales"?[]:[["asm","A/S관리"]]),["recv","미수·채권관리"]);if(isOffice())tabs.push(["deposit","입금확인"]);tabs.push(["sched","담당자별 일정표"]);if(me.role!=="tech")tabs.push(["sink","싱크대발주"]);if(isOffice())tabs.push(["stock","재고관리"]);if(me.role!=="tech")tabs.push(["sms","문자"]);tabs.push(["notice","공지사항"]);if(isAdmin())tabs.push(["settings","설정"]);
   /* 직원별 권한으로 끈 메뉴 빼기 */for(let i=tabs.length-1;i>=0;i--)if(!canView(tabs[i][0]))tabs.splice(i,1);if(!canView(ui.view))ui.view="home";
-  const NS={home:"홈",cust:"고객조회",leads:"DB관리",work:"당월<br>설치·A/S",ctrm:"당월리스트",allm:"전체리스트",asm:"A/S관리",recv:"미수채권",asana:"A/S 분석",deposit:"입금확인",sched:"일정표",sink:"싱크대발주",stock:"재고관리",sms:"문자",notice:"공지사항",settings:"설정"};
+  const NS={home:"홈",cust:"고객조회",leads:"DB관리",work:"당월<br>설치·A/S",ctrm:"당월리스트",allm:"전체리스트",asm:"A/S관리",recv:"미수채권",asana:"A/S 분석",leadana:"DB 분석",deposit:"입금확인",sched:"일정표",sink:"싱크대발주",stock:"재고관리",sms:"문자",notice:"공지사항",settings:"설정"};
   /* 모바일 버전 */
   const mob=isMob();document.body.classList.toggle("mob",mob);if(!mob){["mtop","mtab"].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()})}
   {const mb=document.getElementById("bMobV");if(mb){mb.hidden=mob||window.innerWidth>=760;mb.querySelector("[data-ver]").onclick=()=>setVer("mobile")}}
@@ -1462,7 +1462,7 @@ function render0(){
   if(ui.view==="install"||ui.view==="as")ui.view="work";
   if(ui.view==="schedpc"){if(mob){if(ui.schFull){renderSchedView();addXlsBtn();return}mobSched();return}ui.view="sched"}
   if(mob&&ui.view==="cust"&&ui.mfull){renderCustView();const bb=document.getElementById("mBackB");if(bb)bb.onclick=()=>{ui.mfull=false;ui._fresh=true;render()};return}
-  if(ui.view==="home")renderHomeView();else if(ui.view==="cust")renderCustView();else if(ui.view==="work")renderWorkView();else if(ui.view==="ctrm")renderCtrView();else if(ui.view==="asm")renderAsView();else if(ui.view==="asana")renderAsAnaView();else if(ui.view==="leads")renderLeadView();else if(ui.view==="recv")renderRecvView();else if(ui.view==="deposit"&&isOffice())renderDepositView();else if(ui.view==="allm")renderAllView();else if(ui.view==="sched")renderSchedView();else if(ui.view==="sms")renderSmsView();else if(ui.view==="notice")renderNoticeView();else if(ui.view==="sink")renderSinkView();else if(ui.view==="stock")renderStockView();else if(ui.view==="staff"){ui.view="settings";ui.settab="perm";render()}else if(ui.view==="delete")renderDeleteView();else{/* 설정은 관리자만 · 그 밖의 알 수 없는 화면은 홈으로 */if(!isAdmin()||ui.view!=="settings"){ui.view="home";ui._fresh=true;render();return}if(ui.settab==="etc")renderSettings();else renderStaffView()}
+  if(ui.view==="home")renderHomeView();else if(ui.view==="cust")renderCustView();else if(ui.view==="work")renderWorkView();else if(ui.view==="ctrm")renderCtrView();else if(ui.view==="asm")renderAsView();else if(ui.view==="asana")renderAsAnaView();else if(ui.view==="leadana")renderLeadAnaView();else if(ui.view==="leads")renderLeadView();else if(ui.view==="recv")renderRecvView();else if(ui.view==="deposit"&&isOffice())renderDepositView();else if(ui.view==="allm")renderAllView();else if(ui.view==="sched")renderSchedView();else if(ui.view==="sms")renderSmsView();else if(ui.view==="notice")renderNoticeView();else if(ui.view==="sink")renderSinkView();else if(ui.view==="stock")renderStockView();else if(ui.view==="staff"){ui.view="settings";ui.settab="perm";render()}else if(ui.view==="delete")renderDeleteView();else{/* 설정은 관리자만 · 그 밖의 알 수 없는 화면은 홈으로 */if(!isAdmin()||ui.view!=="settings"){ui.view="home";ui._fresh=true;render();return}if(ui.settab==="etc")renderSettings();else renderStaffView()}
   addXlsBtn();
 }
 
@@ -2949,7 +2949,7 @@ function renderLeadView0(){
     <tr><th>합계</th>${[...colsS,"*"].map(s=>`<td class="cl ${ui.lrow==="*"&&(ui.lsrc||"*")===s?"on":""}" data-r="*" data-s="${esc(s)}"><b>${cnt(null,s==="*"?null:s==="(없음)"?"":s)}</b></td>`).join("")}</tr></tbody></table>`;
   const label=[ui.lreg?`${ui.lreg.r==="합계"?"전 지역":ui.lreg.r} ${({n:"배정",o:"오더",e:"종결",m:"관리",u:"미배정",t:"전체"}[ui.lreg.c]||LCATN[String(ui.lreg.c).slice(2)])||""}`:"",ui.lsal&&ui.lsal!=="*"?"영업담당 "+ui.lsal:"",ui.lsalo?"오더":"",ui.lkpi&&KPI[ui.lkpi]?KPI[ui.lkpi][0]:"",ui.lrow&&ui.lrow!=="*"?LCATN[ui.lrow]||"":"",ui.lsrc&&ui.lsrc!=="*"?ui.lsrc:""].filter(Boolean).join(" · ");
   const conv=mon.length?Math.round(ord.length*100/mon.length):0;
-  view().innerHTML=`<div class="sumwrap lsw"><div class="lhead"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">DB관리</h2>
+  view().innerHTML=`<div class="sumwrap lsw"><div class="lhead"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">DB관리</h2>${isOffice()?`<button class="btn sm" type="button" id="lAna" title="연도·월별 DB 분석">📊 DB 분석</button>`:""}
       <label class="chip" title="기간 상관없이 전체"><input type="checkbox" id="lAllP" ${ui.lall?"checked":""}>전체</label>
       <input id="lM" type="month" value="${esc(ui.lm)}" aria-label="기준 월" ${ui.lall?"disabled":""} style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.lm!==thisMonth()&&!ui.lall?`<button class="btn sm" type="button" id="lNow">이번 달</button>`:""}</div>
       <p class="mapt vhelp" style="margin:0">접수일자 기준으로 그달 상담 건이 나옵니다. ‘다음 연락일’이 오늘이거나 지난 건은 ‘연락할 건’에 모입니다.<br>숫자를 누르면 아래 목록이 그 건들로 바뀝니다.<br>구분은 한 건이 한 곳에만 들어갑니다: 오더 → 종결 → 관리 → 미배정(영업담당 없음) → 없음(그 외) 순서로 먼저 해당하는 곳.</p></div>
@@ -2974,7 +2974,7 @@ function renderLeadView0(){
   view().querySelectorAll(".salt td[data-sal]").forEach(tr=>{const go=()=>{const k=tr.dataset.sal,o=tr.dataset.so==="1";const same=salOn(k,o)&&!ui.lrow&&!ui.lsrc&&!ui.lreg&&!ui.lkpi;ui.lrow="";ui.lsrc="";ui.lkpi="";ui.lreg=null;if(same||(!k&&!o)){ui.lsal="";ui.lsalo=false}else{ui.lsal=k;ui.lsalo=o}re()};tr.onclick=go;tr.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
   document.getElementById("lM").onchange=e=>{if(e.target.value){ui.lm=e.target.value;re()}};
   const ln=document.getElementById("lNow");if(ln)ln.onclick=()=>{ui.lm=thisMonth();re()};
-  document.getElementById("lAllP").onchange=e=>{ui.lall=e.target.checked;re()};
+  document.getElementById("lAllP").onchange=e=>{ui.lall=e.target.checked;re()};{const an=document.getElementById("lAna");if(an)an.onclick=()=>{ui.view="leadana";ui._fresh=true;render()}}
   document.getElementById("lAll").onclick=()=>{ui.lrow="";ui.lsrc="";ui.lkpi="";ui.lsal="";ui.lsalo=false;ui.lreg=null;if(ui.cf)ui.cf.lead={};re()};
   view().querySelectorAll("[data-lkpi]").forEach(el=>{const go=()=>{ui.lkpi=ui.lkpi===el.dataset.lkpi?"":el.dataset.lkpi;ui.lrow="";ui.lsrc="";ui.lsal="";ui.lsalo=false;ui.lreg=null;re()};el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
   document.getElementById("lCols").onclick=()=>colPicker(re,"lead");cfBind("lead",re);
@@ -6078,7 +6078,7 @@ const PERM_TREE=[
  ["notice.write","공지 작성","m.notice",P_O,[{sel:"#ntNew"}]],
  ["lib.up","자료실 올리기 · 삭제","m.notice",P_O,[{v:"notice",txt:/올리기|^삭제$/}]]];
 const PERM_BY=Object.fromEntries(PERM_TREE.map(r=>[r[0],r]));
-const VIEW_PERM={cust:"m.cust",leads:"m.leads",work:"m.work",ctrm:"m.ctr",allm:"m.ctr",asm:"m.asm",asana:"m.asm",recv:"m.recv",deposit:"m.deposit",sched:"m.sched",schedpc:"m.sched",sink:"m.sink",stock:"m.stock",sms:"m.sms",notice:"m.notice"};
+const VIEW_PERM={cust:"m.cust",leads:"m.leads",work:"m.work",ctrm:"m.ctr",allm:"m.ctr",asm:"m.asm",asana:"m.asm",leadana:"m.leads",recv:"m.recv",deposit:"m.deposit",sched:"m.sched",schedpc:"m.sched",sink:"m.sink",stock:"m.stock",sms:"m.sms",notice:"m.notice"};
 /* 이 직원(기본: 나)에게 그 메뉴·기능이 켜져 있나 */
 function can(k,s){s=s||me;if(!s||s.role==="admin")return true;const p=s.perms||{};if(p[k]===false)return false;const r=PERM_BY[k];if(r&&r[2]&&p[r[2]]===false)return false;return true}
 const canView=v=>!VIEW_PERM[v]||can(VIEW_PERM[v]);
@@ -6525,6 +6525,42 @@ function renderAsAnaView(){if(!isOffice()){view().innerHTML=`<div class="empty">
     const by={};empty.forEach(j=>{const k=asItemGuess(j);(by[k]=by[k]||[]).push(j.id)});
     for(const [k,ids] of Object.entries(by))for(let i=0;i<ids.length;i+=200){const {error}=await sb.from("jobs").update({as_item:k}).in("id",ids.slice(i,i+200));if(error){sv.disabled=false;return toast("저장하지 못했습니다: "+error.message)}}
     toast(`${empty.length}건 저장했습니다`);await reload(["jobs"],true);renderAsAnaView()}}
+/* ================= DB 분석 (A/S 분석과 같은 틀) : 접수일 기준, 구분은 leadCat 과 같은 한 곳 =================
+   표1 상태 × 유입경로(중앙회·인바운드·기타) · 표2 지역(접수·오더·전환율·비율) · 표3 영업담당(배정·오더·전환율·비율) */
+function renderLeadAnaView(){if(!isOffice()){view().innerHTML=`<div class="empty"><h2>사무실·관리자만 쓸 수 있는 화면입니다</h2></div>`;return}
+  const cy=+thisMonth().slice(0,4);if(!ui.lay)ui.lay=cy;const Y=ui.lay;const lastM=Y===cy?+thisMonth().slice(5):12;
+  const all=(leads||[]).filter(l=>/^\d{4}-\d{2}/.test(String(l.recv_date||"")));const inY=(l,y)=>String(l.recv_date).slice(0,4)===String(y);
+  const prev=all.filter(l=>inY(l,Y-1)),cur=all.filter(l=>inY(l,Y));const months=[];for(let m=ui.laAll?1:Math.max(1,lastM-2);m<=lastM;m++)months.push(`${Y}-${String(m).padStart(2,"0")}`);
+  const groups=[{t:`${Y-1}년 누적`,ls:prev,cum:1,nm:12},...months.map(ym=>({t:`${ym.slice(2,4)}년${ym.slice(5)}월`,ls:cur.filter(l=>String(l.recv_date).slice(0,7)===ym)})),{t:`${Y}년 누적`,ls:cur,cum:1,nm:lastM}];
+  const src=l=>l.source==="중앙회"?"중":l.source==="인바운드"?"인":"기";const pct=(a,b)=>b?(a*100/b).toFixed(1)+"%":"";const isO=l=>leadCat(l)==="o";
+  const xl=[];const W=110+groups.length*4*66;
+  const shell=(title,h2,body)=>`<div class="wtbox" style="margin:0 20px 18px;overflow-x:auto"><table class="wt aana" style="width:${W}px"><colgroup><col style="width:110px">${groups.map(()=>'<col style="width:66px">'.repeat(4)).join("")}</colgroup><thead><tr><th rowspan="2" class="ah gl">${esc(title)}</th>${groups.map((g,i)=>`<th colspan="4" class="gl ${g.cum?"cum":i%2?"mo1":"mo2"}">${esc(g.t)}</th>`).join("")}</tr>
+    <tr>${groups.map(g=>h2(g).map((h,k)=>`<th class="${g.cum?"cum":""}${k===3?" gl":""}">${h}</th>`).join("")).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
+  const tr=(r,cls)=>`<tr${cls?` class="${cls}"`:""}><th class="gl">${esc(r[0])}</th>${r.slice(1).map((v,k)=>`<td class="num${k%4===3?" gl":""}">${cls==="atot"?`<b>${esc(String(v))}</b>`:esc(String(v===0?"":v))}</td>`).join("")}</tr>`;
+  /* 표1 상태 */
+  const t1=(()=>{const h2=g=>g.cum?["중앙회","인바운드","합계","비율"]:["중앙회","인바운드","기타","월계"];
+    const cell=(g,f)=>{const ls=g.ls.filter(f);const c=k=>ls.filter(l=>src(l)===k).length;return g.cum?[c("중"),c("인"),ls.length,ls.length?pct(ls.length,g.ls.length):""]:[c("중"),c("인"),c("기"),ls.length]};
+    const rows=LCAT.map(([k,n])=>[n,...groups.flatMap(g=>cell(g,l=>leadCat(l)===k))]);const sum=["합계",...groups.flatMap(g=>cell(g,()=>true).map((v,i)=>g.cum&&i===3?"100%":v))];
+    const rate=groups.map(g=>{const r=k=>{const ls=g.ls.filter(l=>src(l)===k);return pct(ls.filter(isO).length,ls.length)};return g.cum?[r("중"),r("인"),`월평균 ${Math.round(g.ls.length/(g.nm||12))}건`,""]:[pct(g.ls.filter(isO).length,g.ls.length),"","",""]});
+    xl.push(["상태",...groups.flatMap(g=>[g.t,"","",""])],["",...groups.flatMap(h2)],...rows,sum,["전환율",...rate.flat()],[]);
+    return shell("상태",h2,rows.map(r=>tr(r)).join("")+tr(sum,"atot")+`<tr class="aext"><th class="gl">전환율</th>${groups.map((g,i)=>g.cum?`<td class="num">${rate[i][0]}</td><td class="num">${rate[i][1]}</td><td colspan="2" class="mapt gl">${rate[i][2]}</td>`:`<td colspan="4" class="num gl">${rate[i][0]}</td>`).join("")}</tr>`)})();
+  /* 표2·3 공통: 키별 접수(배정)·오더·전환율·비율 */
+  const keyed=(title,keyFn,order,lab)=>{const keys=[...new Set(groups.flatMap(g=>g.ls.map(keyFn)))].sort(order);const h2=()=>[lab,"오더","전환율","비율"];
+    const cell=(g,k)=>{const ls=k==null?g.ls:g.ls.filter(l=>keyFn(l)===k);const o=ls.filter(isO).length;return [ls.length,o,pct(o,ls.length),ls.length?pct(ls.length,g.ls.length):""]};
+    const rows=keys.map(k=>[k,...groups.flatMap(g=>cell(g,k))]);const sum=["합계",...groups.flatMap(g=>{const c=cell(g,null);c[3]=g.ls.length?"100%":"";return c})]
+    xl.push([title,...groups.flatMap(g=>[g.t,"","",""])],["",...groups.flatMap(h2)],...rows,sum,[]);
+    return shell(title,h2,rows.map(r=>tr(r)).join("")+tr(sum,"atot"))};
+  const t2=keyed("지역",l=>regShort(l.address),(a,b)=>regOrder(a)-regOrder(b),"접수");
+  const t3=keyed("영업담당",l=>staffName(l.sales)||l.sales_name||"(미배정)",(a,b)=>(a==="(미배정)")-(b==="(미배정)")||KO.compare(a,b),"배정");
+  view().innerHTML=`<div class="toolbar" style="padding:16px 20px 8px;flex-wrap:wrap;gap:8px"><h2 style="margin:0;font-size:18px">DB 분석</h2><select id="laY" aria-label="연도">${[cy,cy-1,cy-2].map(y=>`<option value="${y}" ${y===Y?"selected":""}>${y}년</option>`).join("")}</select>
+      <span class="nav" role="group"><button type="button" class="${ui.laAll?"":"on"}" data-laa="0">최근 3개월</button><button type="button" class="${ui.laAll?"on":""}" data-laa="1">1~${lastM}월 전부</button></span><p class="mapt vhelp" style="margin:0">접수일 기준입니다. 구분은 한 건이 한 곳에만 들어갑니다(오더 → 종결 → 관리 → 미배정 → 없음 순서). 전환율 = 오더 ÷ 접수(배정), 비율 = 그 기간 합계 중 차지하는 몫. 유입경로 ‘기타’는 중앙회·인바운드가 아닌 모든 건(소개·클린세이버 등)입니다.</p><span style="flex:1"></span>
+      <button class="btn" type="button" id="laBack">← DB관리</button><button class="btn pri" type="button" id="laXls">엑셀 다운로드</button></div>${t1}${t2}${t3}`;
+  view().querySelectorAll("[data-laa]").forEach(b=>b.onclick=()=>{ui.laAll=b.dataset.laa==="1";renderLeadAnaView()});
+  document.getElementById("laY").onchange=e=>{ui.lay=+e.target.value;renderLeadAnaView()};
+  document.getElementById("laBack").onclick=()=>{ui.view="leads";ui._fresh=true;render()};
+  document.getElementById("laXls").onclick=()=>{if(!window.XLSX||!XLSX.utils)return toast("엑셀 도구를 불러오지 못했습니다");const aoa=[[`DB 분석 (${Y}년, 접수일 기준)`],[`작성: ${me.name||""} · ${ymd2(today())}`],[],...xl];
+    const ws=XLSX.utils.aoa_to_sheet(aoa);const mg=[];aoa.forEach((r,ri)=>{if(r.length>4&&r[1]&&r[2]===""&&r[3]===""&&r[4]==="")for(let c=1;c<r.length;c+=4)mg.push({s:{r:ri,c},e:{r:ri,c:c+3}})});ws["!merges"]=mg;ws["!cols"]=[{wch:14},...Array(groups.length*4).fill({wch:8})];
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,`${Y}년`);XLSX.writeFile(wb,`DB분석_${Y}.xlsx`);toast("엑셀 파일을 내려받았습니다")}}
 /* ================= 설정 (관리자) ================= */
 function renderSettings(){
   view().innerHTML=`<div class="sec"><fieldset><legend>확인서 설정</legend><label class="f">입금계좌 안내 문구<input id="sBank" value="${esc(S.bank)}"></label><div class="actions"><button class="btn pri" id="bSaveSet" type="button">저장</button></div></fieldset><fieldset><legend>빈 확인서</legend><p class="mapt" style="margin:0 0 8px">손으로 적을 빈 설치확인서 · A/S 확인서 양식을 인쇄합니다.</p><div class="actions" style="justify-content:flex-start"><button class="btn" type="button" id="bBlankIS">설치확인서 인쇄</button><button class="btn" type="button" id="bBlankAS">A/S 확인서 인쇄</button></div></fieldset>
