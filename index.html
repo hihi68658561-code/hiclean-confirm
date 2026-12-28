@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261228063804">
+<meta name="hc-build" content="20261228080653">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -3078,7 +3078,7 @@ async function leadConvert(l){
       const k=ctrById(v);toast(`‘${c.name}’의 기존 계약(${[k&&k.contract_date,k&&k.product].filter(Boolean).join(" ")||"계약"})에 연결했습니다`);reload(["leads"])}]]);
   const h=document.getElementById("jcId");bindCustPicker(pool);
   h.addEventListener("change",()=>{const c=pool.find(x=>x.id===h.value);const box=document.getElementById("lcK");if(!c){box.innerHTML="";return}
-    const ks=custContracts(c.id).filter(k=>k.stage!=="취소");
+    /* 취소된 계약도 연결할 수 있게 (DB관리에서 보류/취소로 보이게) */const ks=custContracts(c.id);
     box.innerHTML=`<fieldset class="nfiles"><legend>연결할 계약</legend><div style="display:grid;gap:6px">${ks.map((k,i)=>`<label class="chip" style="justify-content:flex-start"><input type="radio" name="lck" value="${k.id}" ${i===0?"checked":""}><b>기존 계약</b>&nbsp;${esc([k.contract_date||"날짜 없음",k.contract_type,k.product,k.size,k.serial&&"SN "+k.serial,won0(k.amount)+"원",k.stage].filter(Boolean).join(" · "))}</label>`).join("")}
       <label class="chip" style="justify-content:flex-start"><input type="radio" name="lck" value="new" ${ks.length?"":"checked"}><b>새 계약 등록</b>&nbsp;(이 고객에 계약을 하나 더 만듭니다)</label></div></fieldset>`});
   if(ex){const q=document.getElementById("jcQ");q.value=ex.name;q.dispatchEvent(new Event("input"));const b=document.querySelector(`#jcRes [data-id="${ex.id}"]`);if(b)b.click()}}
