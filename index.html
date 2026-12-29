@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261229010910">
+<meta name="hc-build" content="20261229011808">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -413,8 +413,9 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
 .card.click{cursor:pointer}.card.click:hover{border-color:var(--accent)}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 20px 0}
 .kl-s{display:none}
-/* DB 진행상태 색: 종결(판매)=기존 오더 초록, 미수=당월리스트 미수 주황, 보류/취소=회색, 철거=연갈색 */
-tr.rl2-o td{background:#E2EFDA;color:#1b1b1b}tr.rl2-r td{background:#FFE699;color:#1b1b1b}tr.rl2-r:hover td{background:#ffdb70}tr.rl2-c td{background:#EEEEEE;color:#888}tr.rl2-d td{background:#EFE3D6;color:#5d4a36}
+/* DB 진행상태 색: 종결-판매=기존 오더 초록, 미수=당월리스트 미수 주황, 보류/취소=회색, 철거=연갈색 */
+.wt.ld tr.rl2-o td{background:#E2EFDA!important;color:#1b1b1b}.wt.ld tr.rl2-r td{background:#FFE699!important;color:#1b1b1b}.wt.ld tr.rl2-r:hover td{background:#ffdb70!important}.wt.ld tr.rl2-c td,.wt.ld tr.rl2-d td{background:#D9D9D9!important;color:#1b1b1b}
+.tag.lst{display:inline-block;width:5.4em;text-align:center;box-sizing:border-box;white-space:nowrap}
 .tag.lst{background:#fff}.tag.lst-u{color:#c92a2a;border-color:#c92a2a}.tag.lst-b{color:#1971c2;border-color:#1971c2}.tag.lst-v{color:#0b7285;border-color:#0b7285}.tag.lst-w{color:#6741d9;border-color:#6741d9}
 .tag.lst-r{background:#FFE699;color:#8a5a00;border-color:#e0a800}.tag.lst-o{color:#2e7d32;border-color:#2e7d32}.tag.lst-c{background:#e9ecef;color:#6c757d;border-color:#e9ecef}.tag.lst-d{background:#EFE3D6;color:#6b4f2e;border-color:#d8c2a8}.lmsel{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field);font:inherit;font-size:14px}@media (max-width:760px){.lmsel{margin-left:auto}}.tag.ls-x보류,.tag.ls-x취소{background:#f1f3f5!important;color:#868e96!important;border-color:#ced4da!important;text-decoration:none}.tag.ls-x취소{color:#c92a2a!important}.sumwrap.rsw{row-gap:8px;align-items:stretch}
 /* 미수채권 PC: 카드 제목 줄(회수율 포함)은 한 줄, 칸은 그만큼 넓게(4칸 같은 폭). 단계 칩은 4칸×2줄, 카드 줄과 같은 총 폭 */
@@ -1348,13 +1349,13 @@ function mobLeads(){const td=today();if(!ui.mlm)ui.mlm=thisMonth();if(!ui.mlk||!
   /* 미배정 = 영업담당이 정해지지 않은 상담 (월과 상관없이 전부) */
   const noSal=l=>!l.sales&&!String(l.sales_name||"").trim();/* 진행중 = 방문전·방문완료·설치대기·미수 (월과 상관없이 전부) */const sets={unasg:all.filter(l=>leadSt(l)==="미배정"),open:all.filter(l=>["방문전","방문완료","설치대기","미수"].includes(leadSt(l))),ord:M.filter(isOrd),all:M};
   const RG=ui.mlreg;const RGL={n:"배정",o:"오더",m:"관리",e:"종결"};if(RG)sets.reg=M.filter(l=>l.sales===me.id&&leadRegOk(l,RG));const KK=RG?"reg":ui.mlk;
-  const LT={"종결(판매)":"s2","보류/취소":"s4","철거":"s4","방문전":"s1","방문완료":"s1","설치대기":"s1","미수":"neg","미배정":"neg"};/* 칩: 배정 담당자별 (담당 없음 = 미배정) */const salN=l=>staffName(l.sales)||String(l.sales_name||"").trim()||"미배정";
+  const LT={"종결-판매":"s2","보류/취소":"s4","철거":"s4","방문전":"s1","방문완료":"s1","설치대기":"s1","미수":"neg","미배정":"neg"};/* 칩: 배정 담당자별 (담당 없음 = 미배정) */const salN=l=>staffName(l.sales)||String(l.sales_name||"").trim()||"미배정";
   const srcs=[...new Set(sets[KK].map(salN))].sort((a,b)=>(a==="미배정")-(b==="미배정")||sets[KK].filter(l=>salN(l)===b).length-sets[KK].filter(l=>salN(l)===a).length||KO.compare(a,b));if(ui.mls&&!srcs.includes(ui.mls))ui.mls="";
   view().innerHTML=`<div class="m-body"><div class="m-sb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mlQ" type="search" autocomplete="off" placeholder="업장명·대표자·연락처 찾기" aria-label="상담 검색" value="${esc(ui.mlq||"")}"></div>
     <div class="m-mon"><button type="button" data-mlm="-1" aria-label="지난달">‹</button><b>${y}년 ${m}월</b><button type="button" data-mlm="1" aria-label="다음 달">›</button></div>
     <div class="m-sum">${[["unasg","미배정","r"],["open","진행중",""],["ord","오더",""],["all","전체",""]].map(([k,l,c])=>`<button type="button" class="${!RG&&ui.mlk===k?"on":""} ${c}" data-mlk="${k}"><b>${sets[k].length}</b>${l}</button>`).join("")}</div>
     <div class="m-chips m-kc">${RG?`<button type="button" class="on" id="mlRgX">내 DB · ${esc(RG.r==="합계"?"전 지역":RG.r)} ${RGL[RG.c]||""} ${sets.reg.length} ✕</button>`:""}<button type="button" class="${!RG&&!ui.mls?"on":""}" data-mls="">전체 ${sets[KK].length}</button>${srcs.map(x=>`<button type="button" class="${ui.mls===x?"on":""}" data-mls="${esc(x)}">${esc(x)} ${sets[KK].filter(l=>salN(l)===x).length}</button>`).join("")}</div>
-    <p class="mapt" style="margin:-2px 2px 8px">${RG?`${m}월 내 DB 중 ${esc(RG.r==="합계"?"전 지역":RG.r)} ${RGL[RG.c]||""} 건 (✕를 누르면 해제)`:ui.mlk==="unasg"?"영업담당이 없는 상담 (월과 상관없이 전부)":""}</p>${!RG&&ui.mlk!=="unasg"?`<div class="m-chips m-kc mlc">${[["due","연락할 건"],...LCAT].map(([c,n])=>[c,n,sets[KK].filter(l=>(!ui.mls||salN(l)===ui.mls)&&(c==="due"?leadDue(l):leadCat(l)===c)).length]).filter(x=>x[2]||ui.mlc===x[0]).map(([c,n,k])=>`<button type="button" class="${ui.mlc===c?"on":""}" data-mlc="${c}">${n} ${k}</button>`).join("")}</div>`:""}<div id="mlL"></div></div><button type="button" class="m-fab" id="mlNew">＋ 상담 등록</button>`;
+    <p class="mapt" style="margin:-2px 2px 8px">${RG?`${m}월 내 DB 중 ${esc(RG.r==="합계"?"전 지역":RG.r)} ${RGL[RG.c]||""} 건 (✕를 누르면 해제)`:ui.mlk==="unasg"?"영업담당이 없는 상담 (월과 상관없이 전부)":""}</p>${!RG&&ui.mlk!=="unasg"?`<div class="m-chips m-kc mlc">${[LCAT[0],["due","연락할 건"],...LCAT.slice(1)].map(([c,n])=>[c,n,sets[KK].filter(l=>(!ui.mls||salN(l)===ui.mls)&&(c==="due"?leadDue(l):leadCat(l)===c)).length]).filter(x=>x[2]||ui.mlc===x[0]).map(([c,n,k])=>`<button type="button" class="${ui.mlc===c?"on":""}" data-mlc="${c}">${n} ${k}</button>`).join("")}</div>`:""}<div id="mlL"></div></div><button type="button" class="m-fab" id="mlNew">＋ 상담 등록</button>`;
   const q=document.getElementById("mlQ");
   /* 관리·없음 탭: 누르면 그 구분만, 다시 누르면 풀림 */view().querySelectorAll("[data-mlc]").forEach(b=>b.onclick=()=>{ui.mlc=ui.mlc===b.dataset.mlc?"":b.dataset.mlc;mobLeads()});
   const draw=()=>{ui.mlq=q.value;const qq=csN(q.value.trim());let list=qq?all:sets[KK].filter(l=>(!ui.mls||salN(l)===ui.mls)&&(!ui.mlc||RG||ui.mlk==="unasg"||(ui.mlc==="due"?leadDue(l):leadCat(l)===ui.mlc)));
@@ -2845,17 +2846,17 @@ function transferDlg(c,k,c2){const pool=customers.filter(x=>x.id!==c.id);
 /* ================= DB관리 (전화·중앙회 등 상담 신청 건) ================= */
 let leads=[];
 async function fetchLeads(){if(me&&me.role==="tech")return[];try{const r=await fetchAll("leads");ui.noLeads=false;return r}catch(e){ui.noLeads=true;return[]}}
-/* 진행상태 (2026-12 개편): 미배정·방문전·방문완료는 상담 단계, 설치대기·미수·종결(판매)·보류/취소·철거는 연결 고객의 계약에서 자동.
+/* 진행상태 (2026-12 개편): 미배정·방문전·방문완료는 상담 단계, 설치대기·미수·종결-판매·보류/취소·철거는 연결 고객의 계약에서 자동.
    고객과 연결 안 된 건은 저장된 상태를 씀. 예전 값(오더·종결·관리·방문)도 새 이름으로 읽음 */
-const LSTAT=["방문전","방문완료","설치대기","미수","종결(판매)","보류/취소","철거"];
+const LSTAT=["방문전","방문완료","설치대기","미수","종결-판매","보류/취소","철거"];
 const LST_ALL=["미배정",...LSTAT];
-const LST_CODE={"미배정":"u","방문전":"b","방문완료":"v","설치대기":"w","미수":"r","종결(판매)":"o","보류/취소":"c","철거":"d"};
-const LST_OLD={"오더":"설치대기","종결":"보류/취소","관리":"방문전","방문":"방문완료","오더-보류":"보류/취소","오더-취소":"보류/취소"};
+const LST_CODE={"미배정":"u","방문전":"b","방문완료":"v","설치대기":"w","미수":"r","종결-판매":"o","보류/취소":"c","철거":"d"};
+const LST_OLD={"종결(판매)":"종결-판매","오더":"설치대기","종결":"보류/취소","관리":"방문전","방문":"방문완료","오더-보류":"보류/취소","오더-취소":"보류/취소"};
 function leadCtr(l){const ks=l&&l.customer_id?custContracts(l.customer_id):[];if(!ks.length)return null;return [...ks].sort((a,b)=>String(b.contract_date||b.created_at||"").localeCompare(String(a.contract_date||a.created_at||"")))[0]}
 function leadSt(l){if(!l)return "";const k=leadCtr(l);
-  if(k){const g=String(k.stage||"");return /취소|보류/.test(g)?"보류/취소":/철거/.test(g)||k.contract_type==="철거"?"철거":g==="미수"?"미수":g==="완료"?"종결(판매)":"설치대기"}
+  if(k){const g=String(k.stage||"");return /취소|보류/.test(g)?"보류/취소":/철거/.test(g)||k.contract_type==="철거"?"철거":g==="미수"?"미수":g==="완료"?"종결-판매":"설치대기"}
   if(l.customer_id)return "설치대기";
-  const s=LST_OLD[l.status]||l.status||"";if(["설치대기","미수","종결(판매)","보류/취소","철거"].includes(s))return s;
+  const s=LST_OLD[l.status]||l.status||"";if(["설치대기","미수","종결-판매","보류/취소","철거"].includes(s))return s;
   if(!l.sales&&!String(l.sales_name||"").trim())return "미배정";return s==="방문완료"?"방문완료":"방문전"}
 const LPROG=["오더","무료체험","통화요망","방문요망"];
 const LSRC=["중앙회","인바운드","홍보관","MOU","소개","온라인"];
@@ -2900,8 +2901,8 @@ function leadSetSort(v){try{localStorage.setItem(leadSortKey(),JSON.stringify(v)
 function leadSortVal(c,l){switch(c){case"rdate":return l.recv_date||"";case"fdate":return l.feedback_date||"";case"next":return l.next_date||"";case"clast":{const x=leadLast(l);return x?x.d||"":""}
   case"ccount":return leadCons(l).length;case"reg":return l.created_at||"";case"status":return LST_ALL.indexOf(leadSt(l));}return cfText(leadCell(c,l)).replace("(빈 칸)","")}
 /* ===== DB(상담) 통계: 지역(시·도) / 담당자별 배정·오더·관리·종결 ===== */
-/* 계약(오더)으로 세는 상태 = 설치대기·미수·종결(판매) */
-const leadIsOrd=l=>["설치대기","미수","종결(판매)"].includes(leadSt(l));
+/* 계약(오더)으로 세는 상태 = 설치대기·미수·종결-판매 */
+const leadIsOrd=l=>["설치대기","미수","종결-판매"].includes(leadSt(l));
 /* 오더가 된 DB의 계약이 보류·취소면 '오더-보류'·'오더-취소'로 표시 (그 고객의 가장 최근 계약 기준) */
 function leadOrdSub(l){return ""}
 const leadStLabel=l=>leadSt(l);
@@ -2943,7 +2944,7 @@ function renderLeadView0(){
   const ord=mon.filter(leadIsOrd);
   const nos=mon.filter(l=>leadCat(l)==="u");
   const KPI={mon:[ui.lall?"전체 상담":"당월 접수",mon],ord:["계약(오더)",ord],nos:["미배정",nos]};if(ui.lkpi&&!KPI[ui.lkpi])ui.lkpi="";
-  /* 목록 기준: 진행 중(미배정·방문전·방문완료·설치대기·미수)은 월과 상관없이 전부, 끝난 건(종결(판매)·보류/취소·철거)은 고른 달 접수분 */
+  /* 목록 기준: 진행 중(미배정·방문전·방문완료·설치대기·미수)은 월과 상관없이 전부, 끝난 건(종결-판매·보류/취소·철거)은 고른 달 접수분 */
   const LACT=new Set(["u","b","v","w","r"]);const pool=ui.lall?leads:leads.filter(l=>LACT.has(leadCat(l))||inM(l.recv_date));
   const src=ui.lkpi&&KPI[ui.lkpi]?KPI[ui.lkpi][1]:pool;
   const srcs=[...new Set([...LSRC.filter(s=>mon.some(l=>l.source===s)),...mon.map(l=>l.source).filter(Boolean)])];
@@ -2981,13 +2982,13 @@ function renderLeadView0(){
   view().innerHTML=`<div class="sumwrap lsw"><div class="lhead"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">DB관리</h2>${isOffice()?`<button class="btn sm" type="button" id="lAna" title="연도·월별 DB 분석">📊 DB 분석</button>`:""}
       ${(()=>{/* 월 선택칸: 맨 위 '전체(기간 상관없이)' + 접수가 있는 첫 달 ~ 이번 달 */const tm=thisMonth();let st=(leads||[]).reduce((m,l)=>{const d=String(l.recv_date||"").slice(0,7);return /^\d{4}-\d{2}$/.test(d)&&d<m?d:m},tm);if(ui.lm<st)st=ui.lm;const ms=[];const pm=d=>{let [y,m]=d.split("-").map(Number);m--;if(!m){m=12;y--}return y+"-"+String(m).padStart(2,"0")};for(let d=tm;d>=st&&ms.length<120;d=pm(d))ms.push(d);
         return `<select id="lM" class="lmsel" aria-label="기준 월"><option value="all" ${ui.lall?"selected":""}>전체 (기간 상관없이)</option>${ms.map(d=>`<option value="${d}" ${!ui.lall&&ui.lm===d?"selected":""}>${d.slice(0,4)}년 ${+d.slice(5)}월</option>`).join("")}</select>`})()}</div>
-      <p class="mapt vhelp" style="margin:0"><b>목록 기준</b><br>진행 중(미배정 ~ 미수)은 월과 상관없이 끝날 때까지 모두 나오고, 끝난 건(종결(판매)·보류/취소·철거)은 고른 달에 접수한 건만 나옵니다. 위쪽 카드는 고른 달 기준입니다.<br>‘연락할 건’ = 상담 단계(미배정·방문전·방문완료)에서 다음 연락일이 오늘이거나 지난 건.<br><br><b>진행상태</b><br>1. 미배정 : 신규접수되어 담당자 배정되기 전<br>2. 방문전 : 담당자 배정되었으나 1차 방문 전<br>3. 방문완료 : 1차 방문 ~ 계약 전<br>4. 설치대기 : 계약체결 ~ 설치 전<br>5. 미수 : 설치완료 ~ 완불 전<br>6. 종결(판매) : 완불, 업무종결<br>7. 보류/취소 : 취소, 보류 등<br>8. 철거 : 계약 후 철거</p></div>
+      <p class="mapt vhelp" style="margin:0"><b>목록 기준</b><br>진행 중(미배정 ~ 미수)은 월과 상관없이 끝날 때까지 모두 나오고, 끝난 건(종결-판매·보류/취소·철거)은 고른 달에 접수한 건만 나옵니다. 위쪽 카드는 고른 달 기준입니다.<br>‘연락할 건’ = 상담 단계(미배정·방문전·방문완료)에서 다음 연락일이 오늘이거나 지난 건.<br><br><b>진행상태</b><br>1. 미배정 : 신규접수되어 담당자 배정되기 전<br>2. 방문전 : 담당자 배정되었으나 1차 방문 전<br>3. 방문완료 : 1차 방문 ~ 계약 전<br>4. 설치대기 : 계약체결 ~ 설치 전<br>5. 미수 : 설치완료 ~ 완불 전<br>6. 종결-판매 : 완불, 업무종결<br>7. 보류/취소 : 취소, 보류 등<br>8. 철거 : 계약 후 철거</p></div>
       <div class="lleft"><div class="kpis lkpis"><div class="kpi kc ${ui.lkpi==="mon"?"on":""}" data-lkpi="mon" role="button" tabindex="0"><span>${ui.lall?"전체 상담":"당월 접수"}</span><b>${mon.length}건</b></div>
        <div class="kpi kc ${ui.lkpi==="ord"?"on":""}" data-lkpi="ord" role="button" tabindex="0"><span class="kconv"><span>계약(오더)</span><small>전환율 ${conv}%</small></span><b>${ord.length}건</b></div>
        <div class="kpi bad kc ${ui.lkpi==="nos"?"on":""}" data-lkpi="nos" role="button" tabindex="0"><span>미배정</span><b>${nos.length}건</b></div></div></div>
      <div class="lsumrow lsumr"><div class="sumbox">${salT}</div></div></div>
    <div class="toolbar ltb"><input id="lQ" type="search" placeholder="업장명·대표자·연락처·주소·소속·상담내용 검색" value="${esc(ui.lq)}">
-     <div class="nav lall" role="group"><button type="button" id="lAll" class="${label||cfActive("lead")?"":"on"}" title="표·카드·열 필터를 모두 풀고 전체를 봅니다">전체</button></div><div class="nav lcat" role="group" aria-label="구분"><button type="button" data-lcat="due" class="${ui.lrow==="due"?"on":""}" title="다음 연락일이 오늘이거나 지난 상담">연락할 건 ${src.filter(l=>leadDue(l)&&(!ui.lsal||ui.lsal==="*"||salOf(l)===ui.lsal)).length}</button>${LCAT.map(([c,n])=>`<button type="button" data-lcat="${c}" class="${ui.lrow===c?"on":""}">${n} ${src.filter(l=>leadCat(l)===c&&(!ui.lsal||ui.lsal==="*"||salOf(l)===ui.lsal)).length}</button>`).join("")}</div><span class="mapt lcnt">${list.length}건</span>
+     <div class="nav lall" role="group"><button type="button" id="lAll" class="${label||cfActive("lead")?"":"on"}" title="표·카드·열 필터를 모두 풀고 전체를 봅니다">전체</button></div><div class="nav lcat" role="group" aria-label="구분">${[LCAT[0],["due","연락할 건"],...LCAT.slice(1)].map(([c,n])=>c==="due"?`<button type="button" data-lcat="due" class="${ui.lrow==="due"?"on":""}" title="다음 연락일이 오늘이거나 지난 상담">연락할 건 ${src.filter(l=>leadDue(l)&&(!ui.lsal||ui.lsal==="*"||salOf(l)===ui.lsal)).length}</button>`:`<button type="button" data-lcat="${c}" class="${ui.lrow===c?"on":""}">${n} ${src.filter(l=>leadCat(l)===c&&(!ui.lsal||ui.lsal==="*"||salOf(l)===ui.lsal)).length}</button>`).join("")}</div><span class="mapt lcnt">${list.length}건</span>
      <span style="flex:1"></span>${isAdmin()?`<label class="chip"><input type="checkbox" id="lSelAll">전체 선택</label><button class="btn danger" type="button" id="lDel" disabled>선택 삭제 (0)</button>`:""}
      ${cfClearBtn("lead")}<button class="btn" type="button" id="lCols">입력화면설정</button>${isOffice()?`<button class="btn" type="button" id="lImp">엑셀 업로드</button>`:""}<button class="btn pri" type="button" id="lNew">+ 상담 등록</button></div>
    <div class="wrapx vis" style="padding-top:10px"><div class="wtbox"><table class="wt ld"><thead><tr>${isAdmin()?"<th></th>":""}<th>순번</th>${colHead(cols,"lead",new Set(["ccount"]))}</tr></thead><tbody>
@@ -6580,7 +6581,7 @@ function renderLeadAnaView(){if(!isOffice()){view().innerHTML=`<div class="empty
   const t2=keyed("지역",l=>regShort(l.address),(a,b)=>regOrder(a)-regOrder(b),"접수");
   const t3=keyed("영업담당",l=>staffName(l.sales)||l.sales_name||"(미배정)",(a,b)=>(a==="(미배정)")-(b==="(미배정)")||KO.compare(a,b),"배정");
   view().innerHTML=`<div class="toolbar" style="padding:16px 20px 8px;flex-wrap:wrap;gap:8px"><h2 style="margin:0;font-size:18px">DB 분석</h2><select id="laY" aria-label="연도">${[cy,cy-1,cy-2].map(y=>`<option value="${y}" ${y===Y?"selected":""}>${y}년</option>`).join("")}</select>
-      <span class="nav" role="group"><button type="button" class="${ui.laAll?"":"on"}" data-laa="0">최근 3개월</button><button type="button" class="${ui.laAll?"on":""}" data-laa="1">1~${lastM}월 전부</button></span><p class="mapt vhelp" style="margin:0">접수일 기준입니다. 상태는 DB관리 진행상태와 같습니다. 전환율 = 계약(설치대기·미수·종결(판매)) ÷ 접수(배정), 비율 = 그 기간 합계 중 차지하는 몫. 유입경로 ‘기타’는 중앙회·인바운드가 아닌 모든 건(소개·클린세이버 등)입니다.</p><span style="flex:1"></span>
+      <span class="nav" role="group"><button type="button" class="${ui.laAll?"":"on"}" data-laa="0">최근 3개월</button><button type="button" class="${ui.laAll?"on":""}" data-laa="1">1~${lastM}월 전부</button></span><p class="mapt vhelp" style="margin:0">접수일 기준입니다. 상태는 DB관리 진행상태와 같습니다. 전환율 = 계약(설치대기·미수·종결-판매) ÷ 접수(배정), 비율 = 그 기간 합계 중 차지하는 몫. 유입경로 ‘기타’는 중앙회·인바운드가 아닌 모든 건(소개·클린세이버 등)입니다.</p><span style="flex:1"></span>
       <button class="btn" type="button" id="laBack">← DB관리</button><button class="btn pri" type="button" id="laXls">엑셀 다운로드</button></div>${t1}${t2}${t3}`;
   view().querySelectorAll("[data-laa]").forEach(b=>b.onclick=()=>{ui.laAll=b.dataset.laa==="1";renderLeadAnaView()});
   document.getElementById("laY").onchange=e=>{ui.lay=+e.target.value;renderLeadAnaView()};
