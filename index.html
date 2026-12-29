@@ -620,6 +620,7 @@ header.top #nav{order:4;flex:0 0 auto;width:calc(100% + 2*max(16px,env(safe-area
 .hcpb{margin-bottom:4px}
 .hcjump{font-size:12px;font-weight:600;color:#2E6B1E;border:1px solid #9CC58A;background:#F1F8EC;border-radius:6px;padding:3px 9px;text-decoration:none;white-space:nowrap;margin-left:4px}.hcjump:hover{background:#E2F1D8}.m-top .hcjump{margin-left:6px;padding:2px 7px;font-size:11.5px}
 #nav button[data-v="hcmsg"]{position:relative}.hcbdg{position:absolute;top:2px;right:2px;min-width:17px;height:17px;line-height:17px;border-radius:9px;background:#E24B4A;color:#fff;font-size:10.5px;font-style:normal;padding:0 4px;text-align:center}
+.kpaste textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;padding:8px 10px;border:1px dashed #8fb3dc;border-radius:8px;background:#F7FAFE;resize:vertical}.kpb{display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -3134,6 +3135,41 @@ async function hcPlanList(l){const el=document.getElementById("hcPlans");if(!el|
 async function hcOpenLead(id){if(!id)return;let l=(typeof leads!=="undefined"&&leads.find(x=>x.id===id))||null;
   if(!l){const {data,error}=await sb.from("leads").select("*").eq("id",id).maybeSingle();if(error||!data)return toast("이 DB를 찾을 수 없거나 볼 권한이 없습니다");l=data}
   leadDlg(l)}
+/* ===== 카톡으로 받은 DB 글을 붙여넣으면 상담 등록 칸에 자동으로 나눠 채움 =====
+   예) 업장명 : ○○식당 / 업장 연락처 : 010… / 구분 : 구입 / 특이사항 : … / 영업 : (영업자) / 디비 : ○○시지부 홍길동 주임 */
+function kakaoLeadParse(raw){
+  const out={},extra=[];const lines=String(raw||"").replace(/\r/g,"").split("\n");let last=null;
+  const KEY=[["biz_name",/^(업장명|업체명|상호|매장명|가게명|식당명)$/],["phone",/^(업장\s*연락처|업장\s*전화|매장\s*연락처|연락처|전화|전화번호|핸드폰|휴대폰|hp)$/i],["ceo",/^(대표|대표자|사장|사장님|대표님)$/],
+    ["address",/^(주소|업장\s*주소|위치|지역)$/],["sale_type",/^(구분|판매구분|구입구분)$/],["note",/^(특이사항|참고사항|비고|메모|내용|요청사항)$/],["sales_name",/^(영업|영업담당|담당영업|영업자)$/],
+    ["db",/^(디비|db|DB|접수처|소개|소개자)$/i],["item",/^(품목|제품|문의품목|문의제품)$/],["source",/^(유입|유입경로|경로)$/],["receiver",/^(접수자|접수|선행자)$/],["org",/^(지회|소속)$/],["branch",/^(지부)$/],
+    ["contact_name",/^(담당자|담당|직급)$/],["contact_phone",/^(담당자\s*연락처|담당\s*연락처|담당자\s*전화)$/],["open_info",/^(오픈|오픈일|운영|운영여부|개업|개업일)$/]];
+  for(let ln of lines){ln=ln.trim().replace(/^[-•·*▶▷■□○●◆◇]+\s*/,"");if(!ln){last=null;continue}
+    const m=ln.match(/^([^:：]{1,14})\s*[:：]\s*(.*)$/);
+    if(m){const k=m[1].replace(/\s+/g," ").trim(),v=m[2].trim();const hit=KEY.find(([,re])=>re.test(k)||re.test(k.replace(/\s+/g,"")));
+      if(hit){last=hit[0];out[last]=out[last]?out[last]+" "+v:v;continue}}
+    if(last==="note"){out.note+=(out.note?"\n":"")+ln;continue}
+    extra.push(ln);last=null}
+  if(extra.length)out.note=[out.note,...extra].filter(Boolean).join("\n");
+  /* 구분 → 판매구분 칩 */
+  if(out.sale_type){const t=out.sale_type.replace(/\s+/g,"");const map={구입:"구매",구매:"구매",무료체험:"무료체험",체험:"무료체험",무상증정:"무상증정",증정:"무상증정",무상임대:"무상임대",임대:"무상임대",렌탈:"무상임대",경품:"경품",양도:"양도"};
+    const k=Object.keys(map).find(x=>t.includes(x));if(k)out.sale_type=map[k];else{out.note=[`구분: ${out.sale_type}`,out.note].filter(Boolean).join("\n");delete out.sale_type}}
+  /* 디비 : ○○시지부 홍길동 주임 → 지부 ○○ · 담당자 홍길동 주임 · 유입경로 중앙회 */
+  if(out.db){const w=out.db.split(/\s+/);const i=w.findIndex(x=>/(지부|지회)$/.test(x));
+    if(i>=0){const t=w[i];if(/지회$/.test(t))out.org=out.org||t.replace(/지회$/,"");else out.branch=out.branch||t.replace(/(특별시|광역시|시|군|구)?지부$/,"");
+      const rest=w.filter((_,j)=>j!==i).join(" ").trim();if(rest)out.contact_name=out.contact_name||rest;out.source=out.source||"중앙회"}
+    else out.contact_name=out.contact_name||out.db;delete out.db}
+  /* 품목: 따로 없으면 글에서 찾기 */
+  if(!out.item){const k=["젤라또","수압식","싱크대","초음파"].find(x=>raw.includes(x));if(k)out.item=k}
+  /* 주소가 없으면 지부 지역을 주소로(일정관리 [지역]에 쓰임) */
+  if(!out.address&&out.branch)out.address=out.branch;
+  return out}
+function kakaoLeadFill(o){const f=document.getElementById("lf");if(!f)return[];const done=[];const L={biz_name:"업장명",phone:"업장 연락처",ceo:"대표자",address:"주소",sale_type:"판매구분",note:"참고사항",sales_name:"영업담당",item:"품목",source:"유입경로",receiver:"접수자",org:"지회",branch:"지부",contact_name:"담당자",contact_phone:"담당자 연락처",open_info:"운영여부"};
+  for(const [k,v] of Object.entries(o)){if(!v)continue;
+    if(k==="sale_type"){const r=f.querySelector(`input[name="sale_type"][value="${v}"]`);if(r&&!r.disabled){r.checked=true;done.push(L[k]+" "+v)}continue}
+    const el=f.querySelector(`[name="${k}"]`);if(!el||el.readOnly||el.disabled)continue;
+    if(k==="note"&&el.value.trim()&&!el.value.includes(v))el.value=el.value.trim()+"\n"+v;else el.value=k==="phone"||k==="contact_phone"?(typeof fmtPhone==="function"?fmtPhone(v):v):v;
+    el.dispatchEvent(new Event("input",{bubbles:true}));done.push(L[k]||k)}
+  return done}
 function leadDlg(l,pre){const isNew=!l;l=l||Object.assign({status:"",recv_date:today(),item:"초음파",source:"",receiver:"",org:"",branch:"",contact_name:"",contact_phone:"",open_info:"",ceo:"",biz_name:"",address:"",phone:"",note:"",sales:me.role==="sales"?me.id:null,sales_name:me.role==="sales"?(me.name||""):"",progress:"",feedback_date:null,next_date:null,consults:[]},pre||{});
   const can=isNew||isOffice()||l.sales===me.id||l.created_by===me.id;const ro=!can;
   let cons=leadCons(l).map(x=>Object.assign({},x));
@@ -3163,6 +3199,14 @@ function leadDlg(l,pre){const isNew=!l;l=l||Object.assign({status:"",recv_date:t
    <div id="lCons"></div>
    ${ro?"":`<div class="payadd lcadd"><input id="lcD" type="date" value="${today()}" aria-label="상담일자"><textarea id="lcT" rows="3" placeholder="상담 내용 (예: 사장님께 상담 후 오더, 기물 측정 요청)" aria-label="상담 내용" style="padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);font:inherit;resize:vertical;min-width:0"></textarea><button type="button" class="btn pri" id="lcAdd">상담 추가</button></div>
    <p class="mapt" style="margin:0">상담을 추가한 뒤 ‘저장’을 눌러야 반영됩니다.</p>`}
+   ${isNew&&!ro?`<h3 class="ksec">카톡 붙여넣기 일괄입력</h3><div class="kpaste"><textarea id="kpT" rows="6" placeholder="카톡으로 받은 DB 글을 그대로 붙여넣으세요.
+예)
+업장명 : ○○식당
+업장 연락처 : 010-0000-0000
+구분 : 구입
+특이사항 : 무료 체험 문의
+영업 : (영업자)
+디비 : ○○시지부 홍길동 주임"></textarea><div class="kpb"><button type="button" class="btn pri" id="kpGo">항목에 채우기</button><span class="mapt" id="kpMsg">채운 뒤 위 칸을 확인하고 [저장]을 누르세요</span></div></div>`:""}
    <datalist id="lItem">${LITEM.map(x=>`<option value="${x}">`).join("")}</datalist><datalist id="lSrc">${LSRC.map(x=>`<option value="${x}">`).join("")}</datalist>
    <datalist id="lProg">${LPROG.map(x=>`<option value="${x}">`).join("")}</datalist><datalist id="stList2">${staff.filter(s=>s.active&&(s.role!=="tech"||hasRole(s,"sales")||hasRole(s,"office"))).map(s=>`<option value="${esc(s.name)}">`).join("")}</datalist></div>`,
    [...(!isNew&&!l.customer_id&&can?[["계약 전환","gocust",()=>{leadConvert(l);return true}]]:[]),["닫기"],...(!isNew&&(l.phone||l.contact_phone)?[["문자","",()=>{smsDlg({c:{name:l.biz_name||l.contact_name||"",ceo:l.ceo||"",phone:l.phone||"",phone2:l.contact_phone||""},ref_type:"lead",ref_id:l.id});return true}]]:[]),...(!isNew&&isAdmin()?[["삭제","danger",async()=>{const {error}=await sb.from("leads").delete().eq("id",l.id);if(error)return toast("삭제하지 못했습니다: "+error.message);toast("삭제했습니다");reload(["leads"])}]]:[]),
@@ -3180,6 +3224,7 @@ function leadDlg(l,pre){const isNew=!l;l=l||Object.assign({status:"",recv_date:t
     document.getElementById("lcT").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.stopPropagation();go()}})}
   const lg=document.getElementById("lGo");if(lg)lg.onclick=e=>{e.preventDefault();goCust(c0)};
   /* 방문일정: 영업 일정 창을 띄우고, 닫으면 이 상담 창으로 돌아옴 */
+  {const kg=document.getElementById("kpGo");if(kg)kg.onclick=()=>{const t=document.getElementById("kpT").value;if(!t.trim())return toast("붙여넣을 글이 없습니다");const d=kakaoLeadFill(kakaoLeadParse(t));document.getElementById("kpMsg").innerHTML=d.length?`<b>채웠습니다:</b> ${esc(d.join(", "))} — 확인 후 [저장]`:"알아본 항목이 없습니다. 「항목 : 내용」 형식인지 확인해 주세요";const lf=document.getElementById("lf");if(d.length&&lf)lf.scrollIntoView({behavior:"smooth",block:"start"})}}
   if(!isNew){const hb=document.getElementById("hcPlanAdd");if(hb)hb.onclick=()=>hcPlanDlg(l);hcPlanList(l)}
   if(!isNew){const back=()=>{const l2=leads.find(x=>x.id===l.id)||l;leadDlg(l2)};
     const la=document.getElementById("lvAdd");if(la)la.onclick=()=>sevDlg(null,{lead_id:l.id,biz_name:l.biz_name||l.contact_name||"",address:l.address||"",customer_id:l.customer_id||null,user_id:(isOffice()&&l.sales)||me.id,day:today(),kind:"방문"},back);
