@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261228081223">
+<meta name="hc-build" content="20261229001836">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2976,7 +2976,7 @@ function renderLeadView0(){
   view().innerHTML=`<div class="sumwrap lsw"><div class="lhead"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">DB관리</h2>${isOffice()?`<button class="btn sm" type="button" id="lAna" title="연도·월별 DB 분석">📊 DB 분석</button>`:""}
       ${(()=>{/* 월 선택칸: 맨 위 '전체(기간 상관없이)' + 접수가 있는 첫 달 ~ 이번 달 */const tm=thisMonth();let st=(leads||[]).reduce((m,l)=>{const d=String(l.recv_date||"").slice(0,7);return /^\d{4}-\d{2}$/.test(d)&&d<m?d:m},tm);if(ui.lm<st)st=ui.lm;const ms=[];const pm=d=>{let [y,m]=d.split("-").map(Number);m--;if(!m){m=12;y--}return y+"-"+String(m).padStart(2,"0")};for(let d=tm;d>=st&&ms.length<120;d=pm(d))ms.push(d);
         return `<select id="lM" class="lmsel" aria-label="기준 월"><option value="all" ${ui.lall?"selected":""}>전체 (기간 상관없이)</option>${ms.map(d=>`<option value="${d}" ${!ui.lall&&ui.lm===d?"selected":""}>${d.slice(0,4)}년 ${+d.slice(5)}월</option>`).join("")}</select>`})()}</div>
-      <p class="mapt vhelp" style="margin:0">접수일자 기준으로 그달 상담 건이 나옵니다. ‘미배정’은 영업담당이 정해지지 않은 건입니다. 검색창 옆 탭으로 구분별 목록을 봅니다.<br>숫자를 누르면 아래 목록이 그 건들로 바뀝니다.<br>진행상태: 미배정(영업담당 없음) · 방문전 · 방문완료는 상담 단계, 고객과 연결된 건은 계약에서 자동으로 설치대기(계약 후 설치 전) · 미수(설치 후 미수) · 종결(판매) · 보류/취소 · 철거가 됩니다. 계약(오더) = 설치대기 + 미수 + 종결(판매).</p></div>
+      <p class="mapt vhelp" style="margin:0"><b>진행상태</b><br>1. 미배정 : 신규접수되어 담당자 배정되기 전<br>2. 방문전 : 담당자 배정되었으나 1차 방문 전<br>3. 방문완료 : 1차 방문 ~ 계약 전<br>4. 설치대기 : 계약체결 ~ 설치 전<br>5. 미수 : 설치완료 ~ 완불 전<br>6. 종결(판매) : 완불, 업무종결<br>7. 보류/취소 : 취소, 보류 등<br>8. 철거 : 계약 후 철거</p></div>
       <div class="lleft"><div class="kpis lkpis"><div class="kpi kc ${ui.lkpi==="mon"?"on":""}" data-lkpi="mon" role="button" tabindex="0"><span>${ui.lall?"전체 상담":"당월 접수"}</span><b>${mon.length}건</b></div>
        <div class="kpi kc ${ui.lkpi==="ord"?"on":""}" data-lkpi="ord" role="button" tabindex="0"><span class="kconv"><span>계약(오더)</span><small>전환율 ${conv}%</small></span><b>${ord.length}건</b></div>
        <div class="kpi bad kc ${ui.lkpi==="nos"?"on":""}" data-lkpi="nos" role="button" tabindex="0"><span>미배정</span><b>${nos.length}건</b></div></div></div>
