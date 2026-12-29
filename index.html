@@ -3136,12 +3136,12 @@ async function hcOpenLead(id){if(!id)return;let l=(typeof leads!=="undefined"&&l
   if(!l){const {data,error}=await sb.from("leads").select("*").eq("id",id).maybeSingle();if(error||!data)return toast("이 DB를 찾을 수 없거나 볼 권한이 없습니다");l=data}
   leadDlg(l)}
 /* ===== 카톡으로 받은 DB 글을 붙여넣으면 상담 등록 칸에 자동으로 나눠 채움 =====
-   예) 업장명 : ○○식당 / 업장 연락처 : 010… / 구분 : 구입 / 특이사항 : … / 영업 : (영업자) / 디비 : ○○시지부 홍길동 주임 */
+   예) 업장명 : ○○식당 / 업장 연락처 : 010… / 구분 : 구입 / 특이사항 : … / 영업 : (접수자) / 디비 : ○○시지부 홍길동 주임 */
 function kakaoLeadParse(raw){
   const out={},extra=[];const lines=String(raw||"").replace(/\r/g,"").split("\n");let last=null;
   const KEY=[["biz_name",/^(업장명|업체명|상호|매장명|가게명|식당명)$/],["phone",/^(업장\s*연락처|업장\s*전화|매장\s*연락처|연락처|전화|전화번호|핸드폰|휴대폰|hp)$/i],["ceo",/^(대표|대표자|사장|사장님|대표님)$/],
-    ["address",/^(주소|업장\s*주소|위치|지역)$/],["sale_type",/^(구분|판매구분|구입구분)$/],["note",/^(특이사항|참고사항|비고|메모|내용|요청사항)$/],["sales_name",/^(영업|영업담당|담당영업|영업자)$/],
-    ["db",/^(디비|db|DB|접수처|소개|소개자)$/i],["item",/^(품목|제품|문의품목|문의제품)$/],["source",/^(유입|유입경로|경로)$/],["receiver",/^(접수자|접수|선행자)$/],["org",/^(지회|소속)$/],["branch",/^(지부)$/],
+    ["address",/^(주소|업장\s*주소|위치|지역)$/],["sale_type",/^(구분|판매구분|구입구분)$/],["note",/^(특이사항|참고사항|비고|메모|내용|요청사항)$/],["sales_name",/^(영업담당|담당영업|영업자)$/],
+    ["db",/^(디비|db|DB|접수처|소개|소개자)$/i],["item",/^(품목|제품|문의품목|문의제품)$/],["source",/^(유입|유입경로|경로)$/],["receiver",/^(접수자|접수|선행자|영업)$/],["org",/^(지회|소속)$/],["branch",/^(지부)$/],
     ["contact_name",/^(담당자|담당|직급)$/],["contact_phone",/^(담당자\s*연락처|담당\s*연락처|담당자\s*전화)$/],["open_info",/^(오픈|오픈일|운영|운영여부|개업|개업일)$/]];
   for(let ln of lines){ln=ln.trim().replace(/^[-•·*▶▷■□○●◆◇]+\s*/,"");if(!ln){last=null;continue}
     const m=ln.match(/^([^:：]{1,14})\s*[:：]\s*(.*)$/);
