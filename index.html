@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261229014131">
+<meta name="hc-build" content="20261229014610">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2870,7 +2870,7 @@ const LITEM=["초음파","젤라또","수압식","싱크대"];
 /* 목록 칸 순서 (2026-12-29): 진행상태·접수일자·접수자·품목·판매구분·유입경로·지회·지부·담당자·연락처·업장명·대표자·연락처·참고사항·영업담당·상담일자·상담내역 (나머지는 입력화면설정에서 켤 수 있음) */
 const LCOLS=[["status","진행상태",1],["rdate","접수일자",1],["receiver","접수자",1],["item","품목",1],["stype","판매구분",1],["source","유입경로",1],["org","지회",1],["branch","지부",1],
  ["contact","담당자",1],["cphone","연락처",1],["name","업장명",1],["ceo","대표자",1],["phone","연락처",1],["note","참고사항",1],["sales","영업담당",1],["fdate","상담일자",1],["ctext","상담내역",1],
- ["addr","주소",0],["open","운영여부(오픈일자)",0],["next","다음 연락일",0],["clast","최근 상담일",0],["ccount","상담 횟수",0],["cust","연결 고객",0],["reg","등록일시",0]];
+ ["addr","주소",0],["next","다음 연락일",0],["clast","최근 상담일",0],["ccount","상담 횟수",0],["cust","연결 고객",0],["reg","등록일시",0]];
 /* 판매구분: 고객과 연결된 건은 그 계약의 구분, 아니면 상담 창에서 고른 값 */
 const leadSaleType=l=>{const k=leadCtr(l);return (k&&k.contract_type)||l.sale_type||""};
 TCFG.lead={cols:()=>LCOLS,sel:".wt.ld",lead:()=>isAdmin()?2:1};
@@ -3052,12 +3052,14 @@ function leadDlg(l,pre){const isNew=!l;l=l||Object.assign({status:"",recv_date:t
    ${c0?`<p class="mapt dsum" style="margin:0">✔ 계약 전환됨 → 고객 <a href="#" id="lGo"><b>${esc(c0.name)}</b></a></p>`:""}
    ${m.cs.length||m.ls.length?`<p class="warnbox" style="margin:0">${m.cs.length?`업장명·주소·연락처 중 2가지 이상 같은 <b>등록 고객</b>: ${m.cs.slice(0,3).map(c=>esc(c.name)).join(", ")}${m.cs.length>3?" 외":""}<br>`:""}${m.ls.length?`같은 연락처의 <b>이전 상담</b> ${m.ls.length}건: ${m.ls.slice(0,3).map(x=>esc((x.recv_date||"")+" "+x.biz_name+(x.status?" ("+x.status+")":""))).join(", ")}`:""}</p>`:""}
    <h3 class="ksec">접수정보</h3>
-   <div class="g3">${l.customer_id?`<label class="f">상태<input value="${esc(leadSt(l))}" readonly title="연결 고객의 계약에서 자동으로 정해집니다"></label>`:sel("status","상태",[["","(미배정·방문전)"],...LSTAT.map(s=>[s,s])],LST_OLD[l.status]||l.status||"",ro)}${inp("recv_date","접수일자",l.recv_date,"date",ro)}${inp("item","품목",l.item,"text",ro,'list="lItem"')}${l.customer_id?`<label class="f">판매구분<input value="${esc(leadSaleType(l))}" readonly title="연결 고객의 계약 구분"></label>`:sel("sale_type","판매구분",[["",""],...CTYPES.map(x=>[x,x])],l.sale_type||"",ro)}</div>
-   <div class="g3">${inp("source","유입경로",l.source,"text",ro,'list="lSrc" placeholder="중앙회·인바운드·홍보관"')}${inp("receiver","접수자·선행자",l.receiver,"text",ro,'list="stList2"')}${inp("org","소속 (지회/업체)",l.org,"text",ro)}</div>
-   <div class="g3">${inp("branch","지부",l.branch,"text",ro)}${inp("contact_name","담당자/직급",l.contact_name,"text",ro)}${inp("contact_phone","연락처 (담당자)",l.contact_phone,"text",ro)}</div>
+   <!-- 목록 칸 순서와 같게: 진행상태·접수일자·접수자 / 품목·판매구분·유입경로 / 지회·지부·담당자 / 연락처 -->
+   <div class="g3">${l.customer_id?`<label class="f">진행상태<input value="${esc(leadSt(l))}" readonly title="연결 고객의 계약에서 자동으로 정해집니다"></label>`:sel("status","진행상태",[["","(미배정·방문전)"],...LSTAT.map(s=>[s,s])],LST_OLD[l.status]||l.status||"",ro)}${inp("recv_date","접수일자",l.recv_date,"date",ro)}${inp("receiver","접수자",l.receiver,"text",ro,'list="stList2"')}</div>
+   <div class="g3">${inp("item","품목",l.item,"text",ro,'list="lItem"')}${l.customer_id?`<label class="f">판매구분<input value="${esc(leadSaleType(l))}" readonly title="연결 고객의 계약 구분"></label>`:sel("sale_type","판매구분",[["",""],...CTYPES.map(x=>[x,x])],l.sale_type||"",ro)}${inp("source","유입경로",l.source,"text",ro,'list="lSrc" placeholder="중앙회·인바운드·홍보관"')}</div>
+   <div class="g3">${inp("org","지회",l.org,"text",ro)}${inp("branch","지부",l.branch,"text",ro)}${inp("contact_name","담당자",l.contact_name,"text",ro,'placeholder="이름·직급"')}</div>
+   <div class="g3">${inp("contact_phone","연락처 (담당자)",l.contact_phone,"text",ro)}</div>
    <h3 class="ksec">고객정보</h3>
    <div class="g3">${inp("biz_name","업장명",l.biz_name,"text",ro)}${inp("ceo","대표자",l.ceo,"text",ro)}${inp("phone","업장 연락처",l.phone,"text",ro)}</div>
-   <div class="g3"><div style="grid-column:span 2">${inp("address","주소",l.address,"text",ro)}</div>${inp("open_info","운영여부 (오픈일자)",l.open_info,"text",ro,'placeholder="운영중 / 3월 중 개업"')}</div>
+   ${inp("address","주소",l.address,"text",ro)}
    <label class="f">참고사항<textarea name="note" ${ro?"readonly":""}>${esc(l.note)}</textarea></label>
    <h3 class="ksec">상담일정</h3>
    <div class="lvrow">${isOffice()?inp("sales_name","영업담당",staffName(l.sales)||l.sales_name,"text",ro,'list="stList2" placeholder="이름 입력 또는 선택"'):inp("_s","영업담당",staffName(l.sales)||l.sales_name,"text",true)}<input type="hidden" name="progress" value="${esc(l.progress||"")}"><input type="hidden" name="feedback_date" value="${esc(l.feedback_date||"")}">${inp("next_date","다음 연락일",l.next_date||"","date",ro)}
@@ -3092,7 +3094,7 @@ function leadDlg(l,pre){const isNew=!l;l=l||Object.assign({status:"",recv_date:t
 }
 async function leadSave(l,isNew,cons){const f=fdata("lf");const s=k=>(f.get(k)||"").trim();
   const p={status:f.get("status")||"",recv_date:f.get("recv_date")||null,item:s("item"),source:s("source"),receiver:s("receiver"),org:s("org"),branch:s("branch"),contact_name:s("contact_name"),contact_phone:fmtPhone(s("contact_phone")),
-    open_info:s("open_info"),...(l.customer_id?{}:{sale_type:s("sale_type")}),ceo:s("ceo"),biz_name:s("biz_name"),address:s("address"),phone:fmtPhone(s("phone")),note:f.get("note")||"",progress:s("progress"),feedback_date:f.get("feedback_date")||null,next_date:f.get("next_date")||null,
+    ...(l.customer_id?{}:{sale_type:s("sale_type")}),ceo:s("ceo"),biz_name:s("biz_name"),address:s("address"),phone:fmtPhone(s("phone")),note:f.get("note")||"",progress:s("progress"),feedback_date:f.get("feedback_date")||null,next_date:f.get("next_date")||null,
     consults:cons.slice().sort((a,b)=>String(a.d||"").localeCompare(String(b.d||"")))};
   if(isOffice()){const w=whoIs(s("sales_name"));p.sales=w.id;p.sales_name=w.name}else if(isNew){p.sales=me.id;p.sales_name=me.name||""}
   if(isNew&&l.customer_id)p.customer_id=l.customer_id;
