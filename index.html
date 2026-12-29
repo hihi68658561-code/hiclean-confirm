@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261229014610">
+<meta name="hc-build" content="20261229014902">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -414,8 +414,8 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 20px 0}
 .kl-s{display:none}
 /* DB관리 하위탭 칩 (미수채권 단계 칩 모양): 5칸×2줄, 같은 크기 */
-.lchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
-.lchips .lch{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 4px;margin:0;width:100%;box-sizing:border-box;cursor:pointer;white-space:nowrap;align-content:center}.lchips .lchs{flex:1 0 100%;text-align:right;line-height:1.1;margin-top:2px}
+.lchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px;width:0;min-width:100%}
+/* 상태·건수는 모든 칩에서 같은 가운데 줄, 30일+·미수금은 칩 오른쪽 아래에 따로 */.lchips .lch{position:relative;display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0;width:100%;min-height:44px;box-sizing:border-box;cursor:pointer;white-space:nowrap}.lchips .lchs{position:absolute;right:9px;bottom:2px;line-height:1}
 .lchips .lch .lchn{font-size:12.5px;line-height:1.2}.lchips .lold{border:0;background:none;padding:0;font-size:10.5px;color:var(--mut,#667085);cursor:pointer;text-decoration:underline}.lchips .lold.on{color:#c92a2a;font-weight:700}
 .lchips .lunp{font-size:10.5px;color:#8a5a00}.lchips .lch.ldue{background:#FCEBEB;border-color:#F09595}.lchips .tag.lst-all{color:#444;border-color:#888}.lchips .tag.lst-due{background:#fff;color:#c92a2a;border-color:#c92a2a}
 .lsalnav{flex-wrap:wrap}@media (max-width:760px){.lchips{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.lsw .lkpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}.lchips .lch{padding:4px 6px}.lchips .tag.lst{width:auto;min-width:5.2em;padding:1px 6px;font-size:11px}.lsalnav{width:100%}}
