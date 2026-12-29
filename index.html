@@ -606,6 +606,17 @@ header.top #nav{order:4;flex:0 0 auto;width:calc(100% + 2*max(16px,env(safe-area
 .tag.ct-무료체험,.tag.ct-무상임대,.tag.ct-경품,.tag.ct-무상증정{background:#fff;color:#7e22ce;border-color:#9933FF}.tag.ct-철거{background:#fff;color:#b45309;border-color:#d97706}
 .badge.install{background:#00CC66;color:#1b1b1b;border-color:#00CC66}.badge.as{background:#9933FF;color:#fff;border-color:#9933FF}.badge.addon{background:#FFC000;color:#1b1b1b;border-color:#FFC000}.badge.remove{background:#FF0000;color:#1b1b1b;border-color:#FF0000}.badge.move{background:#FFFF00;color:#c00000;border-color:#e6d800}
 .wt td.k-install,.sumt .k-install{background:#00CC66;color:#1b1b1b}.wt td.k-as,.sumt .k-as{background:#9933FF;color:#fff}.wt td.k-addon,.sumt .k-addon{background:#FFC000;color:#1b1b1b}.wt td.k-remove,.sumt .k-remove{background:#FF0000;color:#1b1b1b}.wt td.k-move,.sumt .k-move{background:#FFFF00;color:#c00000}
+/* 통합관리 일정관리 */
+.hcschw{margin:-4px -4px 0}.hcschw iframe{width:100%;border:0;display:block;background:#fff;border-radius:8px}
+.hcov{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:1000;display:flex;align-items:flex-start;justify-content:center;padding:40px 10px;overflow:auto}
+.hcbox{background:#fff;border-radius:12px;padding:16px 18px;width:min(620px,100%);box-shadow:0 10px 30px rgba(0,0,0,.2);display:grid;gap:10px}
+.hcbox h3{margin:0}.hcbox h3 small{font-weight:400;color:#888;font-size:12px;margin-left:6px}
+.hcg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hcg label{display:grid;gap:3px;font-size:12.5px;color:#666}
+.hcg input,.hcg select{font:inherit;font-size:14px;padding:7px 8px;border:1px solid #ddd;border-radius:6px;min-width:0}
+@media(max-width:560px){.hcg{grid-template-columns:minmax(0,1fr)}}
+.hcpv{margin:0;padding:8px 10px;background:#F2F6FB;border-radius:6px;font-size:14px}.hcbtns{display:flex;justify-content:flex-end;gap:8px}
+.hcplans{display:grid;gap:4px}.hcpi{font-size:13px;padding:4px 0;border-top:1px dashed #ddd}.hcpi.done{opacity:.6}.hcpi .m-t{margin-right:6px}
+.hcpb{margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -939,7 +950,7 @@ function restoreScroll(s){if(!s||s.v!==ui.view)return;const els=[...document.que
   document.querySelectorAll(".hbar").forEach(b=>{const box=b.previousElementSibling;if(box)b.scrollLeft=box.scrollLeft})}
 function render(){/* DB관리에 새로 들어오면 첫 화면은 미배정 건 (PC: 미배정 탭, 모바일: 미배정 카드) */if(ui.view==="leads"&&ui._lastV!=="leads"&&ui._lastV!=="leadana"){ui.lrow="u";ui.lsal="";ui.lkpi="";ui.lsrc="";ui.lreg=null;ui.mlk="unasg";ui.mls=""}ui._lastV=ui.view;
   if(ui._fresh){ui._fresh=false;render0();window.scrollTo(0,0);return}const _sv=snapScroll();try{render0()}finally{restoreScroll(_sv)}}
-const NAVI={deposit:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v6M18 9v6"/>',home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',cust:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',leads:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+const NAVI={hcsch:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/>',deposit:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v6M18 9v6"/>',home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',cust:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',leads:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
 work:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 15l2 2 4-4"/>',ctrm:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',allm:'<path d="M4 6h16M4 12h16M4 18h16"/>',asm:'<path d="M14 7l3-3 3 3-3 3"/><path d="M17 7L7 17"/><circle cx="6" cy="18" r="2.5"/>',
 recv:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16" cy="15" r="1.5"/>',sched:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',sink:'<path d="M3 11h18v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M12 11V6a2 2 0 0 1 4 0"/>',
 stock:'<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',sms:'<path d="M4 5h16v11H8l-4 4z"/>',notice:'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 0 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.5 14H3a2 2 0 0 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9.7 4V3a2 2 0 0 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 0 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.3z"/>'};
@@ -979,6 +990,7 @@ function mobChrome(tabs,NS){
 function mobRender(tabs,NS){
   if(ui.view==="home"){mobHome();return true}
   if(ui.view==="cust"&&!ui.mfull){const c=ui.mdet&&ui.sel&&custById(ui.sel);if(c)mobDetail(c);else mobCust();return true}
+  if(ui.view==="hcsch"){renderHcSchView();return true}
   if(ui.view==="sched"){mobSched();return true}
   if(ui.view==="mmore"){mobMore(tabs,NS);return true}
   if(ui.view==="work"){mobWork();return true}
@@ -1462,9 +1474,9 @@ function render0(){
   ui.dirty=false;
   if(me.role==="sales"&&((ui.view==="work"&&!meHas("tech"))||ui.view==="asm"))ui.view="home";
   if((ui.view==="ctrm"||ui.view==="allm")&&ctrLite())ui.view="home";
-  const tabs=[["home","홈"],["cust","고객조회"]];if(me.role!=="tech")tabs.push(["leads","DB관리"]);if(me.role!=="sales"||meHas("tech"))tabs.push(["work","당월 설치·A/S 전체리스트"]);if(me.role!=="tech")tabs.push(...(ctrLite()?[]:[["ctrm","당월리스트"],["allm","전체리스트"]]),...(me.role==="sales"?[]:[["asm","A/S관리"]]),["recv","미수·채권관리"]);if(isOffice())tabs.push(["deposit","입금확인"]);tabs.push(["sched","담당자별 일정표"]);if(me.role!=="tech")tabs.push(["sink","싱크대발주"]);if(isOffice())tabs.push(["stock","재고관리"]);if(me.role!=="tech")tabs.push(["sms","문자"]);tabs.push(["notice","공지사항"]);if(isAdmin())tabs.push(["settings","설정"]);
+  const tabs=[["home","홈"],...(hcSchOk()?[["hcsch","일정관리"]]:[]),["cust","고객조회"]];if(me.role!=="tech")tabs.push(["leads","DB관리"]);if(me.role!=="sales"||meHas("tech"))tabs.push(["work","당월 설치·A/S 전체리스트"]);if(me.role!=="tech")tabs.push(...(ctrLite()?[]:[["ctrm","당월리스트"],["allm","전체리스트"]]),...(me.role==="sales"?[]:[["asm","A/S관리"]]),["recv","미수·채권관리"]);if(isOffice())tabs.push(["deposit","입금확인"]);tabs.push(["sched","담당자별 일정표"]);if(me.role!=="tech")tabs.push(["sink","싱크대발주"]);if(isOffice())tabs.push(["stock","재고관리"]);if(me.role!=="tech")tabs.push(["sms","문자"]);tabs.push(["notice","공지사항"]);if(isAdmin())tabs.push(["settings","설정"]);
   /* 직원별 권한으로 끈 메뉴 빼기 */for(let i=tabs.length-1;i>=0;i--)if(!canView(tabs[i][0]))tabs.splice(i,1);if(!canView(ui.view))ui.view="home";
-  const NS={home:"홈",cust:"고객조회",leads:"DB관리",work:"당월<br>설치·A/S",ctrm:"당월리스트",allm:"전체리스트",asm:"A/S관리",recv:"미수채권",asana:"A/S 분석",leadana:"DB 분석",deposit:"입금확인",sched:"일정표",sink:"싱크대발주",stock:"재고관리",sms:"문자",notice:"공지사항",settings:"설정"};
+  const NS={home:"홈",hcsch:"일정관리",cust:"고객조회",leads:"DB관리",work:"당월<br>설치·A/S",ctrm:"당월리스트",allm:"전체리스트",asm:"A/S관리",recv:"미수채권",asana:"A/S 분석",leadana:"DB 분석",deposit:"입금확인",sched:"일정표",sink:"싱크대발주",stock:"재고관리",sms:"문자",notice:"공지사항",settings:"설정"};
   /* 모바일 버전 */
   const mob=isMob();document.body.classList.toggle("mob",mob);if(!mob){["mtop","mtab"].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()})}
   {const mb=document.getElementById("bMobV");if(mb){mb.hidden=mob||window.innerWidth>=760;mb.querySelector("[data-ver]").onclick=()=>setVer("mobile")}}
@@ -1478,7 +1490,7 @@ function render0(){
   if(ui.view==="install"||ui.view==="as")ui.view="work";
   if(ui.view==="schedpc"){if(mob){if(ui.schFull){renderSchedView();addXlsBtn();return}mobSched();return}ui.view="sched"}
   if(mob&&ui.view==="cust"&&ui.mfull){renderCustView();const bb=document.getElementById("mBackB");if(bb)bb.onclick=()=>{ui.mfull=false;ui._fresh=true;render()};return}
-  if(ui.view==="home")renderHomeView();else if(ui.view==="cust")renderCustView();else if(ui.view==="work")renderWorkView();else if(ui.view==="ctrm")renderCtrView();else if(ui.view==="asm")renderAsView();else if(ui.view==="asana")renderAsAnaView();else if(ui.view==="leadana")renderLeadAnaView();else if(ui.view==="leads")renderLeadView();else if(ui.view==="recv")renderRecvView();else if(ui.view==="deposit"&&isOffice())renderDepositView();else if(ui.view==="allm")renderAllView();else if(ui.view==="sched")renderSchedView();else if(ui.view==="sms")renderSmsView();else if(ui.view==="notice")renderNoticeView();else if(ui.view==="sink")renderSinkView();else if(ui.view==="stock")renderStockView();else if(ui.view==="staff"){ui.view="settings";ui.settab="perm";render()}else if(ui.view==="delete")renderDeleteView();else{/* 설정은 관리자만 · 그 밖의 알 수 없는 화면은 홈으로 */if(!isAdmin()||ui.view!=="settings"){ui.view="home";ui._fresh=true;render();return}if(ui.settab==="etc")renderSettings();else renderStaffView()}
+  if(ui.view==="hcsch")renderHcSchView();else if(ui.view==="home")renderHomeView();else if(ui.view==="cust")renderCustView();else if(ui.view==="work")renderWorkView();else if(ui.view==="ctrm")renderCtrView();else if(ui.view==="asm")renderAsView();else if(ui.view==="asana")renderAsAnaView();else if(ui.view==="leadana")renderLeadAnaView();else if(ui.view==="leads")renderLeadView();else if(ui.view==="recv")renderRecvView();else if(ui.view==="deposit"&&isOffice())renderDepositView();else if(ui.view==="allm")renderAllView();else if(ui.view==="sched")renderSchedView();else if(ui.view==="sms")renderSmsView();else if(ui.view==="notice")renderNoticeView();else if(ui.view==="sink")renderSinkView();else if(ui.view==="stock")renderStockView();else if(ui.view==="staff"){ui.view="settings";ui.settab="perm";render()}else if(ui.view==="delete")renderDeleteView();else{/* 설정은 관리자만 · 그 밖의 알 수 없는 화면은 홈으로 */if(!isAdmin()||ui.view!=="settings"){ui.view="home";ui._fresh=true;render();return}if(ui.settab==="etc")renderSettings();else renderStaffView()}
   addXlsBtn();
 }
 
@@ -3043,6 +3055,67 @@ function leadMatches(l){const ps=[dg(l.phone),dg(l.contact_phone)].filter(p=>p.l
   const addrEq=c=>{const ca=an(c.address);if(!la||!ca)return false;if(la===ca)return true;const [x,y]=la.length<ca.length?[la,ca]:[ca,la];return x.length>=8&&y.startsWith(x)};
   const cs=customers.filter(c=>{const n=!!(l.biz_name&&nk(c.name)===nk(l.biz_name));const ph=ps.some(p=>dg(c.phone)===p||dg(c.phone2)===p);return (n?1:0)+(ph?1:0)+(addrEq(c)?1:0)>=2});
   return{ls,cs}}
+/* ================= 통합관리 일정관리 (하이클린 통합관리 앱과 같은 화면·같은 자료) =================
+   - [일정관리] 탭: 통합관리 일정관리를 그대로 끼워 씀(권한·자료는 통합관리 기준)
+   - DB관리 상담 창 [일정추가]: 「담당자 시간 [지역] 업체명 · 업무내용」으로 통합관리 월간 업무계획에 등록
+   - 일정의 [DB 보기] → 이 앱에서 그 업체 상담 창만 띄움 */
+const HC_ADMIN="https://hiclean-admin.netlify.app";
+function hcSchOk(){return !!me&&(me.role!=="tech"||meHas("sales")||meHas("office"))}
+function renderHcSchView(){
+  view().innerHTML=`<div class="hcschw"><iframe id="hcSchF" title="일정관리" src="${HC_ADMIN}/?embed=SCH" allow="microphone; clipboard-write"></iframe></div>`;
+  const fit=()=>{const f=document.getElementById("hcSchF");if(!f)return;const t=f.getBoundingClientRect().top;f.style.height=Math.max(420,innerHeight-t-(document.body.classList.contains("mob")?70:8))+"px"};
+  fit();setTimeout(fit,300);if(!ui._hcFit){ui._hcFit=true;addEventListener("resize",()=>{if(ui.view==="hcsch")fit()})}}
+/* 화면 없는 연결 창(통합관리 bridge.html)으로 일정 넣기·목록 받기 */
+let hcBr=null,hcBrReady=null,hcRid=0;const hcWait={};
+function hcBridge(){if(hcBrReady)return hcBrReady;
+  hcBrReady=new Promise((ok,no)=>{const f=document.createElement("iframe");f.src=HC_ADMIN+"/bridge.html";f.style.display="none";f.title="통합관리 연결";
+    const to=setTimeout(()=>{hcBrReady=null;f.remove();no(new Error("통합관리에 연결하지 못했습니다"))},15000);
+    hcBr={f,ready:()=>{clearTimeout(to);ok(f)}};document.body.appendChild(f)});return hcBrReady}
+addEventListener("message",e=>{if(e.origin!==HC_ADMIN||!e.data)return;const d=e.data;
+  if(d.t==="hc-bridge-ready"&&hcBr)hcBr.ready();
+  else if(d.t==="hc-open-lead")hcOpenLead(d.id);
+  else if(d.rid&&hcWait[d.rid]){hcWait[d.rid](d);delete hcWait[d.rid]}});
+async function hcCall(t,body){const f=await hcBridge();const rid="r"+(++hcRid)+"-"+Date.now();
+  return new Promise((ok)=>{hcWait[rid]=ok;setTimeout(()=>{if(hcWait[rid]){delete hcWait[rid];ok({ok:false,msg:"통합관리 응답이 없습니다"})}},15000);f.contentWindow.postMessage({t,rid,...body},HC_ADMIN)})}
+/* 주소 → [지역] (경북 구미시 … → 구미, 서울특별시 강남구 → 서울) */
+function hcRegion(a){a=String(a||"").trim();if(!a)return"";const w=a.split(/\s+/);
+  const big=(w[0]||"").match(/^(서울|부산|대구|인천|광주|대전|울산|세종)/);if(big)return big[1];
+  for(const t of w.slice(0,3)){const m=t.match(/^([가-힣]{1,6})(시|군)$/);if(m)return m[1]}return""}
+const HC_WORK=["상담방문","견적","계약","설치협의","수금","AS"];
+async function hcPlanDlg(l){
+  const ov=document.createElement("div");ov.className="hcov";
+  ov.innerHTML=`<div class="hcbox"><h3>일정추가 <small>통합관리 일정관리에 등록</small></h3><p class="mapt" id="hcMsg">통합관리에 연결하는 중…</p></div>`;
+  document.body.appendChild(ov);ov.onclick=e=>{if(e.target===ov)ov.remove()};
+  let r;try{r=await hcCall("hc-ping",{})}catch(e){r={ok:false,msg:e.message}}
+  const box=ov.querySelector(".hcbox");
+  if(!r.ok){box.innerHTML=`<h3>일정추가</h3><p class="warnbox">${esc(r.msg||"연결하지 못했습니다")}</p>${r.need==="login"?`<p class="mapt">왼쪽 메뉴 <b>[일정관리]</b>를 열어 「구글 계정으로 연결」을 한 번 해 주세요. 그다음 다시 누르면 됩니다.</p>`:""}<div class="hcbtns">${r.need==="login"?`<button type="button" class="btn pri" id="hcGo">일정관리 열기</button>`:""}<button type="button" class="btn" id="hcX">닫기</button></div>`;
+    box.querySelector("#hcX").onclick=()=>ov.remove();const g=box.querySelector("#hcGo");if(g)g.onclick=()=>{ov.remove();try{document.getElementById("dlg").close()}catch(_){}ui.view="hcsch";render()};hcBrReady=null;return}
+  if(!r.write){box.innerHTML=`<h3>일정추가</h3><p class="warnbox">통합관리 일정관리에 쓰기 권한이 없습니다. 마스터께 권한을 요청해 주세요.</p><div class="hcbtns"><button type="button" class="btn" id="hcX">닫기</button></div>`;box.querySelector("#hcX").onclick=()=>ov.remove();return}
+  const who=staffName(l.sales)||l.sales_name||"";const def=(r.staff||[]).includes(who)?who:r.name;
+  box.innerHTML=`<h3>일정추가 <small>통합관리 일정관리에 등록</small></h3>
+   <div class="hcg"><label>담당자<select id="hcN">${(r.staff||[r.name]).map(n=>`<option ${n===def?"selected":""}>${esc(n)}</option>`).join("")}</select></label>
+   <label>날짜<input id="hcD" type="date" value="${today()}"></label><label>시간<input id="hcT" placeholder="예: 14:00, 오전"></label></div>
+   <div class="hcg"><label>지역<input id="hcR" value="${esc(hcRegion(l.address))}" placeholder="예: 구미"></label><label>업체명<input id="hcB" value="${esc(l.biz_name||l.contact_name||"")}"></label>
+   <label>업무내용<input id="hcW" value="상담방문" list="hcWL"><datalist id="hcWL">${HC_WORK.map(x=>`<option value="${x}">`).join("")}</datalist></label></div>
+   <p class="hcpv" id="hcPv"></p><p class="mapt" style="margin:0">일정표에는 전화번호·상세주소가 들어가지 않고, [DB 보기]로 이 상담 창을 열 수 있습니다.</p>
+   <div class="hcbtns"><button type="button" class="btn" id="hcX">취소</button><button type="button" class="btn pri" id="hcOk">등록</button></div>`;
+  const $$=id=>box.querySelector("#"+id);
+  const text=()=>`${$$("hcR").value.trim()?"["+$$("hcR").value.trim()+"] ":""}${$$("hcB").value.trim()}${$$("hcW").value.trim()?" · "+$$("hcW").value.trim():""}`;
+  const pv=()=>{$$("hcPv").innerHTML=`<b>${esc($$("hcN").value)}</b> ${esc($$("hcT").value.trim())} ${esc(text())}`};
+  box.querySelectorAll("input,select").forEach(x=>x.oninput=x.onchange=pv);pv();
+  $$("hcX").onclick=()=>ov.remove();
+  $$("hcOk").onclick=async()=>{const b=$$("hcOk");if(!$$("hcD").value)return toast("날짜를 골라 주세요");if(!$$("hcB").value.trim())return toast("업체명을 써 주세요");b.disabled=true;
+    const res=await hcCall("hc-add-plan",{plan:{date:$$("hcD").value,time:$$("hcT").value.trim(),name:$$("hcN").value,text:text(),lead:{id:l.id,label:l.biz_name||""}}});
+    b.disabled=false;if(!res.ok)return toast(res.msg||"등록하지 못했습니다");ov.remove();toast("일정관리에 등록했습니다");hcPlanList(l)}}
+/* 상담 창 안: 이 업체로 등록한 통합관리 일정 */
+async function hcPlanList(l){const el=document.getElementById("hcPlans");if(!el||!hcSchOk())return;
+  let r;try{r=await hcCall("hc-list-plans",{lead:l.id})}catch(_){return}if(!r.ok||!document.getElementById("hcPlans"))return;
+  const vs=(r.list||[]).sort((a,b)=>String(b.date).localeCompare(String(a.date)));if(!vs.length){el.innerHTML="";return}
+  el.innerHTML=`<b style="font-size:14px">일정관리 일정 <span class="mapt">${vs.length}건</span></b>`+vs.map(p=>`<div class="hcpi${p.status==="완료"?" done":""}"><span class="m-t">${esc(ymd2(p.date))} ${esc(p.time||"")}</span><b>${esc(p.name)}</b> ${esc(p.text)}${p.status==="완료"?' <span class="badge">완료</span>':""}</div>`).join("")}
+/* [DB 보기] 또는 ?lead= 주소로 열 때: 그 업체 상담 창만 */
+async function hcOpenLead(id){if(!id)return;let l=(typeof leads!=="undefined"&&leads.find(x=>x.id===id))||null;
+  if(!l){const {data,error}=await sb.from("leads").select("*").eq("id",id).maybeSingle();if(error||!data)return toast("이 DB를 찾을 수 없거나 볼 권한이 없습니다");l=data}
+  leadDlg(l)}
 function leadDlg(l,pre){const isNew=!l;l=l||Object.assign({status:"",recv_date:today(),item:"초음파",source:"",receiver:"",org:"",branch:"",contact_name:"",contact_phone:"",open_info:"",ceo:"",biz_name:"",address:"",phone:"",note:"",sales:me.role==="sales"?me.id:null,sales_name:me.role==="sales"?(me.name||""):"",progress:"",feedback_date:null,next_date:null,consults:[]},pre||{});
   const can=isNew||isOffice()||l.sales===me.id||l.created_by===me.id;const ro=!can;
   let cons=leadCons(l).map(x=>Object.assign({},x));
@@ -3063,10 +3136,11 @@ function leadDlg(l,pre){const isNew=!l;l=l||Object.assign({status:"",recv_date:t
    <label class="f">참고사항<textarea name="note" ${ro?"readonly":""}>${esc(l.note)}</textarea></label>
    <h3 class="ksec">상담일정</h3>
    <div class="lvrow">${isOffice()?inp("sales_name","영업담당",staffName(l.sales)||l.sales_name,"text",ro,'list="stList2" placeholder="이름 입력 또는 선택"'):inp("_s","영업담당",staffName(l.sales)||l.sales_name,"text",true)}<input type="hidden" name="progress" value="${esc(l.progress||"")}"><input type="hidden" name="feedback_date" value="${esc(l.feedback_date||"")}">${inp("next_date","다음 연락일",l.next_date||"","date",ro)}
-     ${ui.noSev?"":`<div class="lvbtn">${isNew?`<span class="mapt">상담을 저장한 뒤 방문일정을 잡을 수 있습니다</span>`:`<button type="button" class="btn pri" id="lvAdd">방문일정</button>`}</div>`}</div>
+     ${isNew?"":`<div class="lvbtn hcpb"><button type="button" class="btn pri" id="hcPlanAdd" title="통합관리 일정관리(월간 업무계획)에 등록">일정추가</button></div>`}${ui.noSev?"":`<div class="lvbtn">${isNew?`<span class="mapt">상담을 저장한 뒤 방문일정을 잡을 수 있습니다</span>`:`<button type="button" class="btn pri" id="lvAdd">방문일정</button>`}</div>`}</div>
    ${ui.noSev?"":(()=>{const vs=isNew?[]:sevs.filter(e=>e.lead_id===l.id).sort((a,b)=>String(b.day).localeCompare(String(a.day))||sevSort(a,b));
      return `<div class="lvis"><div style="display:flex;align-items:center;gap:8px;margin:2px 0 6px"><b style="font-size:14px;white-space:nowrap;flex:none">일정이력</b><span class="mapt">${vs.length?vs.length+"건 · 누르면 일정 창이 열립니다":"영업팀 일정표에 잡힌 이 업장의 방문일정이 여기에 나옵니다"}</span></div>
        ${vs.map(e=>`<button type="button" class="m-it lvit" data-lv="${e.id}"><span class="m-t">${esc(ymd2(e.day))} ${esc(e.time_text||"")}</span><span class="badge kbadge sevk-${["방문","결제"].includes(e.kind)?e.kind:"기타"}">${esc(e.kind)}</span><b class="m-n" style="font-weight:500">${esc(staffName(e.user_id)||"")}${e.memo?` <small class="mapt">${esc(e.memo)}</small>`:""}</b>${e.result?`<span class="${e.result==="취소"||e.result==="보류"?"m-hold":"m-ok"}">${esc(e.result)}</span>`:""}</button>`).join("")}</div>`})()}
+   ${isNew?"":`<div id="hcPlans" class="hcplans"></div>`}
    <h3 class="ksec">상담 이력</h3>
    <div id="lCons"></div>
    ${ro?"":`<div class="payadd lcadd"><input id="lcD" type="date" value="${today()}" aria-label="상담일자"><textarea id="lcT" rows="3" placeholder="상담 내용 (예: 사장님께 상담 후 오더, 기물 측정 요청)" aria-label="상담 내용" style="padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);font:inherit;resize:vertical;min-width:0"></textarea><button type="button" class="btn pri" id="lcAdd">상담 추가</button></div>
@@ -3088,6 +3162,7 @@ function leadDlg(l,pre){const isNew=!l;l=l||Object.assign({status:"",recv_date:t
     document.getElementById("lcT").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.stopPropagation();go()}})}
   const lg=document.getElementById("lGo");if(lg)lg.onclick=e=>{e.preventDefault();goCust(c0)};
   /* 방문일정: 영업 일정 창을 띄우고, 닫으면 이 상담 창으로 돌아옴 */
+  if(!isNew){const hb=document.getElementById("hcPlanAdd");if(hb)hb.onclick=()=>hcPlanDlg(l);hcPlanList(l)}
   if(!isNew){const back=()=>{const l2=leads.find(x=>x.id===l.id)||l;leadDlg(l2)};
     const la=document.getElementById("lvAdd");if(la)la.onclick=()=>sevDlg(null,{lead_id:l.id,biz_name:l.biz_name||l.contact_name||"",address:l.address||"",customer_id:l.customer_id||null,user_id:(isOffice()&&l.sales)||me.id,day:today(),kind:"방문"},back);
     document.querySelectorAll("#dlgB [data-lv]").forEach(b=>b.onclick=()=>{const e=sevs.find(x=>x.id===b.dataset.lv);if(e)sevDlg(e,null,back)})}
@@ -6032,6 +6107,7 @@ function ntInit(){if(ui._ntInit)return;ui._ntInit=true;const bb=document.getElem
   ntCount();setInterval(()=>{if(document.visibilityState==="visible")ntCount()},60000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")ntCount()});
   if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};if(d.hcPush){ntCount();if(document.getElementById("ntList"))ntDraw()}if(d.hcOpen){try{const id=new URL(d.hcOpen).searchParams.get("n");if(id)ntOpenId(id)}catch(_){}}});
   /* 알림을 눌러 앱이 새로 열린 경우 (?n=알림id) */
+  try{const u=new URL(location.href);const lid=u.searchParams.get("lead");if(lid){u.searchParams.delete("lead");history.replaceState(null,"",u.pathname+u.search+u.hash);setTimeout(()=>hcOpenLead(lid),500)}}catch(_){}
   try{const u=new URL(location.href);const id=u.searchParams.get("n");if(id){u.searchParams.delete("n");history.replaceState(null,"",u.pathname+u.search+u.hash);setTimeout(()=>ntOpenId(id),300)}}catch(_){}
   /* 이미 켜 둔 기기는 등록 정보를 최신으로 (다른 계정으로 바꿔 로그인한 경우 포함) */
   (async()=>{if(await ntPushState()==="on"&&Notification.permission==="granted"){try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub){const {error}=await ntSaveSub(sub);if(error){await sub.unsubscribe()}}}catch(_){}}})()}
