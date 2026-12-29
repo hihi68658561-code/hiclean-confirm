@@ -609,14 +609,14 @@ header.top #nav{order:4;flex:0 0 auto;width:calc(100% + 2*max(16px,env(safe-area
 .wt td.k-install,.sumt .k-install{background:#00CC66;color:#1b1b1b}.wt td.k-as,.sumt .k-as{background:#9933FF;color:#fff}.wt td.k-addon,.sumt .k-addon{background:#FFC000;color:#1b1b1b}.wt td.k-remove,.sumt .k-remove{background:#FF0000;color:#1b1b1b}.wt td.k-move,.sumt .k-move{background:#FFFF00;color:#c00000}
 /* 통합관리 일정관리 */
 .hcschw{margin:-4px -4px 0}.hcschw iframe{width:100%;border:0;display:block;background:#fff;border-radius:8px}
-.hcov{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:1000;display:flex;align-items:flex-start;justify-content:center;padding:40px 10px;overflow:auto}
-.hcbox{background:#fff;border-radius:12px;padding:16px 18px;width:min(620px,100%);box-shadow:0 10px 30px rgba(0,0,0,.2);display:grid;gap:10px}
+.hcov{border:0;padding:0;background:transparent;max-width:min(620px,96vw);width:100%;margin:40px auto auto}.hcov::backdrop{background:rgba(0,0,0,.35)}
+.hcbox{background:#fff;border-radius:12px;padding:16px 18px;width:100%;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.2);display:grid;gap:10px}
 .hcbox h3{margin:0}.hcbox h3 small{font-weight:400;color:#888;font-size:12px;margin-left:6px}
 .hcg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hcg label{display:grid;gap:3px;font-size:12.5px;color:#666}
 .hcg input,.hcg select{font:inherit;font-size:14px;padding:7px 8px;border:1px solid #ddd;border-radius:6px;min-width:0}
 @media(max-width:560px){.hcg{grid-template-columns:minmax(0,1fr)}}
 .hcpv{margin:0;padding:8px 10px;background:#F2F6FB;border-radius:6px;font-size:14px}.hcbtns{display:flex;justify-content:flex-end;gap:8px}
-.hcplans{display:grid;gap:4px}.hcpi{font-size:13px;padding:4px 0;border-top:1px dashed #ddd}.hcpi.done{opacity:.6}.hcpi .m-t{margin-right:6px}
+.hcplans{display:grid;gap:4px}.hcpi{cursor:default}.hcpi.done{opacity:.6}
 .hcpb{margin-bottom:4px}
 </style>
 </head>
@@ -3084,9 +3084,10 @@ function hcRegion(a){a=String(a||"").trim();if(!a)return"";const w=a.split(/\s+/
   for(const t of w.slice(0,3)){const m=t.match(/^([가-힣]{1,6})(시|군)$/);if(m)return m[1]}return""}
 const HC_WORK=["상담방문","견적","계약","설치협의","수금","AS"];
 async function hcPlanDlg(l){
-  const ov=document.createElement("div");ov.className="hcov";
+  /* 상담 창(dialog) 위에 뜨도록 별도 dialog로 띄움 */
+  const ov=document.createElement("dialog");ov.className="hcov";
   ov.innerHTML=`<div class="hcbox"><h3>일정추가 <small>통합관리 일정관리에 등록</small></h3><p class="mapt" id="hcMsg">통합관리에 연결하는 중…</p></div>`;
-  document.body.appendChild(ov);ov.onclick=e=>{if(e.target===ov)ov.remove()};
+  document.body.appendChild(ov);ov.addEventListener("close",()=>ov.remove());ov.onclick=e=>{if(e.target===ov)ov.close()};ov.remove=((rm)=>function(){try{if(ov.open)HTMLDialogElement.prototype.close.call(ov)}catch(_){}rm.call(ov)})(ov.remove);ov.showModal();
   let r;try{r=await hcCall("hc-ping",{})}catch(e){r={ok:false,msg:e.message}}
   const box=ov.querySelector(".hcbox");
   if(!r.ok){box.innerHTML=`<h3>일정추가</h3><p class="warnbox">${esc(r.msg||"연결하지 못했습니다")}</p>${r.need==="login"?`<p class="mapt">왼쪽 메뉴 <b>[일정관리]</b>를 열어 「구글 계정으로 연결」을 한 번 해 주세요. 그다음 다시 누르면 됩니다.</p>`:""}<div class="hcbtns">${r.need==="login"?`<button type="button" class="btn pri" id="hcGo">일정관리 열기</button>`:""}<button type="button" class="btn" id="hcX">닫기</button></div>`;
@@ -3111,8 +3112,8 @@ async function hcPlanDlg(l){
 /* 상담 창 안: 이 업체로 등록한 통합관리 일정 */
 async function hcPlanList(l){const el=document.getElementById("hcPlans");if(!el||!hcSchOk())return;
   let r;try{r=await hcCall("hc-list-plans",{lead:l.id})}catch(_){return}if(!r.ok||!document.getElementById("hcPlans"))return;
-  const vs=(r.list||[]).sort((a,b)=>String(b.date).localeCompare(String(a.date)));if(!vs.length){el.innerHTML="";return}
-  el.innerHTML=`<b style="font-size:14px">일정관리 일정 <span class="mapt">${vs.length}건</span></b>`+vs.map(p=>`<div class="hcpi${p.status==="완료"?" done":""}"><span class="m-t">${esc(ymd2(p.date))} ${esc(p.time||"")}</span><b>${esc(p.name)}</b> ${esc(p.text)}${p.status==="완료"?' <span class="badge">완료</span>':""}</div>`).join("")}
+  const vs=(r.list||[]).sort((a,b)=>String(b.date).localeCompare(String(a.date)));const cn=document.getElementById("hcPlanCnt");if(cn&&vs.length)cn.textContent=vs.length+"건 · 통합관리 일정관리";if(!vs.length){el.innerHTML="";return}
+  el.innerHTML=vs.map(p=>`<div class="m-it lvit hcpi${p.status==="완료"?" done":""}"><span class="m-t">${esc(ymd2(p.date))} ${esc(p.time||"")}</span><b class="m-n" style="font-weight:500">${esc(p.name)} <small class="mapt">${esc(p.text)}</small></b>${p.status==="완료"?'<span class="m-ok">완료</span>':""}</div>`).join("")}
 /* [DB 보기] 또는 ?lead= 주소로 열 때: 그 업체 상담 창만 */
 async function hcOpenLead(id){if(!id)return;let l=(typeof leads!=="undefined"&&leads.find(x=>x.id===id))||null;
   if(!l){const {data,error}=await sb.from("leads").select("*").eq("id",id).maybeSingle();if(error||!data)return toast("이 DB를 찾을 수 없거나 볼 권한이 없습니다");l=data}
@@ -3137,11 +3138,10 @@ function leadDlg(l,pre){const isNew=!l;l=l||Object.assign({status:"",recv_date:t
    <label class="f">참고사항<textarea name="note" ${ro?"readonly":""}>${esc(l.note)}</textarea></label>
    <h3 class="ksec">상담일정</h3>
    <div class="lvrow">${isOffice()?inp("sales_name","영업담당",staffName(l.sales)||l.sales_name,"text",ro,'list="stList2" placeholder="이름 입력 또는 선택"'):inp("_s","영업담당",staffName(l.sales)||l.sales_name,"text",true)}<input type="hidden" name="progress" value="${esc(l.progress||"")}"><input type="hidden" name="feedback_date" value="${esc(l.feedback_date||"")}">${inp("next_date","다음 연락일",l.next_date||"","date",ro)}
-     ${isNew?"":`<div class="lvbtn hcpb"><button type="button" class="btn pri" id="hcPlanAdd" title="통합관리 일정관리(월간 업무계획)에 등록">일정추가</button></div>`}${ui.noSev?"":`<div class="lvbtn">${isNew?`<span class="mapt">상담을 저장한 뒤 방문일정을 잡을 수 있습니다</span>`:`<button type="button" class="btn pri" id="lvAdd">방문일정</button>`}</div>`}</div>
-   ${ui.noSev?"":(()=>{const vs=isNew?[]:sevs.filter(e=>e.lead_id===l.id).sort((a,b)=>String(b.day).localeCompare(String(a.day))||sevSort(a,b));
-     return `<div class="lvis"><div style="display:flex;align-items:center;gap:8px;margin:2px 0 6px"><b style="font-size:14px;white-space:nowrap;flex:none">일정이력</b><span class="mapt">${vs.length?vs.length+"건 · 누르면 일정 창이 열립니다":"영업팀 일정표에 잡힌 이 업장의 방문일정이 여기에 나옵니다"}</span></div>
+     <div class="lvbtn">${isNew?`<span class="mapt">상담을 저장한 뒤 일정을 잡을 수 있습니다</span>`:`<button type="button" class="btn pri" id="hcPlanAdd" title="통합관리 일정관리(월간 업무계획)에 등록">일정추가</button>`}</div></div>
+   ${isNew?"":(()=>{const vs=ui.noSev?[]:sevs.filter(e=>e.lead_id===l.id).sort((a,b)=>String(b.day).localeCompare(String(a.day))||sevSort(a,b));
+     return `<div class="lvis"><div style="display:flex;align-items:center;gap:8px;margin:2px 0 6px"><b style="font-size:14px;white-space:nowrap;flex:none">일정이력</b><span class="mapt" id="hcPlanCnt">[일정추가]로 일정관리에 잡은 이 업장의 일정이 여기에 나옵니다</span></div><div id="hcPlans" class="hcplans"></div>${vs.length?`<div class="mapt" style="margin:6px 0 2px">예전 영업팀 일정표 ${vs.length}건</div>`:""}
        ${vs.map(e=>`<button type="button" class="m-it lvit" data-lv="${e.id}"><span class="m-t">${esc(ymd2(e.day))} ${esc(e.time_text||"")}</span><span class="badge kbadge sevk-${["방문","결제"].includes(e.kind)?e.kind:"기타"}">${esc(e.kind)}</span><b class="m-n" style="font-weight:500">${esc(staffName(e.user_id)||"")}${e.memo?` <small class="mapt">${esc(e.memo)}</small>`:""}</b>${e.result?`<span class="${e.result==="취소"||e.result==="보류"?"m-hold":"m-ok"}">${esc(e.result)}</span>`:""}</button>`).join("")}</div>`})()}
-   ${isNew?"":`<div id="hcPlans" class="hcplans"></div>`}
    <h3 class="ksec">상담 이력</h3>
    <div id="lCons"></div>
    ${ro?"":`<div class="payadd lcadd"><input id="lcD" type="date" value="${today()}" aria-label="상담일자"><textarea id="lcT" rows="3" placeholder="상담 내용 (예: 사장님께 상담 후 오더, 기물 측정 요청)" aria-label="상담 내용" style="padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);font:inherit;resize:vertical;min-width:0"></textarea><button type="button" class="btn pri" id="lcAdd">상담 추가</button></div>
