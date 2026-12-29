@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261229015407">
+<meta name="hc-build" content="20261229015643">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -232,7 +232,8 @@ table[aria-label="내 DB 지역별"] tbody td{cursor:pointer}
 /* DB관리 위쪽: 왼쪽 = 카드 + 지역 표(카드 줄 = 지역 표 너비), 오른쪽 = 상태·영업담당 표 */
 .sumwrap.lsw{align-items:stretch}.lleft{display:flex;flex-direction:column;gap:8px;width:max-content;max-width:100%}
 .lkpis{display:grid!important;grid-template-columns:repeat(4,1fr);width:0;min-width:100%}.lkpis .kpi{min-width:0}
-.sumwrap.lsw{row-gap:8px}.lhead{flex:1 0 100%;display:grid;gap:4px}.lsumrow.lsumr{margin-top:0;align-items:stretch}.lsw>.lleft{flex:0 0 auto;width:auto!important;align-self:flex-start}.lsw .lkpis{width:auto!important;min-width:0!important;flex:none!important;grid-template-columns:repeat(4,170px)!important}.lsw .lsumr{align-self:flex-start}@media (max-width:760px){.lsw>.lleft{width:100%!important}.lsw .lkpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.sumwrap.lsw{row-gap:8px}.lhead{flex:1 0 100%;display:grid;gap:4px}.lsumrow.lsumr{margin-top:0;align-items:stretch}.lsw>.lleft{flex:0 0 auto;width:auto!important;align-self:stretch}.lsw .lkpis{width:auto!important;min-width:0!important;flex:none!important;grid-template-columns:repeat(4,170px)!important}.lsw .lsumr{align-self:stretch}.lsw .lsumr>.sumbox{display:flex}.lsw .lsumr .salt{height:100%;table-layout:fixed;width:auto}.lsw .lsumr .salt th,.lsw .lsumr .salt td{width:76px;min-width:76px;max-width:76px;box-sizing:border-box}
+/* 카드+하위탭 높이 = 영업담당 표 높이 (짧은 쪽이 늘어남) */.lsw>.lleft>.lkpis{flex:1 1 0}.lsw>.lleft>.lchips{flex:2 1 0;grid-auto-rows:1fr}.lsw .lkpis .kpi{display:flex;flex-direction:column;justify-content:center}@media (max-width:760px){.lsw>.lleft{width:100%!important}.lsw .lkpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
   .lhead>div:first-child{flex-wrap:nowrap!important;gap:5px!important}.lhead h2{white-space:nowrap;font-size:16px!important}.lhead label.chip{padding:4px 6px;font-size:12px;white-space:nowrap}.lhead .lmsel{min-width:0;flex:0 1 auto;font-size:12.5px;padding:4px 5px!important}.lhead #lAna{white-space:nowrap;padding:4px 6px;font-size:12px}
   .lkpis .kpi{padding-left:8px!important;padding-right:8px!important}.lkpis .kpi>span,.lkpis .kconv>span{white-space:nowrap;font-size:11px;letter-spacing:-.4px}.lkpis .kconv{flex-wrap:nowrap!important;column-gap:3px}.lkpis .kconv>small{font-size:9.5px;letter-spacing:-.5px;white-space:nowrap}.lkpis .kpi>b{white-space:nowrap}
   .ltb>.lcat{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:3px}.ltb>.lcat>button{padding:5px 3px;font-size:12px;white-space:nowrap;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis}.ltb>.lcnt{display:none}}.lsumr>.sumbox{display:flex}.lsumr>.sumbox>table{height:100%}.lkpis{flex:1}.lkpis .kpi{align-content:center}
