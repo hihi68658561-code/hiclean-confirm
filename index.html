@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261229040423">
+<meta name="hc-build" content="20261229084327">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2838,6 +2838,13 @@ async function undoTransfers(ids){for(const id of ids){const k=ctrById(id);if(!k
 /* 계약 창에서 바로 A/S·추가설치 접수 (이 계약의 제품으로) */
 function ctrIntake(c,k){jobDlg(null,c,"as",null,{contract_id:k.id,product:productOf(k)})}
 function transferOf(k){return contracts.find(x=>x.transfer_from===k.id)||null}
+/* 양도받은 고객에게 계약 없이 먼저 접수된 A/S·이전설치·기타 작업이 있으면 양도 계약에 연결하고 제품·규격·시리얼을 채움
+   (다른 계약이 있는 고객은 어느 제품인지 모르므로, 제품명이 비었거나 같은 작업만 연결) */
+async function trLinkJobs(to,nk){if(!to||!nk)return;const others=contracts.filter(x=>x.customer_id===to.id&&x.id!==nk.id&&x.stage!=="취소");
+  const js=jobs.filter(j=>j.customer_id===to.id&&asLike(j)&&(!j.contract_id||!ctrById(j.contract_id))&&(!others.length||!(j.product&&j.product.product)||(j.product.product===nk.product)));
+  for(const j of js){const pr=Object.assign({},j.product||{});if(!pr.product)pr.product=nk.product||"";if(!pr.size)pr.size=nk.size||"";if(!pr.serial)pr.serial=nk.serial||"";if(!pr.options&&nk.options)pr.options=nk.options;
+    const u=await sb.from("jobs").update({contract_id:nk.id,product:pr}).eq("id",j.id);if(u.error)console.warn("양도 작업 연결 실패",u.error.message)}
+  if(js.length)await reload(["jobs"],true)}
 /* 양도받은 고객의 설치일: 원래 계약의 설치일을 따라감 */
 function transInst(cid,depth=0){if(depth>5)return"";const k=custContracts(cid).find(x=>x.transfer_from);if(!k)return"";const src=ctrById(k.transfer_from);if(!src)return"";
   const ij=installOf(src);return (ij&&(ij.done_date||ij.visit_date))||transInst(src.customer_id,depth+1)}
@@ -2859,10 +2866,11 @@ function transferDlg(c,k,c2){const pool=customers.filter(x=>x.id!==c.id);
       const f=fdata("tf");const d=f.get("tdate")||today();const memo=(f.get("tmemo")||"").trim();
       if(!(await askConfirm(`${c.name} → ${to.name} 으로 양도할까요?`)))return true;
       const row={customer_id:to.id,contract_type:"양도",stage:"완료",contract_date:d,product:k.product||"",size:k.size||"",options:k.options||"",serial:k.serial||"",wash_added:!!k.wash_added,amount:0,
-        channel:"양도",sales3:k.sales3||null,sales3_name:k.sales3_name||"",transfer_from:k.id,memo:`${c.name}${c.ceo?"("+c.ceo+")":""}에서 양도 (${d})${memo?" / "+memo:""}`};
+        channel:"양도",...(hasMonthCol()?{chk_month:"OK"}:{}),sales3:k.sales3||null,sales3_name:k.sales3_name||"",transfer_from:k.id,memo:`${c.name}${c.ceo?"("+c.ceo+")":""}에서 양도 (${d})${memo?" / "+memo:""}`};
       const r=await sb.from("contracts").insert(row).select().single();
       if(r.error)return toast(/transfer_from|contract_type/.test(r.error.message)?"양도 칸이 아직 없습니다. Supabase에서 phase1u.sql을 실행해 주세요.":"양도하지 못했습니다: "+r.error.message);
       await sb.from("contracts").update({memo:[k.memo,`→ ${to.name}에 양도 (${d})`].filter(Boolean).join("\n")}).eq("id",k.id);
+      await trLinkJobs(to,r.data);
       if("search_text" in c){const add=(x,n)=>{const s=String(x.search_text||"");return s.includes(n)?s:[s,n].filter(Boolean).join(" ")};
         await sb.from("customers").update({search_text:add(to,c.name)}).eq("id",to.id);await sb.from("customers").update({search_text:add(c,to.name)}).eq("id",c.id)}
       toast(`${to.name}에 양도했습니다`);await reload(["customers","contracts"],true);const nk2=ctrById(r.data.id);const tc=custById(to.id);if(nk2&&tc)contractDlg(tc,nk2);return true}]]);
@@ -5321,6 +5329,7 @@ function contractDlg(c,k,tpl,opts){ui.payEdit=null;
      if(!ui.noPay){Object.assign(p,{approval:(f.get("approval")||"").trim()});if(f.get("chk_cust")!==null)Object.assign(p,{chk_cust:(f.get("chk_cust")||"").trim(),chk_slip:(f.get("chk_slip")||"").trim(),chk_sales:(f.get("chk_sales")||"").trim()});if(hasMonthCol()&&f.get("chk_month")!==null)p.chk_month=(f.get("chk_month")||"").trim();
        const td_=f.get("tax_date")||"",tt_=(f.get("tax_type")||"").trim();p.tax=Object.assign({},k.tax||{},td_?{type:(k.tax||{}).type&&(k.tax||{}).date?(k.tax||{}).type:"세금계산서",date:td_}:{type:tt_,date:""})}
      if(!p.amount)p.amount=p.amt_ultra+p.amt_wash+p.amt_parts;
+     if(hasMonthCol()&&(p.contract_type||k.contract_type)==="양도")p.chk_month="OK";/* 양도는 매출이 없으니 항상 월마감 OK → 전체리스트로 */
      if(isOffice()){const raw=(f.get("sales3")||"").trim();const sp=splitS3(raw);p.sales3=sp.owner.id;p.sales3_name=[sp.owner.name,sp.coll.name].filter(Boolean).join("/")}else if(isNew){p.sales3=me.id;p.sales3_name=me.name||""}
      let res;
      if(isNew){p.customer_id=c.id;res=await sb.from("contracts").insert(p).select().single()}else res=await sb.from("contracts").update(p).eq("id",k.id).select().single();
