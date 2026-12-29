@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261229021658">
+<meta name="hc-build" content="20261229022057">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1475,9 +1475,9 @@ function render0(){
   ui.dirty=false;
   if(me.role==="sales"&&((ui.view==="work"&&!meHas("tech"))||ui.view==="asm"))ui.view="home";
   if((ui.view==="ctrm"||ui.view==="allm")&&ctrLite())ui.view="home";
-  const tabs=[["home","홈"],...(hcSchOk()?[["hcsch","일정관리"]]:[]),["cust","고객조회"]];if(me.role!=="tech")tabs.push(["leads","DB관리"]);if(me.role!=="sales"||meHas("tech"))tabs.push(["work","당월 설치·A/S 전체리스트"]);if(me.role!=="tech")tabs.push(...(ctrLite()?[]:[["ctrm","당월리스트"],["allm","전체리스트"]]),...(me.role==="sales"?[]:[["asm","A/S관리"]]),["recv","미수·채권관리"]);if(isOffice())tabs.push(["deposit","입금확인"]);tabs.push(["sched","담당자별 일정표"]);if(me.role!=="tech")tabs.push(["sink","싱크대발주"]);if(isOffice())tabs.push(["stock","재고관리"]);if(me.role!=="tech")tabs.push(["sms","문자"]);tabs.push(["notice","공지사항"]);if(isAdmin())tabs.push(["settings","설정"]);
+  const tabs=[["home","홈"],...(hcSchOk()?[["hcsch","일정관리"]]:[]),["cust","고객조회"]];if(me.role!=="tech")tabs.push(["leads","DB관리"]);if(me.role!=="sales"||meHas("tech"))tabs.push(["work","당월 설치·A/S 전체리스트"]);tabs.push(["sched","설치일정"]);if(me.role!=="tech")tabs.push(...(ctrLite()?[]:[["ctrm","당월리스트"],["allm","전체리스트"]]),...(me.role==="sales"?[]:[["asm","A/S관리"]]),["recv","미수·채권관리"]);if(isOffice())tabs.push(["deposit","입금확인"]);if(me.role!=="tech")tabs.push(["sink","싱크대발주"]);if(isOffice())tabs.push(["stock","재고관리"]);if(me.role!=="tech")tabs.push(["sms","문자"]);tabs.push(["notice","공지사항"]);if(isAdmin())tabs.push(["settings","설정"]);
   /* 직원별 권한으로 끈 메뉴 빼기 */for(let i=tabs.length-1;i>=0;i--)if(!canView(tabs[i][0]))tabs.splice(i,1);if(!canView(ui.view))ui.view="home";
-  const NS={home:"홈",hcsch:"일정관리",cust:"고객조회",leads:"DB관리",work:"당월<br>설치·A/S",ctrm:"당월리스트",allm:"전체리스트",asm:"A/S관리",recv:"미수채권",asana:"A/S 분석",leadana:"DB 분석",deposit:"입금확인",sched:"일정표",sink:"싱크대발주",stock:"재고관리",sms:"문자",notice:"공지사항",settings:"설정"};
+  const NS={home:"홈",hcsch:"일정관리",cust:"고객조회",leads:"DB관리",work:"당월<br>설치·A/S",ctrm:"당월리스트",allm:"전체리스트",asm:"A/S관리",recv:"미수채권",asana:"A/S 분석",leadana:"DB 분석",deposit:"입금확인",sched:"설치일정",sink:"싱크대발주",stock:"재고관리",sms:"문자",notice:"공지사항",settings:"설정"};
   /* 모바일 버전 */
   const mob=isMob();document.body.classList.toggle("mob",mob);if(!mob){["mtop","mtab"].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()})}
   {const mb=document.getElementById("bMobV");if(mb){mb.hidden=mob||window.innerWidth>=760;mb.querySelector("[data-ver]").onclick=()=>setVer("mobile")}}
@@ -2665,7 +2665,7 @@ function renderSchedView0(){
     return h}).join("");
   const sub=["작업구분","지역","작업시작","작업종료","업체명(상호)","영업담당","결과"];
   view().innerHTML=`${ui.noNotes||!hasEnd()?`<div class="sec" style="max-width:none"><p class="warnbox">일정표의 작업종료 시간과 메모(연차·참조)를 쓰려면 Supabase SQL Editor에서 <b>phase1r.sql</b>을 실행해 주세요.</p></div>`:""}
-   <div class="toolbar" style="flex-wrap:wrap"><h2 style="margin:0;font-size:18px">${y}년 ${m}월 업무일정표</h2>
+   <div class="toolbar" style="flex-wrap:wrap"><h2 style="margin:0;font-size:18px">${y}년 ${m}월 설치일정</h2>
      <input id="sM" type="month" value="${esc(ui.sm)}" aria-label="기준 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.sm!==thisMonth()?`<button class="btn sm" type="button" id="sNow">이번 달</button>`:""}${sevTabs()}
      <span style="flex:1"></span><div class="schips">${allGroups.map(g=>[g.id,g.name]).map(([id,n])=>`<label class="chip"><input type="checkbox" data-shide="${id}" ${hid.has(id)?"":"checked"}>${esc(n)}</label>`).join("")}</div></div>
    <p class="mapt vhelp" style="margin:6px 0 6px;padding:0 20px">${off?"빈 칸을 누르면 그 날짜·기사로 작업을 접수하거나 연차 같은 메모를 넣을 수 있습니다. 참조 칸을 누르면 그날 메모(휴일근로·회사 휴무 등)를 적습니다.":"작업을 누르면 내용을 볼 수 있습니다."}</p>
@@ -2731,7 +2731,8 @@ function sevSetHidden(h){try{localStorage.setItem(sevHidKey(),JSON.stringify([..
 function sevCanEdit(e){return isOffice()||(e?e.user_id===me.id:true)}
 function sevSort(a,b){return timeKey(a.time_text).localeCompare(timeKey(b.time_text))||String(a.created_at||"").localeCompare(String(b.created_at||""))}
 /* 영업팀 일정은 관리자·사무실·영업만 (A/S 기사는 안 보임) */
-function sevCanSee(){return isOffice()||meHas("sales")||meHas("office")}
+/* 영업팀 일정표는 통합관리 [일정관리] 탭으로 옮겨서 설치일정에서는 뺌 (예전 영업 일정 데이터·상담 창 일정이력은 그대로) */
+function sevCanSee(){return false}
 function sevTabs(){if(!sevCanSee()){ui.schTeam="install";return ""}return `<div class="schtab" role="tablist"><button type="button" role="tab" data-steam="install" class="${ui.schTeam!=="sales"?"on":""}">설치팀</button><button type="button" role="tab" data-steam="sales" class="${ui.schTeam==="sales"?"on":""}">영업팀</button></div>`}
 function sevBindTabs(rerender){view().querySelectorAll("[data-steam]").forEach(b=>b.onclick=()=>{ui.schTeam=b.dataset.steam;ui.schJump=true;rerender()})}
 function renderSalesSched(){if(!ui.sm)ui.sm=thisMonth();const [st0,en0]=monthRange(ui.sm);const off=isOffice();
@@ -3952,7 +3953,7 @@ function renderHomeView(){const td=today(),tm=addDays(td,1),ym=thisMonth(),[m0,m
 
 /* ================= 엑셀 다운로드 (지금 화면의 표를 그대로, 필터·검색 적용된 전체) ================= */
 const XSEL={sink:".wt.sk",leads:".wt.ld",work:".wt.wk",ctrm:".wt.ct",allm:".wt.ca",asm:".wt.am",recv:".wt.rv",sched:".wt.sch"};
-const XNAME={sink:"싱크대 발주",leads:"DB관리",work:"당월 설치·AS 전체리스트",ctrm:"당월리스트",allm:"전체리스트",asm:"AS관리",recv:"미수·채권관리",sched:"담당자별 일정표"};
+const XNAME={sink:"싱크대 발주",leads:"DB관리",work:"당월 설치·AS 전체리스트",ctrm:"당월리스트",allm:"전체리스트",asm:"AS관리",recv:"미수·채권관리",sched:"설치일정"};
 function addXlsBtn(){const v=ui.view;if(!XSEL[v]||!isOffice()||!window.XLSX)return;const tbl=view().querySelector(XSEL[v]);if(!tbl||document.getElementById("xlsDown"))return;
   let tb=null,el=tbl.closest(".wrapx")||tbl.closest(".wtbox");while(el&&!tb){let s=el.previousElementSibling;while(s&&!tb){if(s.classList&&s.classList.contains("toolbar"))tb=s;s=s.previousElementSibling}el=el.parentElement;if(el===view())break}
   tb=tb||view().querySelector(".toolbar");if(!tb)return;const b=document.createElement("button");b.type="button";b.className="btn";b.id="xlsDown";
@@ -6183,7 +6184,7 @@ const PERM_TREE=[
  ["dep.bulk","추천 일괄 처리","m.deposit",P_O,[{sel:"#dpBulk"}]],
  ["dep.ex","제외 (선택 제외)","m.deposit",P_O,[{sel:"[data-dpx],#dpXSel,[data-dpsel],#dpAll"}]],
  ["dep.paste","문자 붙여넣기","m.deposit",P_O,[{sel:"#dpPaste"}]],
- ["m.sched","담당자별 일정표",null,ROLE_MENU.sched],
+ ["m.sched","설치일정",null,ROLE_MENU.sched],
  ["m.sink","싱크대발주",null,ROLE_MENU.sink],
  ["sink.new","신규발주","m.sink",P_OS,[{txt:/^[+＋]\s*신규발주$/}]],
  ["sink.stat","진행사항 변경","m.sink",P_O,[{sel:"#skBulk"},{sel:'#skf select[name="status"]',up:"label.f"}]],
