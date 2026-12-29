@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261229015643">
+<meta name="hc-build" content="20261229021658">
 <title>하이클린 업무관리</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -3129,9 +3129,10 @@ function leadDlg(l,pre){const isNew=!l;l=l||Object.assign({status:"",recv_date:t
    <h3 class="ksec">접수정보</h3>
    <!-- 목록 칸 순서와 같게: 진행상태·접수일자·접수자 / 품목·판매구분·유입경로 / 지회·지부·담당자 / 연락처 -->
    <div class="g3">${l.customer_id?`<label class="f">진행상태<input value="${esc(leadSt(l))}" readonly title="연결 고객의 계약에서 자동으로 정해집니다"></label>`:sel("status","진행상태",[["","(미배정·방문전)"],...LSTAT.map(s=>[s,s])],LST_OLD[l.status]||l.status||"",ro)}${inp("recv_date","접수일자",l.recv_date,"date",ro)}${inp("receiver","접수자",l.receiver,"text",ro,'list="stList2"')}</div>
-   <div class="g3">${inp("item","품목",l.item,"text",ro,'list="lItem"')}${l.customer_id?`<label class="f">판매구분<input value="${esc(leadSaleType(l))}" readonly title="연결 고객의 계약 구분"></label>`:sel("sale_type","판매구분",[["",""],...CTYPES.map(x=>[x,x])],l.sale_type||"",ro)}${inp("source","유입경로",l.source,"text",ro,'list="lSrc" placeholder="중앙회·인바운드·홍보관"')}</div>
-   <div class="g3">${inp("org","지회",l.org,"text",ro)}${inp("branch","지부",l.branch,"text",ro)}${inp("contact_name","담당자",l.contact_name,"text",ro,'placeholder="이름·직급"')}</div>
-   <div class="g3">${inp("contact_phone","연락처 (담당자)",l.contact_phone,"text",ro)}</div>
+   <div class="g3">${inp("item","품목",l.item,"text",ro,'list="lItem"')}${inp("source","유입경로",l.source,"text",ro,'list="lSrc" placeholder="중앙회·인바운드·홍보관"')}${inp("org","지회",l.org,"text",ro)}</div>
+   <div class="g3">${inp("branch","지부",l.branch,"text",ro)}${inp("contact_name","담당자",l.contact_name,"text",ro,'placeholder="이름·직급"')}${inp("contact_phone","연락처 (담당자)",l.contact_phone,"text",ro)}</div>
+   <h3 class="ksec">판매구분</h3>
+   ${l.customer_id?`<p class="mapt" style="margin:0">${esc(leadSaleType(l)||"-")} <small>(연결 고객의 계약 구분)</small></p>`:`<div class="chk lstype">${["",...CTYPES].map(x=>`<label class="chip"><input type="radio" name="sale_type" value="${x}" ${(l.sale_type||"")===x?"checked":""} ${ro?"disabled":""}>${x||"미정"}</label>`).join("")}</div>`}
    <h3 class="ksec">고객정보</h3>
    <div class="g3">${inp("biz_name","업장명",l.biz_name,"text",ro)}${inp("ceo","대표자",l.ceo,"text",ro)}${inp("phone","업장 연락처",l.phone,"text",ro)}</div>
    ${inp("address","주소",l.address,"text",ro)}
