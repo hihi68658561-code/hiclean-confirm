@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261230045938">
+<meta name="hc-build" content="20261230050658">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -957,7 +957,7 @@ function snapScroll(){return{v:ui.view,x:scrollX,y:scrollY,els:[...document.quer
 function restoreScroll(s){if(!s||s.v!==ui.view)return;const els=[...document.querySelectorAll(SCROLLERS)];
   s.els.forEach((p,i)=>{const e=els[i];if(e){e.scrollTop=p[0];e.scrollLeft=p[1]}});window.scrollTo(s.x,s.y);
   document.querySelectorAll(".hbar").forEach(b=>{const box=b.previousElementSibling;if(box)b.scrollLeft=box.scrollLeft})}
-function render(){if(!HC_EMB[ui.view])try{hcHide()}catch(_){}/* DB관리에 새로 들어오면 첫 화면은 미배정 건 (PC: 미배정 탭, 모바일: 미배정 카드) */if(ui.view==="leads"&&ui._lastV!=="leads"&&ui._lastV!=="leadana"){const so=!isOffice()&&meHas("sales");/* 영업 담당자는 미배정 대신 전체 */ui.lrow=so?"":"u";ui.lsal="";ui.lkpi="";ui.lsrc="";ui.lreg=null;ui.mlk=so?"open":"unasg";ui.mls=""}ui._lastV=ui.view;
+function render(){if(!HC_EMB[ui.view])try{hcHide()}catch(_){}/* DB관리에 새로 들어오면 첫 화면은 미배정 건 (PC: 미배정 탭, 모바일: 미배정 카드) */if(ui.view==="leads"&&ui._lastV!=="leads"&&ui._lastV!=="leadana"){const so=!isOffice()&&meHas("sales");/* 영업 담당자는 미배정 대신 전체 */ui.lrow=so?"":"u";ui.lsal="";ui.lkpi="";ui.lsrc="";ui.lreg=null;ui.mlk=so?"vb":"unasg";ui.mls=""}ui._lastV=ui.view;
   if(ui._fresh){ui._fresh=false;render0();window.scrollTo(0,0);return}const _sv=snapScroll();try{render0()}finally{restoreScroll(_sv)}}
 const NAVI={hcmsg:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',hcsch:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/>',deposit:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v6M18 9v6"/>',home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',cust:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',leads:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
 work:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 15l2 2 4-4"/>',ctrm:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',allm:'<path d="M4 6h16M4 12h16M4 18h16"/>',asm:'<path d="M14 7l3-3 3 3-3 3"/><path d="M17 7L7 17"/><circle cx="6" cy="18" r="2.5"/>',
@@ -1374,18 +1374,18 @@ function mobCtrm(){const D=ctrData({crow:"",cct:"",ckpi:"",cq:""});const list=D.
   view().querySelectorAll("[data-mck2]").forEach(b=>b.onclick=()=>{ui.mck=b.dataset.mck2;ui.mcr="";q.value="";ui.mcq="";mobCtrm()});
   view().querySelectorAll("[data-mcr]").forEach(b=>b.onclick=()=>{ui.mcr=b.dataset.mcr;mobCtrm()});
   const nb=document.getElementById("mcNew");if(nb)nb.onclick=()=>jobDlg(null,null,"ctr")}
-function mobLeads(){const td=today();if(!ui.mlm)ui.mlm=thisMonth();/* 영업 담당자(사무실 아님)는 미배정 칸을 보지 않음 */const slOnly=!isOffice()&&meHas("sales");if(!ui.mlk||!["unasg","open","ord","all"].includes(ui.mlk)||(slOnly&&ui.mlk==="unasg"))ui.mlk=slOnly?"open":"unasg";if(ui.mls===undefined)ui.mls="";
+function mobLeads(){const td=today();if(!ui.mlm)ui.mlm=thisMonth();/* 영업 담당자(사무실 아님)는 미배정 칸을 보지 않음 */const slOnly=!isOffice()&&meHas("sales");/* 영업 담당자 칸: 방문전 · 설치대기 · 미수 (월과 상관없이 본인 건 전부) */const SLK=["vb","wt","ms"];if(!ui.mlk||!(slOnly?SLK:["unasg","open","ord","all"]).includes(ui.mlk))ui.mlk=slOnly?"vb":"unasg";if(ui.mls===undefined)ui.mls="";
   const [m0,m1]=monthRange(ui.mlm);const [y,m]=ui.mlm.split("-").map(Number);const all=leads||[];
   const M=all.filter(l=>l.recv_date&&l.recv_date>=m0&&l.recv_date<m1);const isOrd=leadIsOrd;
   /* 미배정 = 영업담당이 정해지지 않은 상담 (월과 상관없이 전부) */
-  const noSal=l=>!l.sales&&!String(l.sales_name||"").trim();/* 진행중 = 방문전·방문완료·설치대기·미수 (월과 상관없이 전부) */const sets={unasg:all.filter(l=>leadSt(l)==="미배정"),open:all.filter(l=>["방문전","방문완료","설치대기","미수"].includes(leadSt(l))),ord:M.filter(isOrd),all:M};
+  const noSal=l=>!l.sales&&!String(l.sales_name||"").trim();/* 진행중 = 방문전·방문완료·설치대기·미수 (월과 상관없이 전부) */const sets={unasg:all.filter(l=>leadSt(l)==="미배정"),open:all.filter(l=>["방문전","방문완료","설치대기","미수"].includes(leadSt(l))),ord:M.filter(isOrd),all:M,vb:all.filter(l=>leadSt(l)==="방문전"),wt:all.filter(l=>leadSt(l)==="설치대기"),ms:all.filter(l=>leadSt(l)==="미수")};
   const RG=ui.mlreg;const RGL={n:"배정",o:"계약",m:"관리",e:"종결"};if(RG)sets.reg=M.filter(l=>l.sales===me.id&&leadRegOk(l,RG));const KK=RG?"reg":ui.mlk;
   const LT={"종결-판매":"s2","보류/취소":"s4","철거":"s4","방문전":"s1","방문완료":"s1","설치대기":"s1","미수":"neg","미배정":"neg"};/* 칩: 배정 담당자별 (담당 없음 = 미배정) */const salN=l=>staffName(l.sales)||String(l.sales_name||"").trim()||"미배정";
   const srcs=[...new Set(sets[KK].map(salN))].sort((a,b)=>(a==="미배정")-(b==="미배정")||sets[KK].filter(l=>salN(l)===b).length-sets[KK].filter(l=>salN(l)===a).length||KO.compare(a,b));if(ui.mls&&!srcs.includes(ui.mls))ui.mls="";
   view().innerHTML=`<div class="m-body"><div class="m-sb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mlQ" type="search" autocomplete="off" placeholder="업장명·대표자·연락처 찾기" aria-label="상담 검색" value="${esc(ui.mlq||"")}"></div>
     <div class="m-mon"><button type="button" data-mlm="-1" aria-label="지난달">‹</button><b>${y}년 ${m}월</b><button type="button" data-mlm="1" aria-label="다음 달">›</button></div>
-    <div class="m-sum" ${slOnly?'style="grid-template-columns:repeat(3,1fr)"':""}>${[...(slOnly?[]:[["unasg","미배정","r"]]),["open","진행중",""],["ord","계약",""],["all","전체",""]].map(([k,l,c])=>`<button type="button" class="${!RG&&ui.mlk===k?"on":""} ${c}" data-mlk="${k}"><b>${sets[k].length}</b>${l}</button>`).join("")}</div>
-    <div class="m-chips m-kc">${RG?`<button type="button" class="on" id="mlRgX">내 DB · ${esc(RG.r==="합계"?"전 지역":RG.r)} ${RGL[RG.c]||""} ${sets.reg.length} ✕</button>`:""}<button type="button" class="${!RG&&!ui.mls?"on":""}" data-mls="">전체</button>${srcs.map(x=>`<button type="button" class="${ui.mls===x?"on":""}" data-mls="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+    <div class="m-sum" ${slOnly?'style="grid-template-columns:repeat(3,1fr)"':""}>${(slOnly?[["vb","방문전",""],["wt","설치대기",""],["ms","미수","r"]]:[["unasg","미배정","r"],["open","진행중",""],["ord","계약",""],["all","전체",""]]).map(([k,l,c])=>`<button type="button" class="${!RG&&ui.mlk===k?"on":""} ${c}" data-mlk="${k}"><b>${sets[k].length}</b>${l}</button>`).join("")}</div>
+    <div class="m-chips m-kc" ${slOnly&&!RG?'style="display:none"':""}>${RG?`<button type="button" class="on" id="mlRgX">내 DB · ${esc(RG.r==="합계"?"전 지역":RG.r)} ${RGL[RG.c]||""} ${sets.reg.length} ✕</button>`:""}<button type="button" class="${!RG&&!ui.mls?"on":""}" data-mls="">전체</button>${srcs.map(x=>`<button type="button" class="${ui.mls===x?"on":""}" data-mls="${esc(x)}">${esc(x)}</button>`).join("")}</div>
     <p class="mapt" style="margin:-2px 2px 8px">${RG?`${m}월 내 DB 중 ${esc(RG.r==="합계"?"전 지역":RG.r)} ${RGL[RG.c]||""} 건 (✕를 누르면 해제)`:ui.mlk==="unasg"?"영업담당이 없는 상담 (월과 상관없이 전부)":""}</p>${!RG&&ui.mlk!=="unasg"?`<div class="m-chips m-kc mlc">${[LCAT[0],["due","연락할 건"],...LCAT.slice(1)].map(([c,n])=>[c,n,sets[KK].filter(l=>(!ui.mls||salN(l)===ui.mls)&&(c==="due"?leadDue(l):leadCat(l)===c)).length]).filter(x=>x[2]||ui.mlc===x[0]).map(([c,n,k])=>`<button type="button" class="${ui.mlc===c?"on":""}" data-mlc="${c}">${n} ${k}</button>`).join("")}</div>`:""}<div id="mlL"></div></div><button type="button" class="m-fab" id="mlNew">＋ 상담 등록</button>`;
   const q=document.getElementById("mlQ");
   /* 관리·없음 탭: 누르면 그 구분만, 다시 누르면 풀림 */view().querySelectorAll("[data-mlc]").forEach(b=>b.onclick=()=>{ui.mlc=ui.mlc===b.dataset.mlc?"":b.dataset.mlc;mobLeads()});
