@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261230054937">
+<meta name="hc-build" content="20261230060321">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -4914,7 +4914,7 @@ function stockUltraHtml(){const cm=stkCtrMap();const units=stkUnits.map(u=>({u,s
     ${(()=>{const pl=units.filter(x=>x.u.status==="생산예정").length;return pl?`<div class="splanbox" role="button" tabindex="0" id="sPlan">생산입고 등록요망 <b>${pl}</b></div>`:""})()}</div></div>`;
   const mat=`<div class="srow"><div class="wrapx vis" style="padding-top:6px;min-width:0;max-width:100%"><div class="wtbox" style="max-height:none;width:fit-content;max-width:100%"><table class="wt sm"><thead><tr><th colspan="3">구분</th>${sizes.map(s=>`<th colspan="3" class="szs">${s}</th>`).join("")}<th rowspan="2">합계</th></tr>
       <tr><th>제품</th><th>턱</th><th>배수</th>${sizes.map(()=>STK_TY.map(t=>`<th title="${STK_TYNAME[t]}" class="${t==="A"?"szs":""}">${t}</th>`).join("")).join("")}</tr></thead><tbody>${tb}
-      <tr class="stot"><th colspan="3">총계</th>${allT.map(a=>a.map((n,i)=>`<td class="num${i===0?" szs":""}">${n||""}</td>`).join("")).join("")}<td class="num"><b>${fresh.length}</b></td></tr></tbody></table></div>
+      <tr class="stot"><th colspan="3">총계</th>${allT.map((a,si)=>a.map((n,i)=>`<td class="num cl${i===0?" szs":""}${on("*",sizes[si],STK_TY[i],undefined,undefined)}" data-sf="*|${sizes[si]}|${STK_TY[i]}||" title="모든 제품의 ${sizes[si]} ${STK_TY[i]} 보기">${n||""}</td>`).join("")).join("")}<td class="num"><b>${fresh.length}</b></td></tr></tbody></table></div>
     </div>${side}</div><p class="mapt vhelp" style="margin:6px 20px 0">현황표는 새 제품 재고만 셉니다(중고 ${usedIn}대는 오른쪽 ‘중고 내역’). 숫자를 누르면 아래 목록이 그 제품으로 바뀝니다. ‘적정 재고’ 칸을 누르면 입력할 수 있습니다. 생산 필요 = 적정 재고 − 유턱(우·좌) 재고.</p>`;
   return mat+stockListHtml(units,false)}
 /* ---------- 제품(시리얼) 목록: 초음파·중고 공통 ---------- */
@@ -4926,7 +4926,7 @@ function stockListHtml(units,usedOnly){if(!ui.sst)ui.sst="in";if(ui.sq===undefin
   if(ui.sst==="x"&&false)ui.sst="in";const stOk=(x,s)=>s==="all"||(s==="x"?(x.s.st==="x"&&x.s.label==="생산예정"):s==="used"?((x.u.used&&x.s.st==="in")||x.s.st==="uc"):x.s.st===s);
   if(ui.soutm===undefined)ui.soutm=thisMonth();const outM=x=>ui.sst!=="out"||!ui.soutm||String(x.s.date||"").slice(0,7)===ui.soutm;/* 출고: 월별로 보기 */
   let list=units.filter(x=>(!usedOnly||x.u.used)&&stOk(x,ui.sst)&&outM(x)
-    &&(!f||(f.spec?(x.u.used&&(f.spec==="대광"?x.u.model==="DK":stkSpec(x.u)===f.spec)):(x.u.model===f.m&&x.u.size===f.s&&x.u.ty===f.t&&(f.lip==null||x.u.lip===f.lip)&&(f.dr==null||x.u.drain===f.dr)&&!x.u.used)))
+    &&(!f||(f.spec?(x.u.used&&(f.spec==="대광"?x.u.model==="DK":stkSpec(x.u)===f.spec)):((f.m==="*"||x.u.model===f.m)&&x.u.size===f.s&&x.u.ty===f.t&&(f.lip==null||x.u.lip===f.lip)&&(f.dr==null||x.u.drain===f.dr)&&!x.u.used)))
     &&(!qq||[x.u.serial,x.u.no,x.u.remark,stkSiteLabel(x.s,x.u),stkSpec(x.u),x.u.grade].join(" ").toLowerCase().includes(qq)));
   list.sort((a,b)=>{const na=Number(a.u.no),nb=Number(b.u.no),fa=isFinite(na)&&String(a.u.no??"").trim()!=="",fb=isFinite(nb)&&String(b.u.no??"").trim()!=="";if(fa&&fb&&na!==nb)return na-nb;if(fa!==fb)return fa?-1:1;return String(a.u.no??"").localeCompare(String(b.u.no??""),"ko",{numeric:true})});
   list=cfApply("stk",list,stkTxt);
@@ -4935,7 +4935,7 @@ function stockListHtml(units,usedOnly){if(!ui.sst)ui.sst="in";if(ui.sq===undefin
   return `<div class="toolbar stb" style="flex-wrap:wrap"><input id="sQ" type="search" placeholder="시리얼·번호·업장·메모 검색" value="${esc(ui.sq)}">
      <div class="nav snav" role="group">${[["all","전체"],["in","재고"],["rsv","출고예정"],["out","출고"],["used","중고"],["x","생산예정"]].map(([k,l])=>`<button type="button" data-sst="${k}" class="${ui.sst===k?"on":""}">${l} ${cntSt(k)}</button>`).join("")}</div>
      ${ui.sst==="out"?`<span style="display:inline-flex;align-items:center;gap:6px"><input id="sOutM" type="month" value="${esc(ui.soutm||"")}" aria-label="출고 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)"><button type="button" class="btn sm ${ui.soutm?"":"pri"}" id="sOutAll">전체 기간</button><span class="mapt">${ui.soutm?`${+ui.soutm.slice(5)}월 출고 ${list.length}대`:`전체 출고 ${list.length}대`}</span></span>`:""}
-     ${f?`<span class="chip on">${f.spec?"중고 · "+esc(f.spec):`${esc((STK_MODELS[f.m]||{}).short||f.m)} ${f.s}${f.t}`}${f.lip===1?" 유턱":f.lip===0?" 무턱":""}${f.spec?"":f.dr==="R"?" 우":f.dr==="L"?" 좌":""} <button type="button" class="btn sm" id="sFx">✕</button></span>`:""}${cfClearBtn("stk")}<span style="flex:1"></span>
+     ${f?`<span class="chip on">${f.spec?"중고 · "+esc(f.spec):`${f.m==="*"?"전체 제품":esc((STK_MODELS[f.m]||{}).short||f.m)} ${f.s}${f.t}`}${f.lip===1?" 유턱":f.lip===0?" 무턱":""}${f.spec?"":f.dr==="R"?" 우":f.dr==="L"?" 좌":""} <button type="button" class="btn sm" id="sFx">✕</button></span>`:""}${cfClearBtn("stk")}<span style="flex:1"></span>
      <button class="btn" type="button" id="sImp">엑셀 업로드</button><button class="btn" type="button" id="sNewU">+ 중고 입고</button><button class="btn pri" type="button" id="sNew">+ 입고 등록</button><input type="file" id="sImpIn" accept=".xlsx,.xls" hidden></div>
    <div class="wrapx vis" style="padding-top:6px"><div class="wtbox"><table class="wt su"><thead>
      ${(()=>{const F=cfF("stk");const fb=(k,l)=>`${l}<span class="fbtn${F[k]?" on":""}" data-fc="${k}" role="button" title="${l} 필터" aria-label="${l} 필터">▼</span>`;return `<tr><th colspan="10" class="hg-p">생산부 기입</th><th rowspan="3" class="hg-q" data-ck="qty">${fb("qty","수량")}</th><th colspan="2" class="hg-m">관리부 기입</th><th class="hg-c">공통 기입</th><th rowspan="3" class="hg-s" data-ck="serial">${fb("serial","Serial No.")}</th><th rowspan="3" class="hg-u" data-ck="used">${fb("used","중고여부")}</th><th rowspan="3" class="hg-u" data-ck="grade">${fb("grade","등급")}</th></tr>
