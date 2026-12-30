@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261230024156">
+<meta name="hc-build" content="20261230044107">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1028,7 +1028,8 @@ function mobHome(){const td=today(),mine=mobMine(),tech=mobTechOnly();
   view().innerHTML=`<div class="m-body"><div class="m-hi">${esc(me.name||"")}님, ${tech?"오늘 내 일정":"오늘 일정"} ${tJ.length}건<small>${+td.slice(5,7)}월 ${+td.slice(8,10)}일 (${w})</small></div>
     <div class="m-kp"><button type="button" class="m-k" data-mgo="sched"><small>오늘 일정</small><b>${tJ.length}</b><em>완료 ${tJ.filter(j=>j.status==="완료").length}</em></button><button type="button" class="m-k ${late.length?"r":""}" data-mlate="1"><small>미완료 (지난 날짜)</small><b>${late.length}</b><em>내일 ${tom}건</em></button></div>
     <section class="m-card"><h4>${tech?"오늘 내 일정":"오늘 일정"}<a href="#" data-mgo="sched">전체 ›</a></h4>${tJ.map(j=>mobJobRow(j,!tech)).join("")||`<p class="mapt">오늘 잡힌 일정이 없습니다.</p>`}</section>
-    ${late.length?`<section class="m-card" id="mLate"><h4>지난 날짜 미완료 <span class="neg">${late.length}건</span></h4>${late.sort((a,b)=>String(b.visit_date).localeCompare(String(a.visit_date))).slice(0,10).map(j=>mobJobRow(Object.assign({},j,{visit_time:ymd2(String(j.visit_date))}),!tech)).join("")}</section>`:""}
+    ${(()=>{const tmd=addDays(td,1);const nJ=live.filter(j=>schDay(j)===tmd).sort((a,b)=>tk(a).localeCompare(tk(b)));
+      return `<section class="m-card" id="mLate"><h4>${tech?"내일 내 일정":"내일 일정"} <span class="mapt" style="font-weight:400;font-size:13px">${nJ.length}건</span></h4>${nJ.map(j=>mobJobRow(j,!tech)).join("")||`<p class="mapt">내일 잡힌 일정이 없습니다.</p>`}</section>`})()}
     ${meHas("sales")&&!ui.noLeads&&can("m.leads")?(()=>{const ymm=thisMonth();const [a0,a1]=monthRange(ymm);const my=leads.filter(l=>l.sales===me.id&&l.recv_date&&l.recv_date>=a0&&l.recv_date<a1);
       return `<section class="m-card"><h4>내 DB 지역별 (${+ymm.slice(5)}월)<a href="#" data-mgo="leads">DB관리 ›</a></h4><div style="overflow-x:auto">${leadAggTable(leadAgg(my,l=>regShort(l.address)),"지역",["n","o","m","e"],(a,b)=>regOrder(a[0])-regOrder(b[0]),"내 DB 지역별",null,"htbl")}</div></section>`})():""}
     ${meHas("tech")&&(tech||ui.noRecv||!can("m.recv"))?(()=>{const {xs,sum}=myAsUnpaid();return `<section class="m-card"><h4 style="justify-content:flex-start;gap:6px">A/S 미수 <span class="mapt" style="font-weight:400;font-size:13px">${xs.length}건 · <b class="neg">${won0(sum)}원</b></span></h4>${myAsUnpaidRows(xs,true)}${xs.length>10?`<p class="mapt">외 ${xs.length-10}건</p>`:""}</section>`})():""}${!tech&&!ui.noRecv&&can("m.recv")?(()=>{let rv=[];try{rv=recvItems().filter(x=>x.open&&x.unpaid>0)}catch(e){}const sum=rv.reduce((a,x)=>a+Number(x.unpaid||0),0);
