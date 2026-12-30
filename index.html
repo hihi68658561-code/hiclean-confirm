@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261230054647">
+<meta name="hc-build" content="20261230054937">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -3224,8 +3224,8 @@ function leadDlg(l,pre){const isNew=!l;l=l||Object.assign({status:"",recv_date:t
    <label class="f">참고사항<textarea name="note" ${ro?"readonly":""}>${esc(l.note)}</textarea></label>
    <h3 class="ksec">상담일정</h3>
    <div class="lvrow">${isOffice()?inp("sales_name","영업담당",staffName(l.sales)||l.sales_name,"text",ro,'list="stList2" placeholder="이름 입력 또는 선택"'):inp("_s","영업담당",staffName(l.sales)||l.sales_name,"text",true)}<input type="hidden" name="progress" value="${esc(l.progress||"")}"><input type="hidden" name="feedback_date" value="${esc(l.feedback_date||"")}">${inp("next_date","다음 연락일",l.next_date||"","date",ro)}
-     <div class="lvbtn">${isNew?`<span class="mapt">상담을 저장한 뒤 일정을 잡을 수 있습니다</span>`:`<button type="button" class="btn pri" id="hcPlanAdd" title="통합관리 일정관리(월간 업무계획)에 등록">일정추가</button>`}</div></div>
-   ${isNew?"":(()=>{const vs=ui.noSev?[]:sevs.filter(e=>e.lead_id===l.id).sort((a,b)=>String(b.day).localeCompare(String(a.day))||sevSort(a,b));
+     <div class="lvbtn">${ro?"":`<button type="button" class="btn pri" id="hcPlanAdd" title="통합관리 일정관리(월간 업무계획)에 등록${isNew?" (상담을 먼저 저장합니다)":""}">일정추가</button>`}</div></div>
+   ${isNew?`<div class="lvis"><div style="display:flex;align-items:center;gap:8px;margin:2px 0 6px"><b style="font-size:14px;white-space:nowrap;flex:none">일정이력</b><span class="mapt">[일정추가]로 일정관리에 잡은 이 업장의 일정이 여기에 나옵니다</span></div></div>`:(()=>{const vs=ui.noSev?[]:sevs.filter(e=>e.lead_id===l.id).sort((a,b)=>String(b.day).localeCompare(String(a.day))||sevSort(a,b));
      return `<div class="lvis"><div style="display:flex;align-items:center;gap:8px;margin:2px 0 6px"><b style="font-size:14px;white-space:nowrap;flex:none">일정이력</b><span class="mapt" id="hcPlanCnt">[일정추가]로 일정관리에 잡은 이 업장의 일정이 여기에 나옵니다</span></div><div id="hcPlans" class="hcplans"></div>${vs.length?`<div class="mapt" style="margin:6px 0 2px">예전 영업팀 일정표 ${vs.length}건</div>`:""}
        ${vs.map(e=>`<button type="button" class="m-it lvit" data-lv="${e.id}"><span class="m-t">${esc(ymd2(e.day))} ${esc(e.time_text||"")}</span><span class="badge kbadge sevk-${["방문","결제"].includes(e.kind)?e.kind:"기타"}">${esc(e.kind)}</span><b class="m-n" style="font-weight:500">${esc(staffName(e.user_id)||"")}${e.memo?` <small class="mapt">${esc(e.memo)}</small>`:""}</b>${e.result?`<span class="${e.result==="취소"||e.result==="보류"?"m-hold":"m-ok"}">${esc(e.result)}</span>`:""}</button>`).join("")}</div>`})()}
    <h3 class="ksec">상담 이력</h3>
@@ -3259,11 +3259,12 @@ function leadDlg(l,pre){const isNew=!l;l=l||Object.assign({status:"",recv_date:t
   /* 방문일정: 영업 일정 창을 띄우고, 닫으면 이 상담 창으로 돌아옴 */
   {const kg=document.getElementById("kpGo");if(kg)kg.onclick=()=>{const t=document.getElementById("kpT").value;if(!t.trim())return toast("붙여넣을 글이 없습니다");const d=kakaoLeadFill(kakaoLeadParse(t));document.getElementById("kpMsg").innerHTML=d.length?`<b>채웠습니다:</b> ${esc(d.join(", "))} — 확인 후 [저장]`:"알아본 항목이 없습니다. 「항목 : 내용」 형식인지 확인해 주세요";const lf=document.getElementById("lf");if(d.length&&lf)lf.scrollIntoView({behavior:"smooth",block:"start"})}}
   if(!isNew){const hb=document.getElementById("hcPlanAdd");if(hb)hb.onclick=()=>hcPlanDlg(l);hcPlanList(l)}
+  else{/* 새 상담: 일정추가를 누르면 상담을 먼저 저장하고 그 상담으로 일정 창을 엶 */const hb=document.getElementById("hcPlanAdd");if(hb)hb.onclick=async()=>{hb.disabled=true;const r=await leadSave(l,true,cons);hb.disabled=false;if(!r)return;const l2=leads.find(x=>x.id===r.id)||r;leadDlg(l2);hcPlanDlg(l2)}}
   if(!isNew){const back=()=>{const l2=leads.find(x=>x.id===l.id)||l;leadDlg(l2)};
     const la=document.getElementById("lvAdd");if(la)la.onclick=()=>sevDlg(null,{lead_id:l.id,biz_name:l.biz_name||l.contact_name||"",address:l.address||"",customer_id:l.customer_id||null,user_id:(isOffice()&&l.sales)||me.id,day:today(),kind:"방문"},back);
     document.querySelectorAll("#dlgB [data-lv]").forEach(b=>b.onclick=()=>{const e=sevs.find(x=>x.id===b.dataset.lv);if(e)sevDlg(e,null,back)})}
 }
-async function leadSave(l,isNew,cons){const f=fdata("lf");const s=k=>(f.get(k)||"").trim();
+async function leadSave(l,isNew,cons){const f=fdata("lf");const slO=!isOffice()&&meHas("sales");const s=k=>(f.get(k)||"").trim();
   const p={status:f.get("status")||"",recv_date:f.get("recv_date")||null,item:s("item"),source:s("source"),receiver:s("receiver"),org:s("org"),branch:s("branch"),contact_name:s("contact_name"),contact_phone:fmtPhone(s("contact_phone")),
     ...(l.customer_id||slO?{}:{sale_type:s("sale_type")}),ceo:s("ceo"),biz_name:s("biz_name"),address:s("address"),phone:fmtPhone(s("phone")),note:f.get("note")||"",progress:s("progress"),feedback_date:f.get("feedback_date")||null,next_date:f.get("next_date")||null,
     consults:cons.slice().sort((a,b)=>String(a.d||"").localeCompare(String(b.d||"")))};
