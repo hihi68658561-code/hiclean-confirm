@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261229084327">
+<meta name="hc-build" content="20261230024156">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -601,6 +601,8 @@ header.top #nav{order:4;flex:0 0 auto;width:calc(100% + 2*max(16px,env(safe-area
 .badge.s-취소,.tag.st-취소{background:#e53935;color:#fff;border-color:#e53935;text-decoration:none}
 .badge.s-미수,.tag.st-미수{background:#fff;color:#c62828;border-color:#c62828}
 .badge.s-보류,.tag.st-보류{background:#e9ecef;color:#495057;border-color:#adb5bd;border-style:dashed}
+.badge.s-배정대기,.tag.st-배정대기{background:#FD7E14;color:#fff;border-color:#FD7E14}.m-st.s5{color:#fff;background:#FD7E14;border-color:#FD7E14}
+/* 작업 상태 아이콘은 모두 같은 크기 */.badge[class*=" s-"]{display:inline-block;box-sizing:border-box;width:5.2em;min-width:5.2em;text-align:center;padding-left:0;padding-right:0;white-space:nowrap}.m-st{display:inline-block;box-sizing:border-box;min-width:5.2em;text-align:center}
 .tag.st-철거,.tag.st-철거완료{background:#868e96;color:#fff;border-color:#868e96}.tag.st-철거예정{background:#fff;color:#495057;border-color:#868e96}
 .tag.ct-구매{background:#fff;color:#343a40;border-color:#adb5bd}.tag.ct-양도{background:#fff;color:#0f766e;border-color:#14b8a6}.tag.ct-추가설치{background:#FFC000;color:#1b1b1b;border-color:#FFC000}
 .tag.st-접수{background:#FFF3C4;color:#8a5a00;border-color:#FFF3C4}.tag.st-배정{background:#DCEBFF;color:#1d4ed8;border-color:#DCEBFF}
@@ -819,7 +821,7 @@ const ROLE={admin:"관리자",office:"사무실",sales:"영업",tech:"설치·A/
 const PAYM=["현금","카드","카드+현금","CMS","분납","캐피탈"];
 const DOCS=["미수령","사진","원본","전자서명"];
 const SINKS=["해당없음","발주대기","발주완료","중고사용","재고사용","기타"];
-const JST=["접수","배정","보류","입고수리","완료","취소"];
+const JST=["접수","배정대기","배정","보류","입고수리","완료","취소"];
 const KINDS=["as","install","remove","addon","move","etc"];
 let sb=null, me=null, staff=[], customers=[], contracts=[], jobs=[], payments=[], jpays=[], files=[], grades=[];
 let ui={view:"home", sel:null, ctab:"info", q:"", stage:"", ctype:"", jscope:"mine", jkind:"", jpay:"", jview:"card", dkind:"as", dq:"", dsel:new Set(), jsel:new Set(), jst:"open", jq:"", draft:null, conf:null};
@@ -1021,7 +1023,7 @@ function myAsUnpaidRows(xs,mob){return xs.slice(0,10).map(({j,u})=>{const c=j.cu
 function mobHome(){const td=today(),mine=mobMine(),tech=mobTechOnly();
   const live=jobs.filter(j=>j.status!=="취소"&&(!tech||mine(j)));const tk=j=>timeKey(j.visit_time);
   const tJ=live.filter(j=>schDay(j)===td).sort((a,b)=>tk(a).localeCompare(tk(b)));
-  const late=live.filter(j=>j.visit_date&&j.visit_date<td&&["접수","배정","보류","입고수리"].includes(j.status));
+  const late=live.filter(j=>j.visit_date&&j.visit_date<td&&["접수","배정대기","배정","보류","입고수리"].includes(j.status));
   const tom=live.filter(j=>j.visit_date===addDays(td,1)).length;const w=["일","월","화","수","목","금","토"][new Date(td+"T00:00:00").getDay()];
   view().innerHTML=`<div class="m-body"><div class="m-hi">${esc(me.name||"")}님, ${tech?"오늘 내 일정":"오늘 일정"} ${tJ.length}건<small>${+td.slice(5,7)}월 ${+td.slice(8,10)}일 (${w})</small></div>
     <div class="m-kp"><button type="button" class="m-k" data-mgo="sched"><small>오늘 일정</small><b>${tJ.length}</b><em>완료 ${tJ.filter(j=>j.status==="완료").length}</em></button><button type="button" class="m-k ${late.length?"r":""}" data-mlate="1"><small>미완료 (지난 날짜)</small><b>${late.length}</b><em>내일 ${tom}건</em></button></div>
@@ -1125,7 +1127,7 @@ function mobWork(){if(!ui.wm)ui.wm=thisMonth();if(!ui.mwr)ui.mwr="open";if(ui.mw
     const dk=j=>ui.mwr==="done"?String(j.done_date||""):String(j.visit_date||j.request_date||"9999");
     list=list.slice().sort((a,b)=>ui.mwr==="open"||ui.mwr==="hold"?dk(a).localeCompare(dk(b))||timeKey(a.visit_time).localeCompare(timeKey(b.visit_time)):dk(b).localeCompare(dk(a)));
     const md=d=>d?ymd2(String(d)):"-";
-    const ST={완료:"s2",보류:"s3",배정:"s1",접수:"s4",취소:"s4"};
+    const ST={완료:"s2",보류:"s3",배정:"s1",접수:"s4",취소:"s4",배정대기:"s5"};
     document.getElementById("mwL").innerHTML=(qq?`<p class="mapt" style="margin:0 2px 8px">${m}월 · 검색 결과 ${list.length}건</p>`:"")+list.slice(0,200).map(j=>{const c=custById(j.customer_id);const pr=j.product||{};
       const prod=[prodName(pr.product),pr.size].filter(Boolean).join(" ");
       const pay=j.paid_type==="무상"?"무상":Number(j.cost||0)?`유상 ${won0(j.cost)}${j.pay_method?" · "+esc(j.pay_method):""}${j.pay_status==="미수"?' · <b class="neg">미수</b>':""}`:"";
@@ -1142,13 +1144,13 @@ function mobWork(){if(!ui.wm)ui.wm=thisMonth();if(!ui.mwr)ui.mwr="open";if(ui.mw
 /* 모바일 A/S관리 (기준 틀: 검색 · 월 · 4칸 · 칩 · 카드) */
 function mobAsm(){_instMap=null;if(!ui.am)ui.am=thisMonth();if(!ui.mak||!["open","rcv","unpaid","all"].includes(ui.mak))ui.mak="open";if(ui.map===undefined)ui.map="*";
   const [st0,en0]=monthRange(ui.am);const inM=d=>d&&d>=st0&&d<en0;const [y,m]=ui.am.split("-").map(Number);const all=jobs.filter(asLike);
-  const rows=all.filter(j=>inM(j.request_date)||inM(j.done_date)||asPayRows(j).some(p=>inM(p.pay_date))||((j.request_date||"")<st0&&(["접수","배정","보류","입고수리"].includes(j.status)||(j.pay_status==="미수"&&j.status!=="취소"))));
-  const sets={open:all.filter(j=>["접수","배정","보류","입고수리"].includes(j.status)),rcv:all.filter(j=>inM(j.request_date)),unpaid:all.filter(j=>j.pay_status==="미수"&&j.status!=="취소"),all:rows};
+  const rows=all.filter(j=>inM(j.request_date)||inM(j.done_date)||asPayRows(j).some(p=>inM(p.pay_date))||((j.request_date||"")<st0&&(["접수","배정대기","배정","보류","입고수리"].includes(j.status)||(j.pay_status==="미수"&&j.status!=="취소"))));
+  const sets={open:all.filter(j=>["접수","배정대기","배정","보류","입고수리"].includes(j.status)),rcv:all.filter(j=>inM(j.request_date)),unpaid:all.filter(j=>j.pay_status==="미수"&&j.status!=="취소"),all:rows};
   let mCard=0,mCash=0;all.forEach(j=>{if(j.status==="취소")return;asPayRows(j).forEach(p=>{if(!inM(p.pay_date))return;const a=Number(p.amount||0);if(jpCard(p.method))mCard+=a;else mCash+=a})});
   const unSum=sets.unpaid.reduce((a,j)=>a+asPay(j).unpaid,0);const base=sets[ui.mak];const ptOf=j=>asPt(j)||"미정";
   const PT=["*","유상","무상","미정"];if(ui.map!=="*"&&!base.some(j=>ptOf(j)===ui.map))ui.map="*";
-  const ST={완료:"s2",배정:"s1",접수:"s3",보류:"s3",취소:"s4"};const td=today();
-  const card=j=>{const c=custById(j.customer_id)||{};const mo=asMoney(j);const ph=c.phone||c.phone2||"";const who=whoOf(j);const late=["접수","배정"].includes(j.status)&&j.visit_date&&j.visit_date<td;
+  const ST={완료:"s2",배정:"s1",접수:"s3",보류:"s3",취소:"s4",배정대기:"s5"};const td=today();
+  const card=j=>{const c=custById(j.customer_id)||{};const mo=asMoney(j);const ph=c.phone||c.phone2||"";const who=whoOf(j);const late=["접수","배정대기","배정"].includes(j.status)&&j.visit_date&&j.visit_date<td;
     const un=j.pay_status==="미수"&&j.status!=="취소"?mo.unpaid:0;const d=j.status==="완료"?(j.done_date||j.request_date):(j.visit_date||j.request_date);
     return `<div class="m-jc ${un||late?"late":""}"><button type="button" class="m-jb" data-maj="${j.id}"><span class="h"><span class="m-t">${esc(d?ymd2(d):"-")}</span><span class="m-lt ${j.kind==="move"?"o":"g"}">${esc(kl(j)||"A/S")}</span><b class="m-n">${esc(j.customer_name||c.name||"(이름 없음)")}</b><span class="m-st ${un?"neg":ST[j.status]||"s4"}">${esc(un?"미수":j.status||"-")}</span></span>
       ${mobCI(c)}${mobProd(c,null,j)}${j.symptom?`<span class="d m-1l">${esc(j.symptom)}</span>`:""}
@@ -1305,7 +1307,7 @@ async function mobStock(){if(!stkUnits)view().innerHTML=`<p class="mapt" style="
     document.getElementById("msNew").onclick=()=>stockUnitDlg(null,false)}
   view().querySelectorAll("[data-mst]").forEach(b=>b.onclick=()=>{ui.stab=b.dataset.mst;mobStock()})}
 /* 모바일 당월·전체리스트 카드 */
-function mobCtrCard(x){const ST={완료:"s2",확정:"s1",미정:"s3",미수:"neg",보류:"s3",취소:"s4",접수:"s3",배정:"s1"};const k=x.k,c=x.c,a=x.a;const st=a?(a.status||""):(k.stage||"");const ph=c.phone||c.phone2||"";const who=a?"":(s3Text(k)||staffName(c.owner)||c.owner_name||"");
+function mobCtrCard(x){const ST={완료:"s2",확정:"s1",미정:"s3",미수:"neg",보류:"s3",취소:"s4",접수:"s3",배정:"s1",배정대기:"s5"};const k=x.k,c=x.c,a=x.a;const st=a?(a.status||""):(k.stage||"");const ph=c.phone||c.phone2||"";const who=a?"":(s3Text(k)||staffName(c.owner)||c.owner_name||"");
     const d=baseDate(k);const un=x.s&&x.s.unpaid>0&&(x.s.n||k.stage==="미수")?x.s.unpaid:0;
     return `<div class="m-jc ${un?"late":""}"><button type="button" class="m-jb" ${a?`data-mca="${a.id}"`:`data-mck="${k.id}"`}><span class="h"><span class="m-t">${esc(d?ymd2(d):"날짜 없음")}</span><span class="m-lt ${a?"o":"g"}">${esc(x.a?"추가설치":(x.k.contract_type||"구매"))}</span><b class="m-n">${esc(c.name||"(이름 없음)")}</b><span class="m-st ${ST[st]||"s4"}">${esc(st||"-")}</span></span>
       ${mobCI(c)}${mobProd(c,a?null:k,a)}${a&&(a.parts||a.symptom)?`<span class="d m-1l">${esc(a.parts||a.symptom)}</span>`:""}
@@ -1348,7 +1350,7 @@ function mobCtrm(){const D=ctrData({crow:"",cct:"",ckpi:"",cq:""});const list=D.
   const base=sets[ui.mck];const RO=[["","전체"],...CROWS.map(r=>[r[0],r[1]])];
   const rok=(x,r)=>D.rowOk(x,r);if(ui.mcr&&!base.some(x=>rok(x,ui.mcr)))ui.mcr="";
   const GL={0:"전월미수채권",1:`${m}월 당월마감`,1.5:`${m}월 추가설치`,1.7:`${m}월 철거`,2:`${nm}월 익월마감`,2.2:`${nm}월 추가설치`,2.3:`${nm}월 철거`,2.4:"미배정 (설치일 없음)",3:"취소·보류",4:"전기마감 (미수)"};
-  const ST={완료:"s2",확정:"s1",미정:"s3",미수:"neg",보류:"s3",취소:"s4",접수:"s3",배정:"s1"};
+  const ST={완료:"s2",확정:"s1",미정:"s3",미수:"neg",보류:"s3",취소:"s4",접수:"s3",배정:"s1",배정대기:"s5"};
   view().innerHTML=`<div class="m-body"><div class="m-sb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mcQ" type="search" autocomplete="off" placeholder="업체명·대표자·전화·시리얼 찾기" aria-label="계약 검색" value="${esc(ui.mcq||"")}"></div>
     <div class="m-mon"><span></span><b>${y}년 ${m}월 마감</b><span></span></div>
     <div class="m-sum">${[["now","당월마감",""],["next","익월마감",""],["unasg","미배정","r"],["all","전체",""]].map(([k,l,c])=>`<button type="button" class="${ui.mck===k?"on":""} ${c}" data-mck2="${k}"><b>${sets[k].length}</b>${l}</button>`).join("")}</div>
@@ -2117,7 +2119,7 @@ function ctrData(F){ui.cm=ctrMonth();ui.cmAll=false;
   /* 위쪽 요약 칸을 누르면 그 건들만 */
   const KPI={ctr:["당월 계약",mC],pay:["당월 입금",contracts.filter(k=>paysOf(k).some(p=>inM(p.pay_date)))],unpaid:["미수",un]};
   const src=F.ckpi&&KPI[F.ckpi]?KPI[F.ckpi][1].filter(k=>!monthClosed(k)).map(k=>({k,c:custById(k.customer_id)||{},s:payStat(k),b:[KPI[F.ckpi][0]]})):rows;
-  const AP={done:j=>j.status==="완료",open:j=>j.status==="접수"||j.status==="배정"||j.status==="입고수리",hold:j=>j.status==="보류",cancel:j=>j.status==="취소",unpaid:()=>false,remove:()=>false};
+  const AP={done:j=>j.status==="완료",open:j=>j.status==="접수"||j.status==="배정대기"||j.status==="배정"||j.status==="입고수리",hold:j=>j.status==="보류",cancel:j=>j.status==="취소",unpaid:()=>false,remove:()=>false};
   const rowOk=(x,r)=>!r||(x.a?AP[r](x.a):CROWS.find(y=>y[0]===r)[2](x.k));const typOf=x=>x.a?"추가설치":(x.k.contract_type||"구매");
   const cnt=(r,t)=>src.filter(x=>typOf(x)!=="양도"&&rowOk(x,r)&&(!t||typOf(x)===t)).length;
   const qq=F.cq.trim().toLowerCase();
@@ -2326,7 +2328,7 @@ function hasAsx(){return jobs.some(j=>"trip_fee" in j)}
 function hasDet(){return jobs.some(j=>"det_qty" in j)}
 const DET_PRICE=38500,AS_TRIP_DEFAULT=50000;
 const AS_ACTS=["방문조치","택배수리","입고수리","원격·전화안내","부품발송"];
-const ASTAT=[["open","미처리",j=>j.status==="접수"||j.status==="배정"],["hold","보류",j=>j.status==="보류"],["inrep","입고수리",j=>j.status==="입고수리"],["done","완료",j=>j.status==="완료"&&j.pay_status!=="미수"],["unpaid","미수",j=>j.pay_status==="미수"&&j.status!=="취소"],["cancel","취소",j=>j.status==="취소"]];
+const ASTAT=[["open","미처리",j=>j.status==="접수"||j.status==="배정대기"||j.status==="배정"],["hold","보류",j=>j.status==="보류"],["inrep","입고수리",j=>j.status==="입고수리"],["done","완료",j=>j.status==="완료"&&j.pay_status!=="미수"],["unpaid","미수",j=>j.pay_status==="미수"&&j.status!=="취소"],["cancel","취소",j=>j.status==="취소"]];
 const APT=["유상","무상",""];const aptLab=t=>t||"미정";
 function asPt(j){return j.paid_type==="무상"?"무상":j.paid_type==="유상"||Number(j.cost||0)>0?"유상":""}
 function asRowCls(j){return j.status==="취소"?"취소":j.pay_status==="미수"?"미수":j.status==="완료"?"완료":j.status==="보류"?"보류":j.status==="입고수리"?"입고수리":""}
@@ -2401,7 +2403,7 @@ function asSortVal(col,x){const j=x.j,m=x.m;
   return asCell(col,j,x.c,m).replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").trim()}
 function asSortList(list){const S=asGetSort();const cache=new Map();const v=(x,col)=>{let o=cache.get(x);if(!o){o={};cache.set(x,o)}if(!(col in o))o[col]=asSortVal(col,x);return o[col]};
   /* 묶음: 미완료(접수·배정·보류, 전월 미완료 포함) → 완료·취소 → 미수. 각 묶음 안은 접수일자 순 */
-  const bo=x=>{const j=x.j;if(["접수","배정","보류","입고수리"].includes(j.status))return 0;if(j.pay_status==="미수"&&j.status!=="취소")return 2;return 1};
+  const bo=x=>{const j=x.j;if(["접수","배정대기","배정","보류","입고수리"].includes(j.status))return 0;if(j.pay_status==="미수"&&j.status!=="취소")return 2;return 1};
   list.sort((a,b)=>{if(bo(a)!==bo(b))return bo(a)-bo(b);for(const {c,d} of S){const A=v(a,c),B=v(b,c);const ea=A===""||A==null,eb=B===""||B==null;if(ea&&eb)continue;if(ea)return 1;if(eb)return -1;
     const r=typeof A==="number"&&typeof B==="number"?A-B:KO.compare(String(A),String(B));if(r)return r*d}{const A=a.j.request_date||"",B=b.j.request_date||"";if(A!==B)return A<B?-1:1}return regCmp(a.j,b.j)})}
 function regCmp(a,b){const x=a.created_at||"",y=b.created_at||"";return x<y?-1:x>y?1:(a.id<b.id?-1:a.id>b.id?1:0)}
@@ -2424,12 +2426,12 @@ function renderAsView0(){
     if(inM(j.request_date))b.push("접수");
     if(inM(j.done_date))b.push("처리");
     if(asPayRows(j).some(p=>inM(p.pay_date)))b.push("입금");
-    if(!b.length&&(j.request_date||"")<st0){if(["접수","배정","보류","입고수리"].includes(j.status))b.push("미처리");else if(j.pay_status==="미수"&&j.status!=="취소")b.push("미수")}
+    if(!b.length&&(j.request_date||"")<st0){if(["접수","배정대기","배정","보류","입고수리"].includes(j.status))b.push("미처리");else if(j.pay_status==="미수"&&j.status!=="취소")b.push("미수")}
     if(b.length)rows.push({j,c:custById(j.customer_id)||{},m:asMoney(j),b})});
   const mR=all.filter(j=>inM(j.request_date));
   const mP=all.filter(j=>j.status!=="취소"&&asPayRows(j).some(p=>inM(p.pay_date)));let mCard=0,mCash=0;mP.forEach(j=>asPayRows(j).forEach(p=>{if(!inM(p.pay_date))return;const a=Number(p.amount||0);if(jpCard(p.method))mCard+=a;else mCash+=a}));
   const un=all.filter(j=>j.pay_status==="미수"&&j.status!=="취소");const unSum=un.reduce((a,j)=>a+asPay(j).unpaid,0);
-  const op=all.filter(j=>["접수","배정","보류","입고수리"].includes(j.status));
+  const op=all.filter(j=>["접수","배정대기","배정","보류","입고수리"].includes(j.status));
   /* 담당자별 미수 (기사가 여럿이면 첫 번째 기사 기준 → 합계가 위 미수금과 같음) */
   const tech1=j=>{const t=(j.techs||[]).map(staffName).filter(Boolean)[0];if(t)return t;const n=String(j.tech_names||"").split(/[\s,/·]+/).filter(Boolean)[0];return n||"(미배정)"};
   const byT={};un.forEach(j=>{const t=tech1(j);(byT[t]=byT[t]||{n:0,a:0});byT[t].n++;byT[t].a+=asPay(j).unpaid});
@@ -3945,7 +3947,7 @@ function renderHomeView(){const td=today(),tm=addDays(td,1),ym=thisMonth(),[m0,m
   const mine=j=>(j.techs||[]).includes(me.id)||String(j.tech_names||"").split(/[\s,/·]+/).some(t=>t&&myNames.includes(t));
   const live=jobs.filter(j=>j.status!=="취소"&&(!(tech&&!isOffice())||mine(j)));const tk=j=>timeKey(j.visit_time);
   const tJobs=live.filter(j=>schDay(j)===td).sort((a,b)=>tk(a).localeCompare(tk(b))),nJobs=live.filter(j=>j.visit_date===tm).sort((a,b)=>tk(a).localeCompare(tk(b)));
-  const unasg=live.filter(j=>j.status==="접수"&&!(j.techs||[]).length&&!String(j.tech_names||"").trim());
+  const unasg=live.filter(j=>(j.status==="접수"||j.status==="배정대기")&&!(j.techs||[]).length&&!String(j.tech_names||"").trim());
   const leadDue=tech||noLd?[]:leads.filter(l=>leadOpen(l)&&l.next_date&&l.next_date<=td);
   const rv=tech||noRv?[]:recvItems();const rOpen=rv.filter(x=>x.open&&x.stage!=="대손처리");
   const rDue=rOpen.filter(x=>x.cs&&x.cs.next_date&&x.cs.next_date<=td),rBroke=rOpen.filter(x=>x.cs&&x.cs.promise_date&&x.cs.promise_date<td);
@@ -5406,7 +5408,7 @@ function renderCustJobs(c,kind){
 }
 function renderJobsView(kind){
   const payOk=j=>!ui.jpay||kind!=="as"||(ui.jpay==="open"?(!j.closed&&j.status!=="취소"):ui.jpay==="cancel"?j.status==="취소":j.pay_status===ui.jpay);
-  const stOk=j=>(kind==="as"&&(ui.jpay==="open"||ui.jpay==="cancel"))||ui.jst==="all"||(ui.jst==="open"?(j.status==="접수"||j.status==="배정"||j.status==="보류"||j.status==="입고수리"):j.status===ui.jst);
+  const stOk=j=>(kind==="as"&&(ui.jpay==="open"||ui.jpay==="cancel"))||ui.jst==="all"||(ui.jst==="open"?(j.status==="접수"||j.status==="배정대기"||j.status==="배정"||j.status==="보류"||j.status==="입고수리"):j.status===ui.jst);
   const list=jobs.filter(j=>j.kind===kind&&payOk(j)&&(ui.jscope!=="mine"||(j.techs||[]).includes(me.id))
      &&stOk(j)
      &&(!ui.jq||[j.customer_name,j.address,j.tech_names,j.symptom,(j.product||{}).serial,(j.techs||[]).map(staffName).join(" ")].join(" ").toLowerCase().includes(ui.jq.toLowerCase())))
@@ -5547,7 +5549,7 @@ function renderWorkView0(){
       <p class="mapt vhelp" style="margin:0">숫자를 누르면 아래 목록이 그 건들로 바뀝니다.</p></div><div class="sumbox">${sumT}</div></div>
     <div class="toolbar">
     <input id="jQ" class="wkq" type="search" placeholder="업체명(상호)·전화·주소·기사 검색" value="${esc(ui.jq)}" aria-label="검색">
-    <div class="nav wknav" role="group" aria-label="처리 상태">${[["","전체",stPool.length],["접수","접수",stN("접수")],["배정","배정",stN("배정")]].map(([k,l,n])=>`<button type="button" data-wst="${k}" class="${ui.wst===k?"on":""}">${l} ${n}</button>`).join("")}</div>
+    <div class="nav wknav" role="group" aria-label="처리 상태">${[["","전체",stPool.length],["접수","접수",stN("접수")],["배정대기","배정대기",stN("배정대기")],["배정","배정",stN("배정")]].map(([k,l,n])=>`<button type="button" data-wst="${k}" class="${ui.wst===k?"on":""}">${l} ${n}</button>`).join("")}</div>
     ${meHas("tech")?`<select id="jScope" aria-label="범위"><option value="mine" ${ui.jscope==="mine"?"selected":""}>내 배정 건</option><option value="all" ${ui.jscope==="all"?"selected":""}>전체</option></select>
     <div class="nav" role="group" aria-label="보기"><button type="button" data-wv="table" class="${ui.wview==="table"?"on":""}">표</button><button type="button" data-wv="card" class="${ui.wview==="card"?"on":""}">카드</button></div>`:""}
     <span style="flex:1"></span>
@@ -5839,7 +5841,7 @@ function jobDlg(j,c,kind,tpl,preset){
        if(tp&&tp.multi){}else if(tp&&paidJob&&pt.cost>0){if(tp.method==="미수"){pt.pay_status="미수";if(tp.memo)pt.pay_memo=tp.memo;if(tp.rowId)tpRow={_del:tp.rowId}}else if(tp.method){tpRow={pay_date:pt.done_date||today(),method:tp.method,payer:tp.name,amount:pt.cost,memo:tp.memo||""};Object.assign(pt,jpDerive([tpRow],pt.cost,""))}}}
      /* 완료했는데 받은 돈이 없으면(유상·청구금액 있음·입금 기록 없음) 납부 여부를 '미수'로 */
      if("cost" in pt&&pt.status==="완료"&&pt.paid_type!=="무상"&&Number(pt.cost||0)>0&&!pt.pay_status&&!pt.pay_date)pt.pay_status="미수";
-     if(off){pt.techs=f.getAll("tech");pt.tech_names=f.get("tech_names")||"";if(pt.status==="접수"&&(pt.techs.length||pt.tech_names))pt.status="배정"}
+     if(off){pt.techs=f.getAll("tech");pt.tech_names=f.get("tech_names")||"";if((pt.status==="접수"||pt.status==="배정대기")&&(pt.techs.length||pt.tech_names))pt.status="배정"}
      if(!isNew&&chgTo&&chgTo.customer_id!==j.customer_id){if(!(await askConfirm(`이 작업의 고객을 ‘${j.customer_name}’에서 ‘${chgTo.customer_name}’(으)로 바꿔 저장할까요?`)))return true;Object.assign(pt,chgTo)}
      /* 철거 범위·회수할 싱크대 */
      if(j.kind==="remove"&&(off||isNew)&&document.getElementById("rmBox")&&jobs.some(x=>"remove_scope" in x)){const rs={};document.querySelectorAll('#rmBox select[data-rms]').forEach(e=>{if(e.value)rs[e.dataset.rms]=e.value});
@@ -5864,12 +5866,12 @@ function jobDlg(j,c,kind,tpl,preset){
        pmsg=up.fail.length?` · 사진 ${up.ok}개 올림, ${up.fail.length}개 실패${fileErrHint(up.fail)}`:` · 사진 ${up.ok}개`;jpSel.forEach(x=>x.url&&URL.revokeObjectURL(x.url))}
      /* 설치 완료 → 계약 진행단계: 남은 금액이 있으면 '미수', 다 받았으면 '완료' (미정·확정일 때만) */
      /* 설치 상태 → 계약 진행단계: 접수(미배정)→미정 · 배정→확정 · 보류→보류 · 취소→취소 (계약이 미정·확정·보류·취소일 때만) */
-     {const jj=Object.assign({},j,pt,r.data||{});const MAP={"접수":"미정","배정":"확정","보류":"보류","취소":"취소"};if(jj.kind==="install"&&MAP[jj.status]&&isOffice()){const kk=jj.contract_id&&ctrById(jj.contract_id);const ns=MAP[jj.status];
+     {const jj=Object.assign({},j,pt,r.data||{});const MAP={"접수":"미정","배정대기":"미정","배정":"확정","보류":"보류","취소":"취소"};if(jj.kind==="install"&&MAP[jj.status]&&isOffice()){const kk=jj.contract_id&&ctrById(jj.contract_id);const ns=MAP[jj.status];
        if(kk&&["미정","확정","보류","취소"].includes(kk.stage)&&kk.stage!==ns){const {error:e5}=await sb.from("contracts").update({stage:ns}).eq("id",kk.id);if(!e5){kk.stage=ns;pmsg+=` · 계약 진행단계를 ‘${ns}’(으)로 바꿈`}}}}
      {const jj=Object.assign({},j,pt,r.data||{});if(jj.kind==="install"&&jj.status==="완료"&&isOffice()){const kk=jj.contract_id&&ctrById(jj.contract_id);if(kk&&["미정","확정","보류"].includes(kk.stage)){const st=payStat(kk);/* 다 받은 건만 완료. 무료체험처럼 금액이 아직 없거나 덜 받은 건은 미수 */const ns=Number(kk.amount||0)>0&&st.unpaid<=0?"완료":"미수";
        const {error:e4}=await sb.from("contracts").update({stage:ns}).eq("id",kk.id);if(!e4){kk.stage=ns;pmsg+=` · 계약 진행단계를 ‘${ns}’(으)로 바꿈`}}}}
      /* 철거 완료 → 그 계약 진행단계를 '철거완료'로 */
-     {const jj=Object.assign({},j,pt,r.data||{});if(jj.kind==="remove"&&jj.remove_scope!=="addon"&&["접수","배정","보류","입고수리"].includes(jj.status)&&isOffice()){const kk=rmCtrOf(jj);if(kk&&!["철거예정","철거완료","철거","취소"].includes(kk.stage)){const {error:e6}=await sb.from("contracts").update({stage:"철거예정"}).eq("id",kk.id);if(!e6){kk.stage="철거예정";pmsg+=" · 계약을 철거예정으로 바꿈"}}}}
+     {const jj=Object.assign({},j,pt,r.data||{});if(jj.kind==="remove"&&jj.remove_scope!=="addon"&&["접수","배정대기","배정","보류","입고수리"].includes(jj.status)&&isOffice()){const kk=rmCtrOf(jj);if(kk&&!["철거예정","철거완료","철거","취소"].includes(kk.stage)){const {error:e6}=await sb.from("contracts").update({stage:"철거예정"}).eq("id",kk.id);if(!e6){kk.stage="철거예정";pmsg+=" · 계약을 철거예정으로 바꿈"}}}}
      {const jj=Object.assign({},j,pt,r.data||{});if(jj.kind==="remove"&&jj.status==="완료"&&isOffice()){if(jj.remove_scope!=="addon"){const kk=rmCtrOf(jj);if(kk&&!["철거완료","취소"].includes(kk.stage)){const {error:e3}=await sb.from("contracts").update({stage:"철거완료"}).eq("id",kk.id);if(!e3){kk.stage="철거완료";pmsg+=" · 계약을 철거완료로 바꿈"}}
        try{await fetchStock();const n0=(stkUnits||[]).filter(u=>u.status==="중고확인").length;await stkRemoveSync();if((stkUnits||[]).filter(u=>u.status==="중고확인").length>n0)pmsg+=" · 제품을 재고(제품상태확인)로 넣음"}catch(_){}}
        try{const n=await sinkRemoveSync([Object.assign({},j,pt)]);if(n)pmsg+=` · 싱크대 ${n}건 철거회수 처리`}catch(_){}}}
