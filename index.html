@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261230052246">
+<meta name="hc-build" content="20261230052726">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -205,6 +205,14 @@ table[aria-label="내 DB 지역별"] tbody td{cursor:pointer}
 .mback{display:none}
 @media (max-width:760px){.body.mdet>aside{display:none}.body.mdet>.mback{display:flex;align-items:center;gap:10px;position:fixed;top:0;left:0;right:0;height:50px;padding:0 12px;z-index:61;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.06)}
   .body.mdet>.mback b{flex:1;min-width:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.body.mdet>.mback .btn.close{padding:6px 18px;font-weight:700}
+/* 좁은 화면 고객 상세: 이름(=고객정보 탭)·신규접수는 위 막대, 나머지 탭은 4칸씩 */
+.mback #mBackT{cursor:pointer;padding:4px 2px;border-bottom:3px solid transparent}.mback #mBackT.on{border-bottom-color:var(--accent);color:var(--accent)}
+.mback #mBackN{flex:none;padding:6px 10px;font-weight:700}
+.body.mdet .chead h2,.body.mdet #cIntake{display:none}
+.body.mdet .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.body.mdet .tabs .tab[data-t="info"]{display:none}
+.body.mdet .tabs .tab{border:1px solid var(--line);border-radius:8px;padding:7px 2px;margin:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;background:var(--panel)}
+.body.mdet .tabs .tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
   .body>aside>.search{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 2px 4px rgba(0,0,0,.05)}
   .body.mlist>#main{display:none}.body.mlist>aside{max-height:none}
   .body.mdet>#main{position:fixed;top:50px;left:0;right:0;bottom:0;z-index:60;overflow:auto;background:var(--bg);-webkit-overflow-scrolling:touch}
@@ -1519,7 +1527,7 @@ function renderCustView(){
   view().innerHTML=`<div class="body"><aside><div class="search">
     <div class="csf" role="search">${CSF.map(([k,l,ph])=>`<label class="csr"><span>${l}</span><span class="csi"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input data-cs="${k}" type="search" placeholder="${ph}" value="${esc((ui.cs||{})[k]||"")}" autocomplete="off"></span></label>`).join("")}</div>
     <div class="row"><span id="cnt"></span><span style="flex:1"></span><button class="btn sm" type="button" id="csClr">초기화</button><button class="btn pri sm" type="button" id="csGo" title="검색 (Enter)">검색</button>${isOffice()||me.role==="sales"?`<button class="btn sm bnew" type="button" id="bNewC">+ 새 고객</button>`:""}</div></div>
-    <div class="clist" id="clist"></div></aside><div class="mback" id="mBack"><b id="mBackT"></b><button type="button" class="btn sm close" id="mBackB">닫기</button></div><main id="main"></main></div>`;
+    <div class="clist" id="clist"></div></aside><div class="mback" id="mBack"><b id="mBackT" role="button" tabindex="0" title="고객정보"></b><button type="button" class="btn pri sm" id="mBackN" hidden>+ 신규접수</button><button type="button" class="btn sm close" id="mBackB">닫기</button></div><main id="main"></main></div>`;
   ui.stage=ui.ctype=ui.grade="";
   const go=()=>{ui.cs={};document.querySelectorAll("[data-cs]").forEach(i=>{ui.cs[i.dataset.cs]=i.value});renderCustList()};
   document.querySelectorAll("[data-cs]").forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();go()}}));
@@ -1532,7 +1540,8 @@ function renderCustView(){
 /* 휴대폰: 고객을 고르면 상세를 화면 전체로 띄우고, 왼쪽 위 '닫기'로 검색 화면에 돌아간다 */
 function custMdet(){const b=document.querySelector("#view .body")||document.querySelector(".body");if(!b)return;const c=custById(ui.sel);const on=!!(ui.mdet&&c&&window.innerWidth<760);
   if(on&&!b.classList.contains("mdet"))ui._mY=window.scrollY;b.classList.toggle("mdet",on);b.classList.toggle("mlist",!on&&window.innerWidth<760&&!!c);document.documentElement.classList.toggle("mdetopen",on);
-  const t=document.getElementById("mBackT");if(t)t.textContent=on?c.name:"";const m=document.getElementById("main");if(on&&m)m.scrollTop=0;
+  const t=document.getElementById("mBackT");if(t){t.textContent=on?c.name:"";t.classList.toggle("on",on&&ui.ctab==="info");t.onclick=()=>{if(ui.ctab!=="info"){ui.ctab="info";ui.draft=null;renderCustMain()}}}
+  /* 좁은 화면: 신규접수는 위 막대로 */{const nb=document.getElementById("mBackN"),ci=document.getElementById("cIntake");if(nb){nb.hidden=!(on&&ci);nb.onclick=()=>{const x=document.getElementById("cIntake");if(x)x.click()}}}const m=document.getElementById("main");if(on&&m)m.scrollTop=0;
   if(!on&&ui._mY!=null){const y=ui._mY;ui._mY=null;setTimeout(()=>window.scrollTo(0,y),0)}}
 function custSearchText(c){const ks=custContracts(c.id);return [c.name,c.biz_name,c.search_text,c.ceo,c.phone,c.phone2,c.address,c.biz_no,c.owner_name,staffName(c.owner),...ks.map(k=>k.serial+" "+k.product+" "+(k.xname||""))].join(" ").toLowerCase().replace(/[-\s]/g,"")}
 /* 고객 검색 칸: 업체명(상호)·시리얼·주소·담당자 (모두 띄어쓰기·- 무시, 여러 칸은 모두 맞아야 함) */
@@ -1572,6 +1581,7 @@ function renderCustMain(){
    <div class="tabs">${tabs.map(([k,l])=>`<button type="button" class="tab${ui.ctab===k?" on":""}" data-t="${k}">${l}</button>`).join("")}</div><div id="tabBody"></div>`;
   m.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ui.ctab=b.dataset.t;ui.draft=null;renderCustMain()});
   const ci=document.getElementById("cIntake");if(ci)ci.onclick=()=>jobDlg(null,c,ui.ctab==="as"?"as":(me.role==="tech"?"as":"ctr"));
+  try{const t=document.getElementById("mBackT"),nb=document.getElementById("mBackN"),on=document.querySelector(".body.mdet");if(t)t.classList.toggle("on",!!on&&ui.ctab==="info");if(nb)nb.hidden=!(on&&document.getElementById("cIntake"))}catch(_){}
   if(ui.ctab==="info")renderCustInfo(c);else if(ui.ctab==="lead")renderCustLeads(c);else if(ui.ctab==="recv")renderCustRecv(c);else if(ui.ctab==="ctr")renderContracts(c);else if(ui.ctab==="install"||ui.ctab==="as")renderCustJobs(c,ui.ctab);else if(ui.ctab==="files")renderCustFiles(c);else if(ui.ctab==="sms")renderCustSms(c);else renderConf(c);
 }
 /* 금액 칸: 화면에는 천 단위 쉼표(200,000), 프로그램이 읽는 값(.value)은 숫자만 */
