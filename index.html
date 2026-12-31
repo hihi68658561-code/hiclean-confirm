@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261231063042">
+<meta name="hc-build" content="20261231063244">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -5767,7 +5767,8 @@ function selChips(se,vertical){if(!se||se.dataset.chips)return;se.dataset.chips=
 function techLayout(j,c){const jf=document.getElementById("jf");if(!jf)return;const q=n=>jf.querySelector(`[name="${n}"]`);const as=asLike(j);
   const fOf=n=>{const e=q(n);return e&&(e.closest("label.f")||e.closest(".f"))};const hide=el=>{if(el)el.style.display="none"};const body=document.getElementById("jBody");
   const w=document.getElementById("jcWrap");if(w)w.innerHTML=techInfoHtml(j,c);
-  jf.classList.add("tmode");[...(as?[]:["status"]),"request_date","visit_date","tech_names","symptom"].forEach(n=>hide(fOf(n)));
+  jf.classList.add("tmode");[...(as?[]:["status","visit_date"]),"request_date","tech_names","symptom"].forEach(n=>hide(fOf(n)));
+  /* A/S 기사: 완료일자를 직접 고침(전날·다음날 처리, 일정 변경) — 완료로 저장하면 이 날짜가 완료일 */if(as){const vf=fOf("visit_date");if(vf){const tn=[...vf.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(tn)tn.textContent="완료일자";const vi=q("visit_date");if(vi){vi.readOnly=false;vi.disabled=false}}}
   if(as){const ss=q("status");if(ss){const cur=j.status;[...ss.options].forEach(o=>{if(!["보류","입고수리","취소","완료",cur].includes(o.value))o.remove()})}}
   {const dl=fOf("done_date");if(dl){const tn=[...dl.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(tn)tn.textContent="완료일";if(!as){dl.parentElement.style.gridTemplateColumns="minmax(150px,1fr) minmax(0,1.6fr)";dl.insertAdjacentHTML("afterend",`<p class="mapt" style="margin:0;align-self:end;padding-bottom:8px">작업을 마치면 완료일을 넣고 저장하세요. 완료 처리됩니다.</p>`)}}}
   {const t=jf.querySelector('input[name="tech"]');const ch=t&&t.closest(".chk");if(ch){hide(ch);hide(ch.previousElementSibling)}else [...jf.querySelectorAll(".f.mapt")].forEach(x=>{if(/담당 기사/.test(x.textContent)){hide(x);hide(x.nextElementSibling)}})}
@@ -5869,7 +5870,7 @@ function jobDlg(j,c,kind,tpl,preset){
      if(j.kind==="addon"&&(off||isNew)){j.product={product:(f.get("add_item")||"").trim(),size:(f.get("add_size")||"").trim()}}
      if(j.kind==="etc"&&!(f.get("kind_label")||"").trim()){toast("기타 구분 이름을 입력하세요 (예: 점검)");return true}
      const ctrSel=document.querySelector('#jf select[name="ctr_pick"]');const pt={...(ctrSel&&ctrSel.value!==(j.contract_id||"")?{contract_id:ctrSel.value||null,...(["install","remove"].includes(j.kind)&&ctrSel.value?{product:productOf(ctrById(ctrSel.value))}:{})}:{}),kind:j.kind,...("kind_label" in j||j.kind==="etc"?{kind_label:j.kind==="etc"?(f.get("kind_label")||"").trim():""}:{}),...(j.kind==="addon"&&(off||isNew)?{product:j.product}:{}),status:f.get("status")||j.status,done_date:(f.get("status")||j.status)==="완료"?(f.get("visit_date")||j.done_date||today()):null,result:f.get("result")||""};
-     if(pt.status==="완료"&&!pt.done_date)pt.done_date=today();
+     if(pt.status==="완료"&&!pt.done_date)pt.done_date=today();/* A/S 기사가 완료일자 칸을 바꾸고 아직 완료가 아니면 일정(방문일)을 그 날짜로 옮김 */if(!off&&!isNew&&asLike(j)&&pt.status!=="완료"&&!["입고수리","취소"].includes(pt.status)){const nv=f.get("visit_date");if(nv&&nv!==j.visit_date)pt.visit_date=nv}
      if(asLike(j)){Object.assign(pt,{paid_type:f.get("paid_type")||"",cost:Number(f.get("cost")||0)||0,pay_status:f.get("pay_status")||"",pay_method:f.get("pay_method")||"",pay_date:f.get("pay_date")||null,pay_name:(f.get("pay_name")||"").trim(),pay_memo:(f.get("pay_memo")||"").trim()});
        if(pt.paid_type==="무상"){pt.cost=0;pt.pay_status="";pt.pay_method=""}else{if(pt.cost&&!pt.paid_type)pt.paid_type="유상";if(pt.pay_method&&!pt.pay_status&&pt.cost)pt.pay_status="완료";if(pt.pay_status==="완료"&&!pt.pay_date)pt.pay_date=today()}
        if(off)pt.closed=!!f.get("closed");
