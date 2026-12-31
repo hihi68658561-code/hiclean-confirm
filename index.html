@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261231062536">
+<meta name="hc-build" content="20261231062836">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1119,8 +1119,8 @@ function mobDetail(c){mobRecent(c.id);const ks=custContracts(c.id);const up=(mob
 function mobSched(){if(ui.schTeam===undefined||!sevCanSee())ui.schTeam=me.role==="sales"?"sales":"install";if(!sevCanSee())ui.schTeam="install";if(ui.schTeam==="sales"){if(!ui.mvd)ui.mvd=ui.msd||today();return mobSalesSched()}
   const td=today();if(!ui.msd)ui.msd=td;if(ui.mall===undefined)ui.mall=!mobTechOnly();const d=ui.msd,mine=mobMine();
   const days=[];for(let i=-3;i<=3;i++)days.push(addDays(d,i));const W=["일","월","화","수","목","금","토"];const wd=x=>new Date(x+"T00:00:00").getDay();
-  const live=jobs.filter(j=>j.status!=="취소"&&(ui.mall||mine(j)));const cnt=x=>live.filter(j=>j.visit_date===x).length;const tk=j=>timeKey(j.visit_time);
-  const list=live.filter(j=>j.visit_date===d).sort((a,b)=>tk(a).localeCompare(tk(b)));
+  const live=jobs.filter(j=>j.status!=="취소"&&(ui.mall||mine(j)));/* 날짜는 주간일정·일정표와 같은 기준(완료면 완료일, 아니면 예정일) */const cnt=x=>live.filter(j=>schDay(j)===x).length;const tk=j=>timeKey(j.visit_time);
+  const list=live.filter(j=>schDay(j)===d).sort((a,b)=>tk(a).localeCompare(tk(b)));
   view().innerHTML=`<div class="m-body"><div style="display:flex;justify-content:center;margin:4px 0 8px">${sevTabs()}</div><div class="m-dt"><button type="button" class="m-dn" data-mdd="-7" aria-label="이전 주">‹</button>${days.map(x=>`<button type="button" class="${x===d?"on":""} ${x===td?"td":""} ${wd(x)===0?"sun":""}" data-mdx="${x}">${W[wd(x)]}<b>${+x.slice(8)}</b>${cnt(x)?`<i>${cnt(x)}</i>`:"<i>&nbsp;</i>"}</button>`).join("")}<button type="button" class="m-dn" data-mdd="7" aria-label="다음 주">›</button></div>
     <div class="m-srow"><div class="m-chips"><button type="button" class="${ui.mall?"":"on"}" data-mall="0">내 일정만</button><button type="button" class="${ui.mall?"on":""}" data-mall="1">전체</button></div><span style="display:inline-flex;gap:6px;align-items:center">${d!==td?`<button type="button" class="btn sm" data-mdx="${td}">오늘</button>`:""}<button type="button" class="btn sm mgo-work" id="mGoWork" title="당월 설치·A/S로 바로 가기">당월 설치·A/S ›</button></span></div>
     <section class="m-card"><h4>${+d.slice(5,7)}월 ${+d.slice(8)}일 (${W[wd(d)]})<span class="mapt">${list.length}건</span></h4>${list.map(j=>mobJobRow(j,ui.mall)).join("")||`<p class="mapt">잡힌 일정이 없습니다.</p>`}</section>
