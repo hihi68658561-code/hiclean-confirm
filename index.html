@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261231065702">
+<meta name="hc-build" content="20261231065732">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1145,7 +1145,7 @@ function mobWork(){if(!ui.wm)ui.wm=thisMonth();if(!["rcv","wait","asg","all"].in
   const all=B.carry.concat(B.new);const rows={rcv:all.filter(j=>j.status==="접수"),wait:all.filter(j=>j.status==="배정대기"),asg:all.filter(j=>j.status==="배정"),all};const [y,m]=ui.wm.split("-").map(Number);
   const KS=[["","전체"],["as","A/S"],["install","설치"],["remove","철거"],["addon","추가"],["move","이전"],["etc","기타"]];
   view().innerHTML=`<div class="m-body"><div class="m-sb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mwQ" type="search" autocomplete="off" placeholder="업체명·전화번호로 이번 달 작업 찾기" aria-label="작업 검색" value="${esc(ui.mwq||"")}"></div>
-    ${tech?`<div class="m-chips"><button type="button" class="${ui.mwall?"":"on"}" data-mwa="0">나의 배정건</button><button type="button" class="${ui.mwall?"on":""}" data-mwa="1">전체</button></div>`:""}
+    <div class="m-srow">${tech?`<div class="m-chips"><button type="button" class="${ui.mwall?"":"on"}" data-mwa="0">나의 배정건</button><button type="button" class="${ui.mwall?"on":""}" data-mwa="1">전체</button></div>`:"<span></span>"}<button type="button" class="btn sm mgo-work" id="mGoSch" title="일정표로 바로 가기">일정표 ›</button></div>
     <div class="m-mon"><button type="button" data-mwm="-1" aria-label="지난달">‹</button><b>${y}년 ${m}월</b><button type="button" data-mwm="1" aria-label="다음 달">›</button></div>
     <div class="m-sum">${[["rcv","접수","r"],["wait","배정대기",""],["asg","배정",""],["all","전체",""]].map(([k,l,c])=>`<button type="button" class="${ui.mwr===k?"on":""} ${c}" data-mwr="${k}"><b>${rows[k].length}</b>${l}</button>`).join("")}</div>
     <div class="m-chips m-kc">${KS.map(([k,l])=>{const n=rows[ui.mwr].filter(j=>!k||j.kind===k).length;return k&&!n&&ui.mwk!==k?"":`<button type="button" class="${ui.mwk===k?"on":""}" data-mwk="${k}">${l} ${n}</button>`}).join("")}</div><div id="mwL"></div></div>`;
@@ -1164,7 +1164,7 @@ function mobWork(){if(!ui.wm)ui.wm=thisMonth();if(!["rcv","wait","asg","all"].in
       +(list.length>200?`<p class="mapt m-more">${list.length}건 중 200건만 보입니다. 검색이나 종류로 좁혀 보세요.</p>`:"")+(!list.length?`<p class="mapt m-more">${qq?"찾는 작업이 없습니다.":"해당하는 작업이 없습니다."}</p>`:"");
     mobBindJobs();document.querySelectorAll("#mwL [data-mws]").forEach(b=>b.onclick=()=>{const c=custById(b.dataset.mws);if(c)smsDlg({c})})};
   q.addEventListener("input",draw);draw();
-  view().querySelectorAll("[data-mwr]").forEach(b=>b.onclick=()=>{ui.mwr=b.dataset.mwr;mobWork()});
+  view().querySelectorAll("[data-mwr]").forEach(b=>b.onclick=()=>{ui.mwr=b.dataset.mwr;mobWork()});{const g=document.getElementById("mGoSch");if(g)g.onclick=()=>{ui.view="sched";ui._fresh=true;render()}}
   view().querySelectorAll("[data-mwk]").forEach(b=>b.onclick=()=>{ui.mwk=b.dataset.mwk;mobWork()});
   view().querySelectorAll("[data-mwa]").forEach(b=>b.onclick=()=>{ui.mwall=b.dataset.mwa==="1";mobWork()});
   view().querySelectorAll("[data-mwm]").forEach(b=>b.onclick=()=>{const [yy,mm]=ui.wm.split("-").map(Number);const d=new Date(yy,mm-1+Number(b.dataset.mwm),1);ui.wm=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");mobWork()})}
