@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261231064135">
+<meta name="hc-build" content="20261231065509">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -104,6 +104,7 @@ dialog::backdrop{background:rgba(10,16,24,.45)}
 dialog .dh{padding:14px 18px;border-bottom:1px solid var(--line2);font-weight:700}
 dialog .db{padding:14px 18px;display:grid;gap:10px;max-height:60vh;overflow:auto}
 /* 창 안이 가로로 밀리지 않게 (폰에서 작업 창이 좌우로 움직이던 문제) */dialog .db{overflow-x:hidden}.lstype{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.lstype .chip{justify-content:flex-start;margin:0;white-space:nowrap}.tchips{display:flex;gap:5px;flex-wrap:nowrap;margin-top:2px}.tchips.v{flex-direction:column;gap:4px}.tchips{flex-wrap:wrap}.tch{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:3px 10px;font-size:13px;white-space:nowrap;color:inherit;cursor:pointer;line-height:1.4}.tchips.v{gap:3px;align-items:flex-start}.tch i{width:11px;height:11px;border:1.5px solid #9aa3ae;border-radius:50%;flex:none}.tch.on{border-color:var(--accent);background:#eaf2fe;color:var(--accent);font-weight:700}.tch.on i{border:3.5px solid var(--accent)}.tchips:not(.v){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.tchips:not(.v) .tch{justify-content:center;padding-left:4px;padding-right:4px}/* 크기는 교체부품 칩과 같게, 상태 칩은 같은 가로 폭 */
+#jf.tmode span:has(>.tnum),#jf.tmode legend:has(>.tnum){font-size:14.5px!important;font-weight:700!important;color:var(--ink,#1b2430)!important}#jf.tmode .tnum{font-size:14.5px}/* 9·10·11 번호 제목 글씨 크기 통일 */
 #jf.tmode .twrow{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:6px}#jf.tmode .twrow input{width:100%;min-width:0;box-sizing:border-box}
 .tchips.seg{display:grid!important;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}.tchips.seg .tch{border:0;border-radius:0;justify-content:center;padding:7px 4px;font-size:14px}.tchips.seg .tch+.tch{border-left:1px solid var(--line)}.tchips.seg .tch i{display:none}.tchips.seg .tch.on{background:#eaf2fe}
 #jf.tmode #payBox>.g3.tp2c{grid-template-columns:repeat(2,minmax(0,1fr))}
