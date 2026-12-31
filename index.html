@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261231070314">
+<meta name="hc-build" content="20261231070442">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -5502,9 +5502,9 @@ const doneOf=j=>j.done_date||j.visit_date||rdOf(j);
 const updOf=j=>(j.updated_at||j.created_at||"").slice(0,10)||rdOf(j);
 const WROWS=[["carry","이월접수"],["new","당월접수"],["done","완료"],["hold","보류"],["cancel","취소"],["open","미완료"]];
 function thisMonth(){return today().slice(0,7)}
-/* 영업 계정(기사 겸직 아님): 당월 설치리스트는 본인 건(고객 담당·3차 담당)의 설치·추가설치만 */
+/* 영업 계정(기사 겸직 아님): 당월 설치리스트는 본인 건(고객 담당·3차 담당)의 설치·추가설치·철거만 */
 function salesOnlyWork(){return me&&me.role==="sales"&&!meHas("tech")}
-function salesWorkOk(j){if(!["install","addon"].includes(j.kind))return false;const c=custById(j.customer_id);const k=ctrById(j.contract_id)||custContracts(j.customer_id)[0];return !!((c&&c.owner===me.id)||(k&&k.sales3===me.id))}
+function salesWorkOk(j){if(!["install","addon","remove"].includes(j.kind))return false;const c=custById(j.customer_id);const k=ctrById(j.contract_id)||custContracts(j.customer_id)[0];return !!((c&&c.owner===me.id)||(k&&k.sales3===me.id))}
 function monthBuckets(list,ym){
   const st=ym+"-01";const [y,m]=ym.split("-").map(Number);const en=(m===12?(y+1)+"-01":y+"-"+String(m+1).padStart(2,"0"))+"-01";
   const out={carry:[],new:[],done:[],hold:[],cancel:[],open:[]};
