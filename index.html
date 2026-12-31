@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261231054153">
+<meta name="hc-build" content="20261231054533">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -575,7 +575,7 @@ header.top #nav{order:4;flex:0 0 auto;width:calc(100% + 2*max(16px,env(safe-area
 .sheet .stmt .d span{display:inline-block;min-width:9mm;text-align:right}
 .sheet .sign{display:grid;grid-template-columns:1fr 1fr;row-gap:2mm;margin:2mm 6mm 0;font-weight:700;font-size:10pt}
 .sheet .sign > div{display:flex;align-items:baseline;gap:2mm;min-height:9mm;padding-top:3mm}
-.sheet .sign .ln{flex:1;padding:0 1mm;font-weight:400}
+.sheet .sign .ln{flex:1;padding:0 1mm;font-weight:400}.sheet .sign .lb{flex:none;width:19mm;white-space:nowrap}/* 칸 이름 폭을 같게 → 이름이 같은 세로줄에서 시작 */
 .sheet .sign .in{color:#333;font-weight:400;position:relative;white-space:nowrap;padding-right:2mm}
 .sheet .foot{margin-top:auto;border-top:.3mm solid #999;padding-top:3mm;display:grid;grid-template-columns:44mm 1fr 26mm;align-items:center;gap:4mm;font-size:8pt;color:#222;line-height:1.55}
 .sheet .foot img.logo{width:40mm}
@@ -755,10 +755,10 @@ function v(s){return esc(s)}
 function footer(){return `<div class="foot"><img class="logo" src="${LOGO}" alt=""><div>공&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;장 : 인천광역시 계양구 서운산단로1길 14, 1층<br>고객센터 : 인천광역시 계양구 서운산단로1길 14, 2층<br>대표전화 : 1899-7339 &nbsp;&nbsp; Fax : 032-714-3262<br>홈페이지 : http://www.hiclean365.com</div><img class="seal" src="${SEAL}" alt=""></div>`}
 function stmtDate(text,date){const [y,m,d]=ymd(date);return `<div class="stmt"><span>${text}</span><span class="d"><span>${y}</span>년<span>${m}</span>월<span>${d}</span>일</span></div>`}
 function signs(c,r){return `<div class="sign">
-  <div>업장명 :<span class="ln">${v(r.업장명)}</span></div>
-  <div>고 객 명 :<span class="ln">${v(r.custName||"")}</span><span class="in">${r.custSign?`<img class="sg" src="${r.custSign}" alt="">`:""}(서명/인)</span></div>
+  <div><span class="lb">업장명 :</span><span class="ln">${v(r.업장명)}</span></div>
+  <div><span class="lb">고 객 명 :</span><span class="ln">${v(r.custName||"")}</span><span class="in">${r.custSign?`<img class="sg" src="${r.custSign}" alt="">`:""}(서명/인)</span></div>
   <div></div>
-  <div>출장기사 :<span class="ln">${v(r.techName||"")}</span><span class="in">${(r.techSigns||[]).filter(Boolean).map((u,i,a)=>`<img class="sg" src="${u}" alt="" style="${a.length>1?`left:${-30+i*22}%`:""}">`).join("")}(서명/인)</span></div></div>`}
+  <div><span class="lb">출장기사 :</span><span class="ln">${v(r.techName||"")}</span><span class="in">${(r.techSigns||[]).filter(Boolean).map((u,i,a)=>`<img class="sg" src="${u}" alt="" style="${a.length>1?`left:${-30+i*22}%`:""}">`).join("")}(서명/인)</span></div></div>`}
 
 function sheetAS(r,c){
   r=r||{};c=c||{};const items=r.items||[];
