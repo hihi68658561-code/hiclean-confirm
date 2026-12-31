@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261231065509">
+<meta name="hc-build" content="20261231065702">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -5769,13 +5769,13 @@ function selChips(se,vertical){if(!se||se.dataset.chips)return;se.dataset.chips=
 function techLayout(j,c){const jf=document.getElementById("jf");if(!jf)return;const q=n=>jf.querySelector(`[name="${n}"]`);const as=asLike(j);
   const fOf=n=>{const e=q(n);return e&&(e.closest("label.f")||e.closest(".f"))};const hide=el=>{if(el)el.style.display="none"};const body=document.getElementById("jBody");
   const w=document.getElementById("jcWrap");if(w)w.innerHTML=techInfoHtml(j,c);
-  jf.classList.add("tmode");[...(as?[]:["status","visit_date"]),"request_date","tech_names","symptom"].forEach(n=>hide(fOf(n)));
-  /* A/S 기사: 완료일자를 직접 고침(전날·다음날 처리, 일정 변경) — 완료로 저장하면 이 날짜가 완료일 */if(as){const vf=fOf("visit_date");if(vf){const tn=[...vf.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(tn)tn.textContent="완료일자";const vi=q("visit_date");if(vi){vi.readOnly=false;vi.disabled=false}}}
-  if(as){const ss=q("status");if(ss){const cur=j.status;[...ss.options].forEach(o=>{if(!["보류","입고수리","취소","완료",cur].includes(o.value))o.remove()})}}
+  jf.classList.add("tmode");["request_date","tech_names","symptom"].forEach(n=>hide(fOf(n)));
+  /* 기사: 완료일자를 직접 고침(전날·다음날 처리, 일정 변경) — 완료로 저장하면 이 날짜가 완료일 (A/S·설치 같음) */{const vf=fOf("visit_date");if(vf){const tn=[...vf.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(tn)tn.textContent="완료일자";const vi=q("visit_date");if(vi){vi.readOnly=false;vi.disabled=false}}}
+  {const ss=q("status");if(ss){const cur=j.status;const keep=as?["보류","입고수리","취소","완료",cur]:["보류","취소","완료",cur];[...ss.options].forEach(o=>{if(!keep.includes(o.value))o.remove()})}}
   {const dl=fOf("done_date");if(dl){const tn=[...dl.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(tn)tn.textContent="완료일";if(!as){dl.parentElement.style.gridTemplateColumns="minmax(150px,1fr) minmax(0,1.6fr)";dl.insertAdjacentHTML("afterend",`<p class="mapt" style="margin:0;align-self:end;padding-bottom:8px">작업을 마치면 완료일을 넣고 저장하세요. 완료 처리됩니다.</p>`)}}}
   {const t=jf.querySelector('input[name="tech"]');const ch=t&&t.closest(".chk");if(ch){hide(ch);hide(ch.previousElementSibling)}else [...jf.querySelectorAll(".f.mapt")].forEach(x=>{if(/담당 기사/.test(x.textContent)){hide(x);hide(x.nextElementSibling)}})}
   /* 담당 기사·A/S 항목 분석용 줄은 기사 화면에서 숨김 */{const tr=jf.querySelector(".jtrow");if(tr){hide(tr);const lb=tr.previousElementSibling;if(lb&&/담당 기사/.test(lb.textContent))hide(lb)}}
-  /* 상태: 한 줄 선택칩, 유상/무상: 위아래 선택칩 */{const st=q("status");if(st&&as){selChips(st);const f=fOf("status");if(f)f.style.gridColumn="1/-1"}selChips(q("paid_type"),"seg");{const pf=fOf("paid_type");if(pf){const tn=[...pf.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(tn)tn.textContent="";pf.style.gridColumn="1/-1"}const r1=pf&&pf.parentElement;if(r1)r1.classList.add("tp2c")}
+  /* 상태: 한 줄 선택칩, 유상/무상: 위아래 선택칩 */{const st=q("status");if(st){selChips(st);const f=fOf("status");if(f)f.style.gridColumn="1/-1"}selChips(q("paid_type"),"seg");{const pf=fOf("paid_type");if(pf){const tn=[...pf.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(tn)tn.textContent="";pf.style.gridColumn="1/-1"}const r1=pf&&pf.parentElement;if(r1)r1.classList.add("tp2c")}
     /* 수리비용 합계는 입력칸 대신 아래 요약(영수증형)으로 */hide(fOf("cost"))}
   /* 입금 안내 문구 숨김 */jf.querySelectorAll("#payBox p.mapt").forEach(p=>{if(/일부만 받았으면/.test(p.textContent))hide(p)});setTimeout(()=>{const c=q("cost");if(c)c.dispatchEvent(new Event("input",{bubbles:true}))},0);
   hide(document.getElementById("asBox"));hide(document.getElementById("sinkBox"));hide(document.getElementById("addonBox"));hide(document.getElementById("rmBox"));if(!as)hide(document.getElementById("payBox"));{const cl=q("closed");if(cl)hide(cl.closest("label"))}
@@ -5786,9 +5786,9 @@ function techLayout(j,c){const jf=document.getElementById("jf");if(!jf)return;co
   const tl=fOf("end_time")||fOf("visit_time");
   if(as){const pb=document.getElementById("payBox");const lg=pb&&pb.querySelector("legend");if(lg)lg.innerHTML=`<b class="tnum">11</b>수리비용`;{const sum=()=>{const n=x=>Number((q(x)||{}).value||0)||0;const c=q("cost");if(c){c.value=(n("trip_fee")+n("part_fee")+n("det_fee"))||"";c.dispatchEvent(new Event("input",{bubbles:true}))}};["trip_fee","part_fee","det_fee","det_qty"].forEach(x=>{const e=q(x);if(e)e.addEventListener("input",()=>setTimeout(sum,0))});jf.querySelectorAll("[data-dq]").forEach(b=>b.addEventListener("click",()=>setTimeout(sum,0)));const cl=fOf("cost");if(cl){const tn=[...cl.childNodes].find(x=>x.nodeType===3);if(tn)tn.textContent="수리비용 합계"}req("cost")}{const fr=asFeeRule(j,c),pt_=q("paid_type"),tf=q("trip_fee");if(fr&&fr.over&&pt_&&!pt_.value&&tf&&!Number(tf.value||0)&&!Number((q("cost")||{}).value||0)&&j.status!=="완료"){pt_.value="유상";tf.value=fr.trip;setTimeout(()=>tf.dispatchEvent(new Event("input",{bubbles:true})),0)}}
   req("paid_type");{const a=q("trip_fee"),b=q("part_fee");const f=()=>{const ok=(Number(a&&a.value||0)||0)+(Number(b&&b.value||0)||0)>0||(q("paid_type")&&q("paid_type").value==="무상");[a,b].forEach(e=>{if(e){e.classList.add("treq");e.classList.toggle("tfill",ok)}})};[a,b,q("paid_type")].forEach(e=>{if(e){e.addEventListener("input",f);e.addEventListener("change",f)}});f()}/* 작업시간은 상태(·완료일) 바로 아래 */{const dl=fOf("done_date")||fOf("status");const row=dl&&dl.parentElement;if(tl&&row&&row!==jf){if(fOf("done_date"))row.style.gridTemplateColumns="minmax(0,1fr) minmax(0,1fr)";row.after(tl)}else if(tl&&dl)dl.after(tl);else if(tl&&pb)pb.after(tl)}}
-  else if(tl&&rl){const ap=document.getElementById("tpAPl");const dl=fOf("done_date");const row=dl&&dl.parentElement;if(row&&row!==jf)row.after(tl);else (ap||rl).after(tl);rl.style.display="";num(rl,rm?10:11,"비고");(ap||tl).after(rl)}
-  if(tl){num(tl,9,as?"작업일자 및 시간":"작업시간 (시작 ~ 종료)");
-    /* A/S: 9번 한 줄에 일자 · 시작 ~ 종료 */if(as){const vi=q("visit_date"),vt0=q("visit_time");const vf=fOf("visit_date");if(vi&&vt0&&vt0.parentElement&&vt0.parentElement.tagName==="SPAN"){vt0.parentElement.insertBefore(vi,vt0);vi.classList.add("twd");vt0.parentElement.classList.add("twrow");if(vf)hide(vf)}}const vt=q("visit_time"),et=q("end_time");if(vt){vt.readOnly=false;req(vt)}if(et)req(et)}}
+  else if(tl&&rl){/* 설치·철거도 A/S처럼: 상태 → 9 작업일자 및 시간 → 10 추가 부자재 → 11 비고 */const ap=document.getElementById("tpAPl");const dl=fOf("done_date")||fOf("status");const row=dl&&dl.parentElement;if(row&&row!==jf)row.after(tl);else if(dl)dl.after(tl);else (ap||rl).after(tl);if(ap)tl.after(ap);rl.style.display="";num(rl,rm?10:11,"비고");(ap||tl).after(rl)}
+  if(tl){num(tl,9,"작업일자 및 시간");
+    /* 9번 한 줄에 일자 · 시작 ~ 종료 */{const vi=q("visit_date"),vt0=q("visit_time");const vf=fOf("visit_date");if(vi&&vt0&&vt0.parentElement&&vt0.parentElement.tagName==="SPAN"){vt0.parentElement.insertBefore(vi,vt0);vi.classList.add("twd");vt0.parentElement.classList.add("twrow");if(vf)hide(vf)}}const vt=q("visit_time"),et=q("end_time");if(vt){vt.readOnly=false;req(vt)}if(et)req(et)}}
 /* 기사 화면의 결제 칸: 현금/카드/미수 + 입금자명·카드사명 (입금 기록이 아직 없을 때). 저장하면 입금 내역 한 줄로 들어간다 */
 function techPaySec(j){const box=document.getElementById("jpSec");if(!box)return null;
   box.innerHTML=`<div class="g3 tpg"><label class="f">결제방법<select id="tpM" class="treq"><option value="">(선택)</option><option>현금</option><option>카드</option><option>미수</option></select></label>
@@ -5873,7 +5873,7 @@ function jobDlg(j,c,kind,tpl,preset){
      if(j.kind==="addon"&&(off||isNew)){j.product={product:(f.get("add_item")||"").trim(),size:(f.get("add_size")||"").trim()}}
      if(j.kind==="etc"&&!(f.get("kind_label")||"").trim()){toast("기타 구분 이름을 입력하세요 (예: 점검)");return true}
      const ctrSel=document.querySelector('#jf select[name="ctr_pick"]');const pt={...(ctrSel&&ctrSel.value!==(j.contract_id||"")?{contract_id:ctrSel.value||null,...(["install","remove"].includes(j.kind)&&ctrSel.value?{product:productOf(ctrById(ctrSel.value))}:{})}:{}),kind:j.kind,...("kind_label" in j||j.kind==="etc"?{kind_label:j.kind==="etc"?(f.get("kind_label")||"").trim():""}:{}),...(j.kind==="addon"&&(off||isNew)?{product:j.product}:{}),status:f.get("status")||j.status,done_date:(f.get("status")||j.status)==="완료"?(f.get("visit_date")||j.done_date||today()):null,result:f.get("result")||""};
-     if(pt.status==="완료"&&!pt.done_date)pt.done_date=today();/* A/S 기사가 완료일자 칸을 바꾸고 아직 완료가 아니면 일정(방문일)을 그 날짜로 옮김 */if(!off&&!isNew&&asLike(j)&&pt.status!=="완료"&&!["입고수리","취소"].includes(pt.status)){const nv=f.get("visit_date");if(nv&&nv!==j.visit_date)pt.visit_date=nv}
+     if(pt.status==="완료"&&!pt.done_date)pt.done_date=today();/* A/S 기사가 완료일자 칸을 바꾸고 아직 완료가 아니면 일정(방문일)을 그 날짜로 옮김 */if(!off&&!isNew&&pt.status!=="완료"&&!["입고수리","취소"].includes(pt.status)){const nv=f.get("visit_date");if(nv&&nv!==j.visit_date)pt.visit_date=nv}
      if(asLike(j)){Object.assign(pt,{paid_type:f.get("paid_type")||"",cost:Number(f.get("cost")||0)||0,pay_status:f.get("pay_status")||"",pay_method:f.get("pay_method")||"",pay_date:f.get("pay_date")||null,pay_name:(f.get("pay_name")||"").trim(),pay_memo:(f.get("pay_memo")||"").trim()});
        if(pt.paid_type==="무상"){pt.cost=0;pt.pay_status="";pt.pay_method=""}else{if(pt.cost&&!pt.paid_type)pt.paid_type="유상";if(pt.pay_method&&!pt.pay_status&&pt.cost)pt.pay_status="완료";if(pt.pay_status==="완료"&&!pt.pay_date)pt.pay_date=today()}
        if(off)pt.closed=!!f.get("closed");
