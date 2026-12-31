@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261231054533">
+<meta name="hc-build" content="20261231055758">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -103,7 +103,7 @@ dialog{border:1px solid var(--line);border-radius:10px;padding:0;max-width:560px
 dialog::backdrop{background:rgba(10,16,24,.45)}
 dialog .dh{padding:14px 18px;border-bottom:1px solid var(--line2);font-weight:700}
 dialog .db{padding:14px 18px;display:grid;gap:10px;max-height:60vh;overflow:auto}
-/* 창 안이 가로로 밀리지 않게 (폰에서 작업 창이 좌우로 움직이던 문제) */dialog .db{overflow-x:hidden}.zv{position:fixed;inset:0;z-index:10000;background:rgba(20,24,30,.92);display:flex;flex-direction:column}.zvb{display:flex;gap:6px;align-items:center;padding:8px 10px;background:#111;color:#fff}.zvb button{background:#2b3240;color:#fff;border:0;border-radius:8px;padding:7px 12px;font-size:15px}.zvb .zvl{min-width:46px;text-align:center;font-size:13px}.zvs{flex:1;overflow:auto;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}.zvs img{display:block;width:100%;max-width:none;margin:0 auto;background:#fff}.mgo-work{background:#1f9d55!important;border-color:#1f9d55!important;color:#fff!important;font-weight:700}dialog .db>*,dialog .db .g3>*,dialog .db fieldset>*{min-width:0}dialog .db input,dialog .db select,dialog .db textarea{max-width:100%}dialog{max-width:calc(100vw - 12px)}
+/* 창 안이 가로로 밀리지 않게 (폰에서 작업 창이 좌우로 움직이던 문제) */dialog .db{overflow-x:hidden}.tchips{display:flex;gap:5px;flex-wrap:nowrap;margin-top:2px}.tchips.v{flex-direction:column;gap:4px}.tch{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1.5px solid var(--line);border-radius:18px;background:var(--panel);padding:7px 4px;font-size:13.5px;white-space:nowrap;color:inherit}.tchips.v .tch{justify-content:flex-start;padding:6px 10px}.tch i{width:13px;height:13px;border:1.5px solid #9aa3ae;border-radius:50%;flex:none}.tch.on{border-color:var(--accent);background:#eaf2fe;color:var(--accent);font-weight:700}.tch.on i{border:4px solid var(--accent)}.zv{position:fixed;inset:0;z-index:10000;background:rgba(20,24,30,.92);display:flex;flex-direction:column}.zvb{display:flex;gap:6px;align-items:center;padding:8px 10px;background:#111;color:#fff}.zvb button{background:#2b3240;color:#fff;border:0;border-radius:8px;padding:7px 12px;font-size:15px}.zvb .zvl{min-width:46px;text-align:center;font-size:13px}.zvs{flex:1;overflow:auto;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}.zvs img{display:block;width:100%;max-width:none;margin:0 auto;background:#fff}.mgo-work{background:#1f9d55!important;border-color:#1f9d55!important;color:#fff!important;font-weight:700}dialog .db>*,dialog .db .g3>*,dialog .db fieldset>*{min-width:0}dialog .db input,dialog .db select,dialog .db textarea{max-width:100%}dialog{max-width:calc(100vw - 12px)}
 dialog .df{padding:12px 18px;border-top:1px solid var(--line2);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-size:13px;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:6px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:80;max-width:calc(100% - 32px)}
@@ -503,7 +503,7 @@ dialog .df{justify-content:center}#dlgF:has(.btn:not(.close):not(.pri))::after{c
 #dlgF .gocust{margin-right:0}
 #jf fieldset{min-width:0}#jf.tmode fieldset{padding-left:8px!important;padding-right:8px!important}
 #jf.tmode .g3{gap:6px}#jf.tmode .g3>*{min-width:0}#jf.tmode .g3 input,#jf.tmode .g3 select{width:100%;min-width:0;box-sizing:border-box;padding-left:6px;padding-right:6px}
-#jf.tmode label.f:has(.detq){grid-column:1/3}#jf.tmode .detq{gap:4px}#jf.tmode .detq input{width:48px;flex:0 0 48px;text-align:center}#jf.tmode .detq .btn{padding-left:9px;padding-right:9px}
+#jf.tmode label.f:has(.detq){grid-column:auto}#jf.tmode .detq>span{display:none}#jf.tmode #payBox>.g3:nth-of-type(2){grid-template-columns:repeat(2,minmax(0,1fr))}#jf.tmode .detq{display:flex}#jf.tmode .detq input{flex:1 1 0!important;width:0!important;min-width:0}#jf.tmode .detq .btn{flex:none}#jf.tmode .detq{gap:4px}#jf.tmode .detq input{width:48px;flex:0 0 48px;text-align:center}#jf.tmode .detq .btn{padding-left:9px;padding-right:9px}
 @media (max-width:560px){#jf.tmode .g3.tpg{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}#jf.tmode .g3.tpg>label:nth-child(3){grid-column:1/-1}}
 #jpTbl thead{display:none}#jpTbl table,#jpTbl tbody{display:block;width:100%}
 #jpTbl tbody tr{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"d m a b" "p p n n";gap:3px 10px;padding:8px 0;border-bottom:1px solid var(--line2);align-items:center}
@@ -5756,6 +5756,10 @@ function techInfoHtml(j,c){const as=asLike(j);const k=ctrById(j.contract_id)||(a
        :[["싱크대 사이즈",E(j.sink_memo)],["추가 부자재",E(j.parts)],["특이사항",`<span style="white-space:pre-wrap">${E([j.symptom,c&&c.memo].filter(Boolean).join("\n"))}</span>`]])];
   if(j.kind==="remove")rows[4][0]="철거 예정일";
   return `<h3 class="ksec" style="margin:0">고객정보</h3><div class="tinfo">${rows.map(([l,v],i)=>`<div class="l"><b>${i+1}</b>${l}</div><div class="v">${v}</div>`).join("")}</div>${c?gradeWarn(c):""}`}
+/* 선택칸(select)을 칩 버튼으로 보여줌: 값은 원래 선택칸에 넣고 change를 일으켜 기존 처리 그대로 */
+function selChips(se,vertical){if(!se||se.dataset.chips)return;se.dataset.chips="1";se.style.display="none";const w=document.createElement("div");w.className="tchips"+(vertical?" v":"");
+  const opts=[...se.options].filter(o=>o.value);const draw=()=>{w.innerHTML=opts.map(o=>`<button type="button" class="tch${o.value===se.value?" on":""}" data-v="${esc(o.value)}" ${se.disabled?"disabled":""}><i></i>${esc(o.textContent)}</button>`).join("")};draw();se.after(w);
+  w.addEventListener("click",e=>{const b=e.target.closest(".tch");if(!b||b.disabled)return;se.value=b.dataset.v;se.dispatchEvent(new Event("input",{bubbles:true}));se.dispatchEvent(new Event("change",{bubbles:true}));draw()});se.addEventListener("change",draw)}
 function techLayout(j,c){const jf=document.getElementById("jf");if(!jf)return;const q=n=>jf.querySelector(`[name="${n}"]`);const as=asLike(j);
   const fOf=n=>{const e=q(n);return e&&(e.closest("label.f")||e.closest(".f"))};const hide=el=>{if(el)el.style.display="none"};const body=document.getElementById("jBody");
   const w=document.getElementById("jcWrap");if(w)w.innerHTML=techInfoHtml(j,c);
@@ -5763,6 +5767,9 @@ function techLayout(j,c){const jf=document.getElementById("jf");if(!jf)return;co
   if(as){const ss=q("status");if(ss){const cur=j.status;[...ss.options].forEach(o=>{if(!["보류","입고수리","취소","완료",cur].includes(o.value))o.remove()})}}
   {const dl=fOf("done_date");if(dl){const tn=[...dl.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(tn)tn.textContent="완료일";if(!as){dl.parentElement.style.gridTemplateColumns="minmax(150px,1fr) minmax(0,1.6fr)";dl.insertAdjacentHTML("afterend",`<p class="mapt" style="margin:0;align-self:end;padding-bottom:8px">작업을 마치면 완료일을 넣고 저장하세요. 완료 처리됩니다.</p>`)}}}
   {const t=jf.querySelector('input[name="tech"]');const ch=t&&t.closest(".chk");if(ch){hide(ch);hide(ch.previousElementSibling)}else [...jf.querySelectorAll(".f.mapt")].forEach(x=>{if(/담당 기사/.test(x.textContent)){hide(x);hide(x.nextElementSibling)}})}
+  /* 담당 기사·A/S 항목 분석용 줄은 기사 화면에서 숨김 */{const tr=jf.querySelector(".jtrow");if(tr){hide(tr);const lb=tr.previousElementSibling;if(lb&&/담당 기사/.test(lb.textContent))hide(lb)}}
+  /* 상태: 한 줄 선택칩, 유상/무상: 위아래 선택칩 */{const st=q("status");if(st&&as){selChips(st);const f=fOf("status");if(f)f.style.gridColumn="1/-1"}selChips(q("paid_type"),true)}
+  /* 입금 안내 문구 숨김 */jf.querySelectorAll("#payBox p.mapt").forEach(p=>{if(/일부만 받았으면/.test(p.textContent))hide(p)});
   hide(document.getElementById("asBox"));hide(document.getElementById("sinkBox"));hide(document.getElementById("addonBox"));hide(document.getElementById("rmBox"));if(!as)hide(document.getElementById("payBox"));{const cl=q("closed");if(cl)hide(cl.closest("label"))}
   const h=document.createElement("div");h.innerHTML=`<h3 class="ksec" style="margin:4px 0 0">${as?"처리 결과":j.kind==="remove"?"철거 결과":"설치 결과"} <small class="mapt" style="font-weight:400">기사 입력</small> <small style="font-weight:600;font-size:12.5px;color:#a15c00;margin-left:6px"><span class="treqsw"></span> 필수</small></h3>`;body.insertBefore(h,body.firstChild);
   const num=(el,n,t)=>{if(!el)return;const tn=[...el.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());const b=`<b class="tnum">${n}</b>`;if(tn){const sp=document.createElement("span");sp.innerHTML=b+esc(t);el.replaceChild(sp,tn)}else el.insertAdjacentHTML("afterbegin",`<span>${b}${esc(t)}</span>`)};
@@ -7070,6 +7077,7 @@ function fdata(id){const root=document.getElementById(id);const els=[...root.que
   const one=n=>{const e=els.filter(x=>x.name===n);if(!e.length)return null;const x=e[0];if(x.type==="radio"){const r=e.find(y=>y.checked);return r?r.value:null}if(x.type==="checkbox")return x.checked?(x.value||"on"):null;return x.value};
   return{get:one,has:n=>els.some(x=>x.name===n),getAll:n=>els.filter(x=>x.name===n&&x.type==="checkbox"&&x.checked).map(x=>x.value)}}
 function val(id){const el=document.getElementById(id);return el?el.value:""}
+document.addEventListener("scroll",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("db")&&t.scrollLeft)t.scrollLeft=0},true);
 function openDlg(h,b,btns){
   const d=document.getElementById("dlg");d.classList.remove("wide");document.getElementById("dlgH").innerHTML=h;document.getElementById("dlgB").innerHTML=b;
   const f=document.getElementById("dlgF");f.innerHTML="";
