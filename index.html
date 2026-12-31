@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261231045556">
+<meta name="hc-build" content="20261231051843">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -103,6 +103,7 @@ dialog{border:1px solid var(--line);border-radius:10px;padding:0;max-width:560px
 dialog::backdrop{background:rgba(10,16,24,.45)}
 dialog .dh{padding:14px 18px;border-bottom:1px solid var(--line2);font-weight:700}
 dialog .db{padding:14px 18px;display:grid;gap:10px;max-height:60vh;overflow:auto}
+/* 창 안이 가로로 밀리지 않게 (폰에서 작업 창이 좌우로 움직이던 문제) */dialog .db{overflow-x:hidden}dialog .db>*,dialog .db .g3>*,dialog .db fieldset>*{min-width:0}dialog .db input,dialog .db select,dialog .db textarea{max-width:100%}dialog{max-width:calc(100vw - 12px)}
 dialog .df{padding:12px 18px;border-top:1px solid var(--line2);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-size:13px;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:6px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:80;max-width:calc(100% - 32px)}
@@ -5689,8 +5690,11 @@ function jpSec(j,can,isNew){
     const last=rows.filter(p=>Number(p.amount||0)>0).map(p=>p.pay_date||"").filter(Boolean).sort().pop()||"-";
     if(real.length){const d=jpDerive(real,cost,q("pay_status").value);["pay_status","pay_method","pay_date","pay_name"].forEach(k=>{q(k).value=d[k]||""})}
     const ps=q("pay_status").value;
-    document.getElementById("jpSum").innerHTML=`<span>청구금액 <b>${won0(cost)}</b></span><span>입금합계 <b>${won0(paid)}</b></span><span>미수금 <b class="${un>0?"neg":""}">${won0(un)}</b></span><span>최종결제일 <b>${esc(last)}</b></span>
-      <span>납부 여부 ${real.length?`<span class="badge ${ps==="미수"?"s-미수":ps==="완료"?"s-완료":""}">${esc(ps||"-")}</span> <small class="mapt">(입금 내역으로 자동)</small>`:`<select id="jpSt" ${can?"":"disabled"} aria-label="납부 여부" style="padding:3px 6px"><option value="">(선택)</option><option value="미수" ${ps==="미수"?"selected":""}>미수</option>${ps==="완료"?`<option value="완료" selected>완료</option>`:""}</select>`}</span>`;
+    const psH=real.length?`<span class="badge ${ps==="미수"?"s-미수":ps==="완료"?"s-완료":""}" title="입금 내역으로 자동">${esc(ps||"-")}</span>`:`<select id="jpSt" ${can?"":"disabled"} aria-label="납부 여부" style="padding:3px 6px"><option value="">(선택)</option><option value="미수" ${ps==="미수"?"selected":""}>미수</option>${ps==="완료"?`<option value="완료" selected>완료</option>`:""}</select>`;
+    /* A/S(수리비용): 납부 여부는 '수리비용 합계' 옆 칸으로, 최종결제일은 표시 안 함 */
+    let psBox=document.getElementById("jpPs");if(!psBox&&q("trip_fee")){const cl=q("cost")&&q("cost").closest("label.f");if(cl){cl.insertAdjacentHTML("afterend",`<label class="f jpps">납부 여부<span id="jpPs" style="display:flex;align-items:center;min-height:36px"></span></label>`);psBox=document.getElementById("jpPs")}}
+    if(psBox)psBox.innerHTML=psH;
+    document.getElementById("jpSum").innerHTML=`<span>청구금액 <b>${won0(cost)}</b></span><span>입금합계 <b>${won0(paid)}</b></span><span>미수금 <b class="${un>0?"neg":""}">${won0(un)}</b></span>${psBox?"":`<span>최종결제일 <b>${esc(last)}</b></span><span>납부 여부 ${psH}${real.length?` <small class="mapt">(입금 내역으로 자동)</small>`:""}</span>`}`;
     const ss=document.getElementById("jpSt");if(ss)ss.onchange=()=>{q("pay_status").value=ss.value;drawSum()};
     const a=document.getElementById("jpA");if(a&&!a.value&&!a.dataset.touched)a.placeholder=un>0?`남은 ${won0(un)}`:"금액"};
   const drawTbl=()=>{const rows=shown();const ed=!isNew&&can;
@@ -5698,7 +5702,7 @@ function jpSec(j,can,isNew){
      ${rows.map((p,i)=>st.edit&&st.edit===p.id&&ed?`<tr class="pedit"><td><input type="date" data-f="pay_date" value="${esc(p.pay_date||"")}" aria-label="날짜"></td><td><select data-f="method" aria-label="수단">${JPMETH.map(m=>`<option ${m===p.method?"selected":""}>${m}</option>`).join("")}</select></td>
        <td><input data-f="payer" value="${esc(p.payer||"")}" list="cardList" aria-label="카드사·입금자"></td><td><input type="text" inputmode="numeric" data-won data-f="amount" value="${esc(p.amount)}" aria-label="금액" style="text-align:right"></td><td><input data-f="memo" value="${esc(p.memo||"")}" aria-label="메모"></td>
        <td style="white-space:nowrap"><button type="button" class="btn sm pri" data-jpsave="${p.id}">저장</button> <button type="button" class="btn sm" data-jpcancel>취소</button></td></tr>`
-     :`<tr><td style="white-space:nowrap">${esc(p.pay_date||"")}</td><td style="white-space:nowrap">${esc(p.method)}</td><td>${esc(p.payer||"")}</td><td class="num ${p.amount<0?"neg":""}">${won0(p.amount)}</td><td>${esc(p.memo||"")}</td>${can?`<td style="white-space:nowrap">${p.legacy?(isOffice()?`<button type="button" class="btn sm danger" data-jplegdel="1" title="예전 결제 칸을 비웁니다">삭제</button>`:`<small class="mapt">예전 칸</small>`):`${ed&&(isOffice()||p.created_by===me.id)?`<button type="button" class="btn sm" data-jpedit="${p.id}">수정</button> `:""}${isNew||isOffice()?`<button type="button" class="btn sm danger" data-jpdel="${isNew?i:p.id}">삭제</button>`:""}`}</td>`:""}</tr>`).join("")||`<tr><td colspan="6" class="mapt">입금 기록이 없습니다.${!isNew&&(j.pay_date||j.pay_name)?` (예전 기록: ${esc([j.pay_date,j.pay_method,j.pay_name].filter(Boolean).join(" · "))}, 금액 없음)`:""}</td></tr>`}</tbody></table>`;
+     :`<tr><td style="white-space:nowrap">${esc(p.pay_date||"")}</td><td style="white-space:nowrap">${esc(p.method)}${p.payer?`(${esc(p.payer)})`:""}</td><td></td><td class="num ${p.amount<0?"neg":""}">${won0(p.amount)}</td><td>${esc(p.memo||"")}</td>${can?`<td style="white-space:nowrap">${p.legacy?(isOffice()?`<button type="button" class="btn sm danger" data-jplegdel="1" title="예전 결제 칸을 비웁니다">삭제</button>`:`<small class="mapt">예전 칸</small>`):`${ed&&(isOffice()||p.created_by===me.id)?`<button type="button" class="btn sm" data-jpedit="${p.id}">수정</button> `:""}${isNew||isOffice()?`<button type="button" class="btn sm danger" data-jpdel="${isNew?i:p.id}">삭제</button>`:""}`}</td>`:""}</tr>`).join("")||`<tr><td colspan="6" class="mapt">입금 기록이 없습니다.${!isNew&&(j.pay_date||j.pay_name)?` (예전 기록: ${esc([j.pay_date,j.pay_method,j.pay_name].filter(Boolean).join(" · "))}, 금액 없음)`:""}</td></tr>`}</tbody></table>`;
     bindTbl()};
   const draw=()=>{drawTbl();drawSum()};
   const sync=async()=>{await reload(["jpays"]);const real=jpaysOf(j);/* 입금을 다 지우면 작업에 남은 결제 칸도 비운다 (안 그러면 '예전 칸'으로 다시 보임) */
