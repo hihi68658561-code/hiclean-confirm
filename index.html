@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261231025123">
+<meta name="hc-build" content="20261231025551">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -436,7 +436,7 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
 .wt.ld tr.rl2-o td{background:#E2EFDA!important;color:#1b1b1b}.wt.ld tr.rl2-r td{background:#FFE699!important;color:#1b1b1b}.wt.ld tr.rl2-r:hover td{background:#ffdb70!important}.wt.ld tr.rl2-c td,.wt.ld tr.rl2-d td{background:#D9D9D9!important;color:#1b1b1b}
 .tag.lst{display:inline-flex;justify-content:center;align-items:center;width:5.6em;padding-left:0!important;padding-right:0!important;box-sizing:border-box;white-space:nowrap;letter-spacing:-.4px;overflow:hidden}
 .tag.lst{background:#fff}.tag.lst-u{color:#c92a2a;border-color:#c92a2a}.tag.lst-b{color:#1971c2;border-color:#1971c2}.tag.lst-v{color:#0b7285;border-color:#0b7285}.tag.lst-w{color:#6741d9;border-color:#6741d9}
-.tag.lst-r{background:#FFE699;color:#8a5a00;border-color:#e0a800}.tag.lst-o{color:#2e7d32;border-color:#2e7d32}.tag.lst-c{background:#e9ecef;color:#6c757d;border-color:#e9ecef}.tag.lst-d{background:#EFE3D6;color:#6b4f2e;border-color:#d8c2a8}.lmsel{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field);font:inherit;font-size:14px}@media (max-width:760px){.lmsel{margin-left:auto}}.tag.ls-x보류,.tag.ls-x취소{background:#f1f3f5!important;color:#868e96!important;border-color:#ced4da!important;text-decoration:none}.tag.ls-x취소{color:#c92a2a!important}.sumwrap.rsw{row-gap:8px;align-items:stretch}
+.tag.lst-r{background:#FFE699;color:#8a5a00;border-color:#e0a800}.tag.lst-o{color:#2e7d32;border-color:#2e7d32}.tag.lst-c{background:#e9ecef;color:#6c757d;border-color:#e9ecef}.tag.lst-d{background:#EFE3D6;color:#6b4f2e;border-color:#d8c2a8}.lmsel{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field);font:inherit;font-size:14px}@media (max-width:760px){.mnav:has(.lmsel){margin-left:auto}.mnav .mnb{width:28px;height:28px}}.tag.ls-x보류,.tag.ls-x취소{background:#f1f3f5!important;color:#868e96!important;border-color:#ced4da!important;text-decoration:none}.tag.ls-x취소{color:#c92a2a!important}.sumwrap.rsw{row-gap:8px;align-items:stretch}
 /* 미수채권 PC: 카드 제목 줄(회수율 포함)은 한 줄, 칸은 그만큼 넓게(4칸 같은 폭). 단계 칩은 4칸×2줄, 카드 줄과 같은 총 폭 */
 @media (min-width:761px){.rkpis{grid-template-columns:repeat(4,minmax(185px,1fr))!important}.rkpis .kconv{flex-wrap:nowrap}.rkpis .kconv>small{font-size:11px;letter-spacing:-.3px}.sumwrap.rsw{flex-wrap:wrap}.rsw>.rown{flex:1 1 0;min-width:0;overflow-x:auto}.rsw>.rown th,.rsw>.rown td{padding-left:6px!important;padding-right:6px!important}.rkpis .kconv>span,.rkpis .kconv>small{white-space:nowrap}.rstages.rsgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}}.rhead{flex:1 0 100%;display:flex;align-items:center;gap:8px}.rsw>.rleft{align-content:start}.rsw>.rown{display:flex;align-self:stretch}.rsw>.rown>table{height:100%}@media (max-width:760px){.rsw>.rown>table{height:auto}.sumwrap.rsw{flex-direction:column}.rsw>.rleft{flex:none;width:100%!important;max-width:100%;min-width:0;grid-template-columns:minmax(0,1fr)!important}.rsw>.rleft>*{min-width:0;max-width:100%}.rsw>.rown{width:100%;max-width:100%}.rkpis .kpi>b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}.smsel{display:none;gap:6px;align-items:center;margin-bottom:8px}.smsel select{flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);font:inherit;font-size:14px}.dpbr{display:none}.dpord{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field);font:inherit;font-size:13px}.btn.bnew{background:#f5821f;border-color:#f5821f;color:#fff;font-weight:700}.btn.bnew:hover{background:#e06f10;border-color:#e06f10}
 /* 재고관리 (좁은 화면): TYPE 정리 옆에 중고 내역, 생산입고 등록요망 한 줄, 검색 한 줄, 상태 탭 한 줄 */
@@ -2013,10 +2013,16 @@ const SRTX={as:{on:()=>JSON.stringify(asGetSort())!==JSON.stringify(ADEFSORT),x:
   sk:{on:()=>!!ui.sksort&&!(ui.sksort.c==="od"&&ui.sksort.d===1),x:()=>{ui.sksort=null}}};
 function srtXBtn(k){const d=SRTX[k];return d&&d.on()?`<button class="btn" type="button" data-srtx="${k}" title="제목을 눌러 바꾼 정렬을 처음 상태로 되돌립니다" style="border-color:#e67e22;color:#c0560a">정렬 초기화</button>`:""}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-srtx]");if(!b)return;const d=SRTX[b.dataset.srtx];if(d){d.x();render()}});
-/* 월 이동: ◀ [달력 선택칸] ▶ 이번 달 */
-function monthNav(id,ym,nowId){return `<span class="mnav"><button class="btn mnb" type="button" data-mnav="${id}" data-ms="-1" aria-label="지난달" title="지난달">◀</button><input id="${id}" class="mnin" type="month" value="${esc(ym)}" aria-label="기준 월"><button class="btn mnb" type="button" data-mnav="${id}" data-ms="1" aria-label="다음달" title="다음달">▶</button><button class="btn sm mnow" type="button" id="${nowId}" ${ym===thisMonth()?'disabled title="지금 이번 달입니다"':""}>이번 달</button></span>`}
-function monthNavBind(id,go){document.querySelectorAll(`[data-mnav="${id}"]`).forEach(b=>b.onclick=()=>{const i=document.getElementById(id);const [y,m]=String(i.value||thisMonth()).split("-").map(Number);const d=new Date(y,m-1+Number(b.dataset.ms),1);go(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"))});
-}
+/* 월 이동: ◀ [달력 선택칸] ▶ 이번 달 — 모든 화면 공통. 버튼은 그 칸의 값을 바꾸고 change를 일으켜 화면마다 원래 처리로 넘김 */
+function monthNav(id,ym,nowId,inner,extra){const cur=ym&&ym!=="all"?ym:"";
+  return `<span class="mnav"><button class="btn mnb" type="button" data-mnav="${id}" data-ms="-1" aria-label="지난달" title="지난달">◀</button>${inner||`<input id="${id}" class="mnin" type="month" value="${esc(cur)}" aria-label="기준 월">`}<button class="btn mnb" type="button" data-mnav="${id}" data-ms="1" aria-label="다음달" title="다음달">▶</button><button class="btn sm mnow" type="button" ${nowId?`id="${nowId}"`:""} data-mnow="${id}" ${cur===thisMonth()?'disabled title="지금 이번 달입니다"':""}>이번 달</button>${extra||""}</span>`}
+function ymShift(ym,d){const [y,m]=ym.split("-").map(Number);const t=new Date(y,m-1+d,1);return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")}
+function monthNavBind(){}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mnav],[data-mnow]");if(!b||b.disabled)return;if(b.dataset.mnow!=null&&b.onclick)return;
+  const el=document.getElementById(b.dataset.mnav||b.dataset.mnow);if(!el)return;const cur=el.value&&el.value!=="all"?el.value:"";
+  const t=b.dataset.mnow!=null?thisMonth():cur?ymShift(cur,Number(b.dataset.ms)):thisMonth();
+  if(el.tagName==="SELECT"&&![...el.options].some(o=>o.value===t))return toast("더 이상 이동할 달이 없습니다");
+  el.value=t;el.dispatchEvent(new Event("change",{bubbles:true}))});
 function cfClearBtn(t){const n=cfActive(t);return n?`<button class="btn" type="button" data-cfclr="${t}" title="열 필터를 모두 풉니다">필터 해제 (${n})</button>`:""}
 function cfBind(t,re){view().querySelectorAll(TCFG[t].sel+" thead .fbtn").forEach(b=>b.onclick=e=>{e.stopPropagation();cfOpen(t,b.dataset.fc,b,re)});
   const c=view().querySelector(`[data-cfclr="${t}"]`);if(c)c.onclick=()=>{ui.cf[t]={};re()}}
@@ -2262,12 +2268,12 @@ function renderAllView0(){
   if(ui.aq2===undefined)ui.aq2="";if(!ui.allN)ui.allN=300;
   const rows=contracts.filter(monthClosed).map(k=>({k,c:custById(k.customer_id)||{},s:payStat(k),b:[]}));
   if(jobChk())jobs.forEach(j=>{if(j.kind!=="addon"||j.chk_month!=="OK")return;const k=addonRow(j);rows.push({k,c:custById(j.customer_id)||{},s:payStat(k),b:[],a:j})});
-  const qq=ui.aq2.trim().toLowerCase();
-  let list=rows.filter(x=>!qq||[x.c.name,x.c.search_text,x.c.ceo,x.c.phone,x.c.phone2,x.c.address,x.k.serial,x.k.memo,x.k.approval,staffName(x.k.sales3),x.k.sales3_name].join(" ").toLowerCase().includes(qq));
+  const qq=ui.aq2.trim().toLowerCase();if(ui.allm===undefined)ui.allm="";/* 월 선택: 비우면 전체 기간. 기준은 설치일(없으면 계약일) */
+  let list=rows.filter(x=>!ui.allm||String(baseDate(x.k)).slice(0,7)===ui.allm).filter(x=>!qq||[x.c.name,x.c.search_text,x.c.ceo,x.c.phone,x.c.phone2,x.c.address,x.k.serial,x.k.memo,x.k.approval,staffName(x.k.sales3),x.k.sales3_name].join(" ").toLowerCase().includes(qq));
   sortCtrList(list);list=list.filter(x=>!x.a).concat(list.filter(x=>x.a));/* 추가설치는 맨 아래 */
   list=cfApply("all",list,(c,x)=>cfText(ctrCell(c,x.k,x.c,x.s,x.b)));
   const cols=xSplitCols(getCols("all").filter(k=>!(me.role==="sales"&&CHKCOLS.includes(k))));const shown=list.slice(0,ui.xAll||ui.allFull?1e9:ui.allN);
-  view().innerHTML=`<div class="toolbar"><h2 style="margin:0;font-size:18px">전체리스트</h2><p class="mapt vhelp" style="margin:0">월마감(OK)된 계약이 기간 상관없이 모두 나옵니다.</p>${hasMonthCol()?"":`<span class="warnbox" style="margin:0">월마감을 쓰려면 Supabase에서 phase1x.sql을 실행해 주세요.</span>`}</div>
+  view().innerHTML=`<div class="toolbar"><h2 style="margin:0;font-size:18px">전체리스트</h2>${monthNav("caM",ui.allm,"","",`<button type="button" class="btn sm${ui.allm?"":" pri"}" id="caMAll" title="기간 상관없이 모두">전체 기간</button>`)}<p class="mapt vhelp" style="margin:0">월마감(OK)된 계약이 나옵니다. 월을 고르면 그 달에 설치한(설치일이 없으면 계약일) 건만 보이고, ‘전체 기간’을 누르면 기간 상관없이 모두 나옵니다.</p>${hasMonthCol()?"":`<span class="warnbox" style="margin:0">월마감을 쓰려면 Supabase에서 phase1x.sql을 실행해 주세요.</span>`}</div>
    <div class="toolbar catb"><input id="caQ" type="search" style="width:270px" placeholder="업체명(상호)·대표자·전화·주소·시리얼·담당 검색" value="${esc(ui.aq2)}">
      <button type="button" class="btn${ui.allFull?" pri":""}" id="caFull" title="${ui.allFull?"다시 300건씩 나눠 봅니다":"300건씩 끊지 않고 전부 한 번에 봅니다"}">${ui.allFull?"300건씩 보기":"전체"}</button>
      <span class="mapt" id="caCnt">${list.length}건${list.length>shown.length?` 중 ${shown.length}건 표시`:""}</span>
@@ -2279,7 +2285,7 @@ function renderAllView0(){
   view().querySelectorAll(".wtbox").forEach(hbar);
   const re=()=>renderAllView();
   document.getElementById("caCols").onclick=()=>colPicker(re,"all");
-  document.getElementById("caSort").onclick=()=>sortPicker(re);{const x=document.getElementById("caSortX");if(x)x.onclick=()=>{setSort(null);re()}}cfBind("all",re);
+  document.getElementById("caSort").onclick=()=>sortPicker(re);{const m=document.getElementById("caM");if(m)m.onchange=()=>{ui.allm=m.value||"";re()};const a=document.getElementById("caMAll");if(a)a.onclick=()=>{ui.allm="";re()}}{const x=document.getElementById("caSortX");if(x)x.onclick=()=>{setSort(null);re()}}cfBind("all",re);
   const bk=document.getElementById("caBulk");if(bk)bk.onclick=bulkMonthClose;
   const fb=document.getElementById("caFull");if(fb)fb.onclick=()=>{ui.allFull=!ui.allFull;ui.allN=300;if(ui.allFull){fb.textContent="불러오는 중…";fb.disabled=true;setTimeout(re,30)}else re()};
   /* 더 보기: 표를 다시 그리지 않고 아래에 이어 붙임 */
@@ -2488,7 +2494,7 @@ function renderAsView0(){
   const label=[ui.akpi&&KPI[ui.akpi]?KPI[ui.akpi][0]:"",ui.atech,ui.arow?ASTAT.find(y=>y[0]===ui.arow)[1]:"",ui.apt].filter(Boolean).join(" · ");
   view().innerHTML=`${hasAsx()||!all.length?"":`<div class="sec" style="max-width:none"><p class="warnbox">A/S 상세 칸(조치방법·출장비·부품비·거리·만족도·세금계산서)이 아직 없습니다. Supabase SQL Editor에서 <b>phase1q.sql</b>을 실행해 주세요.</p></div>`}
    <div class="sumwrap asw"><div class="ashd" style="display:grid;gap:8px;align-content:start"><div class="ast" style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;font-size:18px">A/S관리</h2>${isOffice()?`<button class="btn sm" type="button" id="aAna" title="A/S 항목·지역·설치년도·제품별 월간 분석">📊 A/S 분석</button>`:""}
-      <input id="aM" type="month" value="${esc(ui.am)}" aria-label="기준 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.am!==thisMonth()?`<button class="btn sm" type="button" id="aNow">이번 달</button>`:""}</div>
+      ${monthNav("aM",ui.am,"aNow")}</div>
       <div class="kpis akp"><div class="kpi kc ${ui.akpi==="rcv"?"on":""}" data-akpi="rcv" role="button" tabindex="0"><span class="kconv"><span>당월 접수</span><small>유상 ${mR.filter(j=>asPt(j)==="유상").length} · 무상 ${mR.filter(j=>asPt(j)==="무상").length}</small></span><b>${mR.length}건</b></div>
        <div class="kpi kc ${ui.akpi==="pay"?"on":""}" data-akpi="pay" role="button" tabindex="0"><span>당월 입금</span><b>${won0(mCard+mCash)}원</b><small>카드 ${won0(mCard)} · 현금 ${won0(mCash)}</small></div>
        <div class="kpi bad kc ${ui.akpi==="unpaid"?"on":""}" data-akpi="unpaid" role="button" tabindex="0"><span>미수금 (미수 ${un.length}건)</span><b>${won0(unSum)}원</b></div>
@@ -2715,7 +2721,7 @@ function renderSchedView0(){
     st.textContent=window.innerWidth<768?`.wt.sch .sf1{left:0}.wt.sch .sf2{left:${w[0]}px;box-shadow:inset -3px 0 0 #555}.wt.sch .sf3{display:none}`
       :`.wt.sch .sf1{left:0}.wt.sch .sf2{left:${w[0]}px}.wt.sch .sf3{left:${w[0]+w[1]}px}`})();
   const re=()=>renderSchedView();sevBindTabs(re);
-  document.getElementById("sM").onchange=e=>{if(e.target.value){ui.sm=e.target.value;if(ui.sm===thisMonth())ui.schJump=true;re()}};monthNavBind("sM",v=>{ui.sm=v;if(ui.sm===thisMonth())ui.schJump=true;re()});
+  document.getElementById("sM").onchange=e=>{if(e.target.value){ui.sm=e.target.value;if(ui.sm===thisMonth())ui.schJump=true;re()}};
   const sn=document.getElementById("sNow");if(sn)sn.onclick=()=>{ui.sm=thisMonth();ui.schJump=true;re()};
   view().querySelectorAll("[data-shide]").forEach(x=>x.onchange=()=>{const h=schHidden();x.checked?h.delete(x.dataset.shide):h.add(x.dataset.shide);schSetHidden(h);re()});
   const tb=view().querySelector(".wt.sch tbody");
@@ -2798,7 +2804,7 @@ function renderSalesSched(){if(!ui.sm)ui.sm=thisMonth();const [st0,en0]=monthRan
     let st=document.getElementById("frzSch");if(!st){st=document.createElement("style");st.id="frzSch";document.head.appendChild(st)}
     st.textContent=window.innerWidth<768?`.wt.sch .sf1{left:0}.wt.sch .sf2{left:${w[0]}px;box-shadow:inset -3px 0 0 #555}.wt.sch .sf3{display:none}`:`.wt.sch .sf1{left:0}.wt.sch .sf2{left:${w[0]}px}.wt.sch .sf3{left:${w[0]+w[1]}px}`})();
   const re=()=>renderSchedView();sevBindTabs(re);
-  document.getElementById("sM").onchange=e=>{if(e.target.value){ui.sm=e.target.value;if(ui.sm===thisMonth())ui.schJump=true;re()}};monthNavBind("sM",v=>{ui.sm=v;if(ui.sm===thisMonth())ui.schJump=true;re()});
+  document.getElementById("sM").onchange=e=>{if(e.target.value){ui.sm=e.target.value;if(ui.sm===thisMonth())ui.schJump=true;re()}};
   const sn=document.getElementById("sNow");if(sn)sn.onclick=()=>{ui.sm=thisMonth();ui.schJump=true;re()};
   view().querySelectorAll("[data-vhide]").forEach(x=>x.onchange=()=>{const h=sevHidden();x.checked?h.delete(x.dataset.vhide):h.add(x.dataset.vhide);sevSetHidden(h);re()});
   const tb=view().querySelector(".wt.sch tbody");if(tb)tb.onclick=e=>{const t=e.target.closest("td");if(!t)return;
@@ -3053,7 +3059,7 @@ function renderLeadView0(){
   const lSalNames=(()=>{const m=new Map();src.filter(l=>inCh(l,ui.lrow)&&(!ui.lold||old30(l))).forEach(l=>{const k=salOf(l);m.set(k,(m.get(k)||0)+1)});return [...m.entries()].sort((a,b)=>(a[0]==="(미배정)")-(b[0]==="(미배정)")||b[1]-a[1]||KO.compare(a[0],b[0]))})();
   view().innerHTML=`<div class="sumwrap lsw"><div class="lhead"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">DB관리</h2>${isOffice()?`<button class="btn sm" type="button" id="lAna" title="연도·월별 DB 분석">📊 DB 분석</button>`:""}
       ${(()=>{/* 월 선택칸: 맨 위 '전체(기간 상관없이)' + 접수가 있는 첫 달 ~ 이번 달 */const tm=thisMonth();let st=(leads||[]).reduce((m,l)=>{const d=String(l.recv_date||"").slice(0,7);return /^\d{4}-\d{2}$/.test(d)&&d<m?d:m},tm);if(ui.lm<st)st=ui.lm;const ms=[];const pm=d=>{let [y,m]=d.split("-").map(Number);m--;if(!m){m=12;y--}return y+"-"+String(m).padStart(2,"0")};for(let d=tm;d>=st&&ms.length<120;d=pm(d))ms.push(d);
-        return `<select id="lM" class="lmsel" aria-label="기준 월"><option value="all" ${ui.lall?"selected":""}>전체 (기간 상관없이)</option>${ms.map(d=>`<option value="${d}" ${!ui.lall&&ui.lm===d?"selected":""}>${d.slice(0,4)}년 ${+d.slice(5)}월</option>`).join("")}</select>`})()}</div>
+        return monthNav("lM",ui.lall?"all":ui.lm,"",`<select id="lM" class="lmsel" aria-label="기준 월"><option value="all" ${ui.lall?"selected":""}>전체 (기간 상관없이)</option>${ms.map(d=>`<option value="${d}" ${!ui.lall&&ui.lm===d?"selected":""}>${d.slice(0,4)}년 ${+d.slice(5)}월</option>`).join("")}</select>`)})()}</div>
       <p class="mapt vhelp" style="margin:0"><b>목록 기준</b><br>진행 중(미배정 ~ 미수)은 월과 상관없이 끝날 때까지 모두 나오고, 끝난 건(종결-판매·보류/취소·철거)은 고른 달에 접수한 건만 나옵니다. 위쪽 카드는 고른 달 기준입니다.<br>‘연락할 건’ = 상담 단계(미배정·방문전·방문완료)에서 다음 연락일이 오늘이거나 지난 건.<br><br><b>진행상태</b><br>1. 미배정 : 신규접수되어 담당자 배정되기 전<br>2. 방문전 : 담당자 배정되었으나 1차 방문 전<br>3. 방문완료 : 1차 방문 ~ 계약 전<br>4. 설치대기 : 계약체결 ~ 설치 전<br>5. 미수 : 설치완료 ~ 완불 전<br>6. 종결-판매 : 완불, 업무종결<br>7. 보류/취소 : 취소, 보류 등<br>8. 철거 : 계약 후 철거</p></div>
       <div class="lleft"><div class="kpis lkpis ${!isOffice()&&meHas("sales")?"lk3":""}"><div class="kpi kc ${ui.lkpi==="mon"?"on":""}" data-lkpi="mon" role="button" tabindex="0"><span>${ui.lall?"전체 상담":"당월 접수"}</span><b>${mon.length}건</b></div>
        <div class="kpi kc ${ui.lkpi==="ord"?"on":""}" data-lkpi="ord" role="button" tabindex="0"><span class="kconv"><span>계약</span><small>전환율 ${conv}%</small></span><b>${ord.length}건</b></div>
@@ -4283,7 +4289,7 @@ async function renderSinkView(){/* 모바일 화면에서 저장·삭제 뒤 다
   view().innerHTML=`<div class="toolbar" style="padding:16px 20px 0;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">싱크대 발주</h2>${skTabs()}${off?"":`<span class="mapt">내 발주</span>`}<span style="flex:1"></span>${off?`<span style="position:relative"><button class="btn" type="button" id="skImp" aria-haspopup="menu">가져오기 ▾</button><input type="file" id="skHistIn" accept=".xlsx,.xls" hidden></span>`:""}${me.role==="tech"?"":`<button class="btn pri" type="button" id="skNew">+ 신규발주</button>`}</div>
    ${ui.noSink?`<div class="sec"><p class="warnbox">싱크대 발주를 쓰려면 Supabase SQL Editor에서 <b>phase1ze.sql</b>을 실행해 주세요.</p></div>`:""}
    <div class="toolbar sktb" style="flex-wrap:wrap"><input id="skQ" type="search" placeholder="업체명·담당자·품명 검색" value="${esc(ui.skq)}">
-     <span class="skmr" style="display:inline-flex;align-items:center;gap:4px"><input id="skM1" type="month" value="${esc(ui.skm1)}" aria-label="발주 시작 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">~<input id="skM2" type="month" value="${esc(ui.skm2)}" aria-label="발주 종료 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)"></span>
+     <span class="skmr mnav" style="display:inline-flex;align-items:center;gap:4px"><button class="btn mnb" type="button" id="skMP" aria-label="지난달" title="지난달">◀</button><input id="skM1" class="mnin" type="month" value="${esc(ui.skm1)}" aria-label="발주 시작 월">~<input id="skM2" class="mnin" type="month" value="${esc(ui.skm2)}" aria-label="발주 종료 월"><button class="btn mnb" type="button" id="skMN" aria-label="다음달" title="다음달">▶</button><button class="btn sm mnow" type="button" id="skMT" ${ui.skm1===thisMonth()&&ui.skm2===thisMonth()?"disabled":""}>이번 달</button></span>
      <div class="rstages sknav"><button type="button" class="chip ${ui.skst?"":"on"}" data-sks="">전체 ${per.length}</button><button type="button" class="chip ${ui.skst==="미출고"?"on":""}" data-sks="미출고" title="출고완료·취소·재고를 뺀 발주">미출고 ${per.filter(SK_NOTOUT).length}</button>${["신규접수","주문완료","입고완료","출고완료","취소"].map(s=>{const L=skLbl(s);const sh={신규접수:"신·접",발주완료:"발·완",입고완료:"입·완",출고완료:"출·완"}[L];return `<button type="button" class="chip ${ui.skst===s?"on":""}" data-sks="${s}" title="${esc(L)}"><span class="tag sk-${s}">${sh?`<span class="kl-l">${L}</span><span class="kl-s">${sh}</span>`:L}</span> ${cnt(s)}</button>`}).join("")}</div>
      <span class="mapt skcnt">${list.length}건</span>${cfClearBtn("sk")}<span style="flex:1"></span>${srtXBtn("sk")}${off?`<button class="btn" type="button" id="skBulk" ${ui.sksel.size?"":"disabled"}>진행사항변경</button>`:""}<button class="btn danger" type="button" id="skDel" ${ui.sksel.size?"":"disabled"}>선택 삭제 (${ui.sksel.size})</button></div>
    <div class="wrapx vis" style="padding-top:6px"><div class="wtbox"><table class="wt sk"><thead><tr><th class="skchk"><input type="checkbox" id="skAll" aria-label="전체 선택"></th>${skHead()}</tr></thead>
@@ -4291,7 +4297,7 @@ async function renderSinkView(){/* 모바일 화면에서 저장·삭제 뒤 다
      ${off&&list.length?`<tfoot><tr><th colspan="6">합계</th><th class="num">${tot.qty}</th><th></th><th></th><th class="num">${won0(tot.sup)}</th><th class="num">${won0(tot.vat)}</th><th class="num">${won0(tot.tot)}</th><th colspan="3"></th><th class="num">${won0(tot.deduct)}</th></tr></tfoot>`:""}</table></div></div>`;
   const re=()=>renderSinkView();cfBind("sk",re);view().querySelectorAll(".wt.sk thead th[data-ck]").forEach(th=>th.onclick=e=>{if(e.target.closest(".rz")||e.target.closest(".fbtn"))return;const c=th.dataset.ck;const so=ui.sksort||{c:"od",d:1};ui.sksort=so.c===c?(so.d===1?{c,d:-1}:(c==="od"?{c,d:1}:null)):{c,d:1};re()});{const cols=TCFG.sk.cols().map(c=>c[0]);applyColW(cols,null,"sk");bindColResize(cols,"sk")}
   const q=document.getElementById("skQ");q.oninput=()=>{ui.skq=q.value;clearTimeout(q._t);q._t=imeT(q,()=>{re().then(()=>{const n=document.getElementById("skQ");n.focus();n.setSelectionRange(n.value.length,n.value.length)})},250)};
-  document.getElementById("skM1").onchange=e=>{ui.skm1=e.target.value;re()};document.getElementById("skM2").onchange=e=>{ui.skm2=e.target.value;re()};
+  document.getElementById("skM1").onchange=e=>{ui.skm1=e.target.value;re()};{const sh=d=>{if(ui.skm1)ui.skm1=ymShift(ui.skm1,d);if(ui.skm2)ui.skm2=ymShift(ui.skm2,d);re()};document.getElementById("skMP").onclick=()=>sh(-1);document.getElementById("skMN").onclick=()=>sh(1);document.getElementById("skMT").onclick=()=>{ui.skm1=ui.skm2=thisMonth();re()}}document.getElementById("skM2").onchange=e=>{ui.skm2=e.target.value;re()};
   view().querySelectorAll("[data-sks]").forEach(b=>b.onclick=()=>{ui.skst=b.dataset.sks;re()});
   const nb=document.getElementById("skNew");if(nb)nb.onclick=()=>sinkDlg(null);bindSkTabs();{const ib=document.getElementById("skImp");if(ib)ib.onclick=e=>{e.stopPropagation();document.querySelectorAll(".stmenu").forEach(x=>x.remove());const m=document.createElement("div");m.className="stmenu";m.setAttribute("role","menu");
     m.innerHTML=`<button type="button" data-k="in">입고 내역 가져오기</button><button type="button" data-k="hist">발주 엑셀 업로드</button>`;document.body.appendChild(m);const r=ib.getBoundingClientRect();m.style.left=Math.max(8,r.right-m.offsetWidth+window.scrollX)+"px";m.style.top=(r.bottom+4+window.scrollY)+"px";
@@ -4946,7 +4952,7 @@ function stockListHtml(units,usedOnly){if(!ui.sst)ui.sst="in";if(ui.sq===undefin
   const shown=list.slice(0,ui.xAll?1e9:500);
   return `<div class="toolbar stb" style="flex-wrap:wrap"><input id="sQ" type="search" placeholder="시리얼·번호·업장·메모 검색" value="${esc(ui.sq)}">
      <div class="nav snav" role="group">${[["all","전체"],["in","재고"],["rsv","출고예정"],["out","출고"],["used","중고"],["x","생산예정"]].map(([k,l])=>`<button type="button" data-sst="${k}" class="${ui.sst===k?"on":""}">${l} ${cntSt(k)}</button>`).join("")}</div>
-     ${ui.sst==="out"?`<span style="display:inline-flex;align-items:center;gap:6px"><input id="sOutM" type="month" value="${esc(ui.soutm||"")}" aria-label="출고 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)"><button type="button" class="btn sm ${ui.soutm?"":"pri"}" id="sOutAll">전체 기간</button><span class="mapt">${ui.soutm?`${+ui.soutm.slice(5)}월 출고 ${list.length}대`:`전체 출고 ${list.length}대`}</span></span>`:""}
+     ${ui.sst==="out"?`<span style="display:inline-flex;align-items:center;gap:6px">${monthNav("sOutM",ui.soutm||"","",`<input id="sOutM" class="mnin" type="month" value="${esc(ui.soutm||"")}" aria-label="출고 월">`)}<button type="button" class="btn sm ${ui.soutm?"":"pri"}" id="sOutAll">전체 기간</button><span class="mapt">${ui.soutm?`${+ui.soutm.slice(5)}월 출고 ${list.length}대`:`전체 출고 ${list.length}대`}</span></span>`:""}
      ${f?`<span class="chip on">${f.spec?"중고 · "+esc(f.spec):`${f.m==="*"?"전체 제품":esc((STK_MODELS[f.m]||{}).short||f.m)} ${f.s}${f.t}`}${f.lip===1?" 유턱":f.lip===0?" 무턱":""}${f.spec?"":f.dr==="R"?" 우":f.dr==="L"?" 좌":""} <button type="button" class="btn sm" id="sFx">✕</button></span>`:""}${cfClearBtn("stk")}<span style="flex:1"></span>
      <button class="btn" type="button" id="sImp">엑셀 업로드</button><button class="btn" type="button" id="sNewU">+ 중고 입고</button><button class="btn pri" type="button" id="sNew">+ 입고 등록</button><input type="file" id="sImpIn" accept=".xlsx,.xls" hidden></div>
    <div class="wrapx vis" style="padding-top:6px"><div class="wtbox"><table class="wt su"><thead>
@@ -5574,7 +5580,7 @@ function renderWorkView0(){
        return `<tr data-j="${j.id}">${selOK?`<td><input type="checkbox" class="jsel" data-js="${j.id}" ${ui.jsel.has(j.id)?"checked":""} aria-label="선택"></td>`:""}<td>${i+1}</td>${wcols.map(col=>wCell(col,j,c,k,td)).join("")}</tr>`}).join("")||`<tr><td colspan="${wcols.length+2}" class="mapt" style="cursor:default">해당하는 작업이 없습니다.</td></tr>`}</tbody></table></div>
      ${list.length>500?`<p class="mapt">앞의 500건만 보입니다. 검색이나 구분으로 좁혀 주세요.</p>`:""}</div>`};
   view().innerHTML=`<div class="sumwrap wkw"><div class="wkhd" style="display:grid;gap:6px"><div class="wkt" style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;font-size:18px">당월 설치·A/S 전체리스트</h2>
-      <input id="wM" type="month" value="${esc(ui.wm)}" aria-label="기준 월" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)">${ui.wm!==thisMonth()?`<button class="btn sm" type="button" id="wNow">이번 달</button>`:""}</div>
+      ${monthNav("wM",ui.wm,"wNow")}</div>
       <p class="mapt vhelp" style="margin:0">숫자를 누르면 아래 목록이 그 건들로 바뀝니다.</p></div><div class="sumbox">${sumT}</div></div>
     <div class="toolbar">
     <input id="jQ" class="wkq" type="search" placeholder="업체명(상호)·전화·주소·기사 검색" value="${esc(ui.jq)}" aria-label="검색">
