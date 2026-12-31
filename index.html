@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261231080200">
+<meta name="hc-build" content="20261231080236">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -853,7 +853,10 @@ const KO=new Intl.Collator("ko",{numeric:true});
 let _km=null,_kmArr=null,_kmLen=-1;const ctrById=id=>{if(!id)return null;if(_kmArr!==contracts||_kmLen!==contracts.length||!_km){_km=new Map(contracts.map(k=>[k.id,k]));_kmArr=contracts;_kmLen=contracts.length}return _km.get(id)||null};
 const staffName=id=>{const s=staff.find(x=>x.user_id===id);return s?s.name:""};
 const won0=n=>Number(n||0).toLocaleString("ko-KR");
-function canEditCust(c){return isOffice()||(me.role==="sales"&&c.owner===me.id)}
+/* 영업 계정: 그 업장 설치가 완료되면 고객정보·계약정보를 고칠 수 없음 (사무실에서 처리) */
+function salesInstDone(c){return !!(c&&jobs.some(j=>j.customer_id===c.id&&j.kind==="install"&&j.status==="완료"))}
+function canEditCust(c){return isOffice()||(me.role==="sales"&&c.owner===me.id&&!salesInstDone(c))}
+function canUploadCust(c){return isOffice()||(me.role==="sales"&&c&&c.owner===me.id)}
 function canEditJob(j){return isOffice()||(j.techs||[]).includes(me.id)}
 
 /* ================= 시작·로그인 ================= */
@@ -1897,7 +1900,7 @@ async function delCustFile(f){if(f.pseudo){const {error:e1}=await sb.storage.fro
   const {error:e1}=await sb.storage.from("bizdocs").remove([f.path]);const {error,count}=await sb.from("customer_files").delete({count:"exact"}).eq("id",f.id);
   if(error||e1||count===0){toast("삭제하지 못했습니다"+(error||e1?": "+(error||e1).message:"")+(!isOffice()?" — Supabase에서 phase1zz.sql을 실행해야 기사도 본인 사진을 지울 수 있습니다":""));return false}return true}
 /* 접수건 사진 (설치·철거·A/S 창 안) */
-function renderJobFiles(j,c){const box=document.getElementById("jobFiles");if(!box)return;const list=jobFiles(j);const can=!ui.noFiles&&(isOffice()||canEditJob(j)||(c&&canEditCust(c)));
+function renderJobFiles(j,c){const box=document.getElementById("jobFiles");if(!box)return;const list=jobFiles(j);const can=!ui.noFiles&&(isOffice()||canEditJob(j)||(c&&canUploadCust(c)));
   box.innerHTML=`<fieldset class="nfiles"><legend>이 건의 사진 (${list.length})</legend>
    ${can?`<div class="toolbar" style="padding:0"><select id="jfKind" aria-label="종류">${upKinds().map(k=>`<option ${k===(JOBPHOTO[j.kind]||"기타")?"selected":""}>${k}</option>`).join("")}</select>
    <label class="btn"><input type="file" id="jfIn" accept="image/*,application/pdf" multiple hidden>사진 올리기</label><span class="mapt" id="jfSt">여러 장을 한 번에 올릴 수 있습니다.</span></div>`:""}
@@ -3553,7 +3556,7 @@ function recvDlg(x){const cs=x.cs||{stage:"정상관리",transfer:{}};const off=
   const title=(x.t==="ctr"?"계약":x.t==="etc"?x.kind:kl(x.j)||"A/S")+" 채권 · "+(x.c.name||"");
   const L=recvLedgerRows(x);const lgKey=i=>(x.cs&&x.cs.id||"")+":"+i;
   /* 입금내역 수정: 계약은 입금 기록(아래 '입금 추가'에서 그 줄 수정), 직접 등록 채권은 그 자리에서 */
-  const ledEd=(x.t==="ctr"&&x.k&&(()=>{const c0=custById(x.k.customer_id);return c0&&canEditCust(c0)})()&&!ui.noPay)||(x.t==="etc"&&off);
+  const ledEd=(x.t==="ctr"&&x.k&&(()=>{const c0=custById(x.k.customer_id);return c0&&canUploadCust(c0)})()&&!ui.noPay)||(x.t==="etc"&&off);
   openDlg(esc(title),`<div id="rf" style="display:grid;gap:10px">
    ${lite?`<div class="tinfo">${[["업체명",`<b>${esc(x.c.name||"")}</b>${x.c.id?gradeBadge(x.c):""}`],["전화번호",[x.c.phone,x.c.phone2].filter(Boolean).map(v=>`<a href="tel:${esc(String(v).replace(/[^0-9+]/g,""))}">${esc(v)}</a>`).join(" · ")||'<span class="mapt">(없음)</span>'],
       ["주소",x.c.address?`<span style="display:block">${esc(x.c.address)}</span><a class="btn sm" style="margin-top:4px" target="_blank" rel="noopener" href="https://map.naver.com/v5/search/${encodeURIComponent(x.c.address)}">지도</a>`:'<span class="mapt">(없음)</span>'],
