@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261231051843">
+<meta name="hc-build" content="20261231052014">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -575,8 +575,8 @@ header.top #nav{order:4;flex:0 0 auto;width:calc(100% + 2*max(16px,env(safe-area
 .sheet .stmt .d span{display:inline-block;min-width:9mm;text-align:right}
 .sheet .sign{display:grid;grid-template-columns:1fr 1fr;row-gap:2mm;margin:2mm 6mm 0;font-weight:700;font-size:10pt}
 .sheet .sign > div{display:flex;align-items:flex-end;gap:2mm;min-height:9mm}
-.sheet .sign .ln{flex:1;border-bottom:.2mm solid #777;padding:0 1mm .6mm;font-weight:400}
-.sheet .sign .in{color:#333;font-weight:400}
+.sheet .sign .ln{flex:1;padding:0 1mm .6mm;font-weight:400}
+.sheet .sign .in{color:#333;font-weight:400;position:relative;white-space:nowrap;padding-right:2mm}
 .sheet .foot{margin-top:auto;border-top:.3mm solid #999;padding-top:3mm;display:grid;grid-template-columns:44mm 1fr 26mm;align-items:center;gap:4mm;font-size:8pt;color:#222;line-height:1.55}
 .sheet .foot img.logo{width:40mm}
 .sheet .foot img.seal{width:22mm;justify-self:end}
@@ -592,7 +592,7 @@ header.top #nav{order:4;flex:0 0 auto;width:calc(100% + 2*max(16px,env(safe-area
   #printRoot .sheet:last-child{page-break-after:auto;break-after:auto}
 }
 
-.sign .sg{height:12mm;max-width:40mm;object-fit:contain;vertical-align:bottom;margin:0 0 -1.5mm 3mm}
+.sign .sg{position:absolute;left:50%;bottom:-3mm;transform:translateX(-50%);height:12mm;max-width:34mm;object-fit:contain;pointer-events:none}/* 서명은 (서명/인) 위에 겹쳐 찍힘 */
 .sheet td.sec{display:table-cell}
 
 .sheet{font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -756,9 +756,9 @@ function footer(){return `<div class="foot"><img class="logo" src="${LOGO}" alt=
 function stmtDate(text,date){const [y,m,d]=ymd(date);return `<div class="stmt"><span>${text}</span><span class="d"><span>${y}</span>년<span>${m}</span>월<span>${d}</span>일</span></div>`}
 function signs(c,r){return `<div class="sign">
   <div>업장명 :<span class="ln">${v(r.업장명)}</span></div>
-  <div>고 객 명 :<span class="ln">${v(r.custName||"")}${r.custSign?`<img class="sg" src="${r.custSign}" alt="">`:""}</span><span class="in">(인)</span></div>
+  <div>고 객 명 :<span class="ln">${v(r.custName||"")}</span><span class="in">${r.custSign?`<img class="sg" src="${r.custSign}" alt="">`:""}(서명/인)</span></div>
   <div></div>
-  <div>출장기사 :<span class="ln">${v(r.techName||"")}${(r.techSigns||[]).filter(Boolean).map(u=>`<img class="sg" src="${u}" alt="">`).join("")}</span><span class="in">(인)</span></div></div>`}
+  <div>출장기사 :<span class="ln">${v(r.techName||"")}</span><span class="in">${(r.techSigns||[]).filter(Boolean).map((u,i,a)=>`<img class="sg" src="${u}" alt="" style="${a.length>1?`left:${-30+i*22}%`:""}">`).join("")}(서명/인)</span></div></div>`}
 
 function sheetAS(r,c){
   r=r||{};c=c||{};const items=r.items||[];
