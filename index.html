@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261231020650">
+<meta name="hc-build" content="20261231023019">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -6105,7 +6105,7 @@ async function renderStaffView(){
      <td style="white-space:nowrap">${permCell(r)}</td>
      <td><input data-f="phone" value="${esc((staff.find(x=>x.user_id===r.user_id)||{}).phone||"")}" placeholder="010-0000-0000" style="width:130px"></td>
      <td><input data-f="aliases" value="${esc((r.aliases||[]).join(", "))}"></td><td><input type="checkbox" data-f="active" ${r.active?"checked":""} style="width:auto;min-width:0"></td>
-     <td style="white-space:nowrap"><button class="btn sm" type="button" data-save>저장</button>${r.user_id!==me.id?` <button class="btn sm ghost" type="button" data-pwr="${r.user_id}" data-nm="${esc(r.name||r.email||"")}">비밀번호 초기화</button>`:""}</td></tr>`).join("")}</tbody></table></div>
+     <td style="white-space:nowrap"><button class="btn sm" type="button" data-save>저장</button>${r.user_id!==me.id?` <button class="btn sm ghost" type="button" data-pwr="${r.user_id}" data-nm="${esc(r.name||r.email||"")}">비밀번호 초기화</button>`:""}${isAdmin()?` <button class="btn sm ghost" type="button" data-emc="${r.user_id}" data-nm="${esc(r.name||"")}" data-em="${esc(r.email||"")}">이메일 변경</button>`:""}</td></tr>`).join("")}</tbody></table></div>
    <div class="sec"><fieldset><legend>직원 등록</legend><div class="g3"><label class="f">이메일<input id="sEm" type="email"></label><label class="f">이름<input id="sNm"></label>
      <label class="f">역할<select id="sRl">${Object.entries(ROLE).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></label></div>
      <div class="actions"><button class="btn pri" type="button" id="bAddS">등록</button><span style="flex:1"></span><button class="btn" type="button" id="bLink">엑셀 이름 연결</button></div></fieldset>
@@ -6113,7 +6113,7 @@ async function renderStaffView(){
     <tr><td>추가 역할</td><td>기본 역할의 권한은 그대로 두고 업무만 더 맡깁니다. 예) 사무실 + 설치·A/S 기사 → 기사 목록·일정표에 나오고 ‘내 배정 건’을 볼 수 있음. 영업 + 기사 → 배정받은 설치·A/S 건을 보고 처리</td></tr><tr><td>관리자</td><td>전체 + 직원 관리·설정·삭제</td></tr><tr><td>사무실</td><td>전체 고객·계약·작업, 기사 배정, 엑셀 이관</td></tr>
     <tr><td>영업</td><td>본인이 3차 계약자(담당)이거나 수금 배정된 고객과 그 계약·작업</td></tr><tr><td>설치·A/S 기사</td><td>전체 설치·A/S 목록(조회), 배정받은 고객 정보, 배정 건 처리 입력. 계약 금액은 볼 수 없음</td></tr></tbody></table></div>`;
   view().querySelectorAll("[data-perm]").forEach(b=>b.onclick=()=>permDlg(b.dataset.perm));
-  view().querySelectorAll("[data-pwr]").forEach(b=>b.onclick=()=>pwResetDlg(b.dataset.pwr,b.dataset.nm));
+  view().querySelectorAll("[data-pwr]").forEach(b=>b.onclick=()=>pwResetDlg(b.dataset.pwr,b.dataset.nm));view().querySelectorAll("[data-emc]").forEach(b=>b.onclick=()=>emailChgDlg(b.dataset.emc,b.dataset.nm,b.dataset.em));
   view().querySelectorAll("[data-save]").forEach(b=>b.onclick=async()=>{const tr=b.closest("tr");const g=f=>tr.querySelector(`[data-f="${f}"]`);
     const {error}=await sb.rpc("update_staff",{p_user:tr.dataset.u,p_name:g("name").value.trim(),p_role:g("role").value,p_aliases:g("aliases").value.split(",").map(s=>s.trim()).filter(Boolean),p_active:g("active").checked});
     if(error)return toast(error.message||"저장하지 못했습니다");
@@ -6226,6 +6226,16 @@ async function pushCfgBox(box){const key=await ntPubKey();
     const row=(n,v)=>`<label class="f">${n}<span style="display:flex;gap:6px"><input readonly value="${esc(v)}" style="flex:1;font-family:monospace;font-size:12px"><button type="button" class="btn sm" data-cp="${esc(v)}">복사</button></span></label>`;
     document.getElementById("pkOut").innerHTML=`<p class="warnbox" style="margin:10px 0 6px">아래 3개를 Supabase → Edge Functions → <b>Secrets</b>에 이름 그대로 넣고 저장하세요. <b>비밀 키(PRIVATE)는 채팅·카톡 등으로 보내지 마세요.</b> 이 창을 닫으면 다시 볼 수 없습니다.</p>${row("VAPID_PUBLIC_KEY",pub)}${row("VAPID_PRIVATE_KEY",priv)}${row("VAPID_SUBJECT",subj)}`;
     document.querySelectorAll("#pkOut [data-cp]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.cp);toast("복사했습니다")}catch(_){b.previousElementSibling.select();document.execCommand("copy");toast("복사했습니다")}})}}
+/* 관리자: 직원 로그인 이메일 변경 (change-email 함수) — 확인 메일 없이 바로 바뀜, 비밀번호는 그대로 */
+function emailChgDlg(uid,nm,cur){
+  openDlg(`이메일 변경 · ${esc(nm||cur)}`,`<div style="display:grid;gap:10px"><label class="f">지금 이메일<input readonly value="${esc(cur||"")}"></label>
+    <label class="f">새 이메일<input id="emN" type="email" autocomplete="off" placeholder="name@example.com"></label>
+    <p class="mapt" style="margin:0">바꾸면 바로 새 이메일로 로그인합니다(확인 메일 없음). 비밀번호는 그대로입니다. 직원에게 새 이메일을 알려 주세요.</p></div>`,
+    [["바꾸기","pri",async()=>{const em=document.getElementById("emN").value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){toast("이메일을 바르게 넣어 주세요");return true}
+      const {error}=await sb.functions.invoke("change-email",{body:{user_id:uid,email:em}});
+      if(error){let m="";try{const j=await error.context.json();m=j.error||j.message||""}catch(_){}toast((m||error.message||"바꾸지 못했습니다")+(/not found|404|Failed to send/i.test(m+error.message)?" · Edge Function ‘change-email’ 배포가 필요합니다":""));return true}
+      toast(`${nm||""} 님 이메일을 ${em}(으)로 바꿨습니다`);render()}],["닫기"]]);
+  setTimeout(()=>{const i=document.getElementById("emN");if(i)i.focus()},50)}
 /* 관리자: 직원 비밀번호 초기화 (reset-password 함수) */
 function pwResetDlg(uid,nm){const gen=()=>{const A="abcdefghjkmnpqrstuvwxyz",N="23456789";const r=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;let s="";for(let i=0;i<4;i++)s+=A[r(A.length)];for(let i=0;i<4;i++)s+=N[r(N.length)];return s};
   openDlg(`비밀번호 초기화 · ${esc(nm)}`,`<div style="display:grid;gap:10px"><p class="mapt" style="margin:0">새 임시 비밀번호를 정해 주세요 (8자 이상). 직원에게 직접 알려 주고, 로그인한 뒤 ‘비밀번호 변경’으로 바꾸게 하세요.</p>
