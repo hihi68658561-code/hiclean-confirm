@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261231062836">
+<meta name="hc-build" content="20261231063042">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -5782,7 +5782,7 @@ function techLayout(j,c){const jf=document.getElementById("jf");if(!jf)return;co
   req("status");req("done_date");const rl=fOf("result");const rm=j.kind==="remove";if(as)num(rl,10,"비고");else if(rl&&!rm){hide(rl);rl.insertAdjacentHTML("afterend",`<label class="f" id="tpAPl"><span><b class="tnum">10</b>추가 부자재</span><input name="tp_addparts" autocomplete="off" placeholder="현장에서 더 쓴 부자재 (예: 수전 1, 호스 2) · 없으면 비워 두세요"></label>`)}
   const tl=fOf("end_time")||fOf("visit_time");
   if(as){const pb=document.getElementById("payBox");const lg=pb&&pb.querySelector("legend");if(lg)lg.innerHTML=`<b class="tnum">11</b>수리비용`;{const sum=()=>{const n=x=>Number((q(x)||{}).value||0)||0;const c=q("cost");if(c){c.value=(n("trip_fee")+n("part_fee")+n("det_fee"))||"";c.dispatchEvent(new Event("input",{bubbles:true}))}};["trip_fee","part_fee","det_fee","det_qty"].forEach(x=>{const e=q(x);if(e)e.addEventListener("input",()=>setTimeout(sum,0))});jf.querySelectorAll("[data-dq]").forEach(b=>b.addEventListener("click",()=>setTimeout(sum,0)));const cl=fOf("cost");if(cl){const tn=[...cl.childNodes].find(x=>x.nodeType===3);if(tn)tn.textContent="수리비용 합계"}req("cost")}{const fr=asFeeRule(j,c),pt_=q("paid_type"),tf=q("trip_fee");if(fr&&fr.over&&pt_&&!pt_.value&&tf&&!Number(tf.value||0)&&!Number((q("cost")||{}).value||0)&&j.status!=="완료"){pt_.value="유상";tf.value=fr.trip;setTimeout(()=>tf.dispatchEvent(new Event("input",{bubbles:true})),0)}}
-  req("paid_type");{const a=q("trip_fee"),b=q("part_fee");const f=()=>{const ok=(Number(a&&a.value||0)||0)+(Number(b&&b.value||0)||0)>0||(q("paid_type")&&q("paid_type").value==="무상");[a,b].forEach(e=>{if(e){e.classList.add("treq");e.classList.toggle("tfill",ok)}})};[a,b,q("paid_type")].forEach(e=>{if(e){e.addEventListener("input",f);e.addEventListener("change",f)}});f()}/* 작업시간은 상태·완료일 바로 아래 */{const dl=fOf("done_date");const row=dl&&dl.parentElement;if(tl&&row&&row!==jf){row.style.gridTemplateColumns="minmax(0,1fr) minmax(0,1fr)";row.after(tl)}else if(tl&&pb)pb.after(tl)}}
+  req("paid_type");{const a=q("trip_fee"),b=q("part_fee");const f=()=>{const ok=(Number(a&&a.value||0)||0)+(Number(b&&b.value||0)||0)>0||(q("paid_type")&&q("paid_type").value==="무상");[a,b].forEach(e=>{if(e){e.classList.add("treq");e.classList.toggle("tfill",ok)}})};[a,b,q("paid_type")].forEach(e=>{if(e){e.addEventListener("input",f);e.addEventListener("change",f)}});f()}/* 작업시간은 상태(·완료일) 바로 아래 */{const dl=fOf("done_date")||fOf("status");const row=dl&&dl.parentElement;if(tl&&row&&row!==jf){if(fOf("done_date"))row.style.gridTemplateColumns="minmax(0,1fr) minmax(0,1fr)";row.after(tl)}else if(tl&&dl)dl.after(tl);else if(tl&&pb)pb.after(tl)}}
   else if(tl&&rl){const ap=document.getElementById("tpAPl");const dl=fOf("done_date");const row=dl&&dl.parentElement;if(row&&row!==jf)row.after(tl);else (ap||rl).after(tl);rl.style.display="";num(rl,rm?10:11,"비고");(ap||tl).after(rl)}
   if(tl){num(tl,9,"작업시간 (시작 ~ 종료)");const vt=q("visit_time"),et=q("end_time");if(vt){vt.readOnly=false;req(vt)}if(et)req(et)}}
 /* 기사 화면의 결제 칸: 현금/카드/미수 + 입금자명·카드사명 (입금 기록이 아직 없을 때). 저장하면 입금 내역 한 줄로 들어간다 */
