@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261231080547">
+<meta name="hc-build" content="20261231080702">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -854,7 +854,7 @@ let _km=null,_kmArr=null,_kmLen=-1;const ctrById=id=>{if(!id)return null;if(_kmA
 const staffName=id=>{const s=staff.find(x=>x.user_id===id);return s?s.name:""};
 const won0=n=>Number(n||0).toLocaleString("ko-KR");
 /* 영업 계정: 그 업장 설치가 완료되면 고객정보·계약정보를 고칠 수 없음 (사무실에서 처리) */
-function salesInstDone(c){return !!(c&&jobs.some(j=>j.customer_id===c.id&&j.kind==="install"&&j.status==="완료"))}
+function salesInstDone(c){return !!(c&&(jobs.some(j=>j.customer_id===c.id&&j.kind==="install"&&j.status==="완료")||custContracts(c.id).some(k=>(k.contract_type==="양도"||k.channel==="양도")&&k.stage==="완료")))}/* 설치 완료, 또는 양도 완료 */
 function canEditCust(c){return isOffice()||(me.role==="sales"&&c.owner===me.id&&!salesInstDone(c))}
 function canUploadCust(c){return isOffice()||(me.role==="sales"&&c&&c.owner===me.id)}
 function canEditJob(j){return isOffice()||(j.techs||[]).includes(me.id)}
