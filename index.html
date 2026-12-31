@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261231015702">
+<meta name="hc-build" content="20261231020650">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -863,7 +863,7 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
   btn.disabled=true;msg.textContent="로그인 중…";
   const {data,error}=await sb.auth.signInWithPassword({email:document.getElementById("lEmail").value.trim(),password:document.getElementById("lPw").value});
   btn.disabled=false;
-  if(error){msg.textContent="이메일 또는 비밀번호가 맞지 않습니다.";return}
+  if(error){msg.textContent=/banned/i.test(error.message||"")||error.code==="user_banned"?"사용이 중지된 계정입니다. 사무실에 문의하세요.":"이메일 또는 비밀번호가 맞지 않습니다.";return}
   document.getElementById("lPw").value="";msg.textContent="";await afterLogin(data.user);
 });
 async function afterLogin(user){

@@ -1,0 +1,2 @@
+-- 비활성 직원은 로그인 자체를 막음 (auth.users.banned_until), 다시 활성화하면 풀림
+-- (Supabase에 phase1zz24_inactive_ban 으로 적용됨)
