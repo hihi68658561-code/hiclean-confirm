@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261231053857">
+<meta name="hc-build" content="20261231054153">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -103,7 +103,7 @@ dialog{border:1px solid var(--line);border-radius:10px;padding:0;max-width:560px
 dialog::backdrop{background:rgba(10,16,24,.45)}
 dialog .dh{padding:14px 18px;border-bottom:1px solid var(--line2);font-weight:700}
 dialog .db{padding:14px 18px;display:grid;gap:10px;max-height:60vh;overflow:auto}
-/* 창 안이 가로로 밀리지 않게 (폰에서 작업 창이 좌우로 움직이던 문제) */dialog .db{overflow-x:hidden}.mgo-work{background:#1f9d55!important;border-color:#1f9d55!important;color:#fff!important;font-weight:700}dialog .db>*,dialog .db .g3>*,dialog .db fieldset>*{min-width:0}dialog .db input,dialog .db select,dialog .db textarea{max-width:100%}dialog{max-width:calc(100vw - 12px)}
+/* 창 안이 가로로 밀리지 않게 (폰에서 작업 창이 좌우로 움직이던 문제) */dialog .db{overflow-x:hidden}.zv{position:fixed;inset:0;z-index:10000;background:rgba(20,24,30,.92);display:flex;flex-direction:column}.zvb{display:flex;gap:6px;align-items:center;padding:8px 10px;background:#111;color:#fff}.zvb button{background:#2b3240;color:#fff;border:0;border-radius:8px;padding:7px 12px;font-size:15px}.zvb .zvl{min-width:46px;text-align:center;font-size:13px}.zvs{flex:1;overflow:auto;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}.zvs img{display:block;width:100%;max-width:none;margin:0 auto;background:#fff}.mgo-work{background:#1f9d55!important;border-color:#1f9d55!important;color:#fff!important;font-weight:700}dialog .db>*,dialog .db .g3>*,dialog .db fieldset>*{min-width:0}dialog .db input,dialog .db select,dialog .db textarea{max-width:100%}dialog{max-width:calc(100vw - 12px)}
 dialog .df{padding:12px 18px;border-top:1px solid var(--line2);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-size:13px;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:6px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:80;max-width:calc(100% - 32px)}
@@ -574,8 +574,8 @@ header.top #nav{order:4;flex:0 0 auto;width:calc(100% + 2*max(16px,env(safe-area
 .sheet .stmt .d{display:flex;gap:6mm;min-width:62mm;justify-content:flex-end}
 .sheet .stmt .d span{display:inline-block;min-width:9mm;text-align:right}
 .sheet .sign{display:grid;grid-template-columns:1fr 1fr;row-gap:2mm;margin:2mm 6mm 0;font-weight:700;font-size:10pt}
-.sheet .sign > div{display:flex;align-items:flex-end;gap:2mm;min-height:9mm}
-.sheet .sign .ln{flex:1;padding:0 1mm .6mm;font-weight:400}
+.sheet .sign > div{display:flex;align-items:baseline;gap:2mm;min-height:9mm;padding-top:3mm}
+.sheet .sign .ln{flex:1;padding:0 1mm;font-weight:400}
 .sheet .sign .in{color:#333;font-weight:400;position:relative;white-space:nowrap;padding-right:2mm}
 .sheet .foot{margin-top:auto;border-top:.3mm solid #999;padding-top:3mm;display:grid;grid-template-columns:44mm 1fr 26mm;align-items:center;gap:4mm;font-size:8pt;color:#222;line-height:1.55}
 .sheet .foot img.logo{width:40mm}
@@ -6078,7 +6078,17 @@ function confDlg(j,c){if(!c)return toast("고객 정보가 없는 작업입니�
     if(as){rr.causes=arr("causes");rr.confirm=arr("confirm");rr.pay=(F.querySelector('input[name="cfPay"]:checked')||{}).value||""}
     else{rr.checks=IS_CHECKS.map((t,i)=>({s:(F.querySelector(`input[name="cfC${i}"]:checked`)||{}).value||"ok",note:(F.querySelector(`[data-cn="${i}"]`)||{}).value||""}));rr.edu=arr("edu");rr.ok=arr("ok");rr.서비스품목=val("cfSvc")}
     return rr};
-  const pvD=document.getElementById("cfPvD");pvD.addEventListener("toggle",()=>{if(!pvD.open)return;const el=document.getElementById("cfPv"),w=document.getElementById("cfPvW");const rr=collect();el.innerHTML=as?sheetAS(rr,cu):sheetIS(rr,cu);el.style.zoom=1;const sh=el.firstElementChild;el.style.zoom=Math.min(1,w.clientWidth/sh.offsetWidth)})}
+  /* 미리보기: 확인서를 그림으로 만들어 창 폭에 맞춰 한 장 전체를 보여줌, 누르면 크게(확대) 보기 */
+  const pvD=document.getElementById("cfPvD");pvD.addEventListener("toggle",async()=>{if(!pvD.open)return;const el=document.getElementById("cfPv");const rr=collect();el.innerHTML=`<p class="mapt" style="padding:10px">미리보기를 만드는 중…</p>`;
+    try{const cv=await confRender(as?sheetAS(rr,cu):sheetIS(rr,cu));const u=cv.toDataURL("image/jpeg",.9);el.innerHTML=`<img src="${u}" alt="확인서 미리보기" style="width:100%;display:block;cursor:zoom-in"><p class="mapt" style="margin:4px 6px;text-align:center">누르면 크게 볼 수 있습니다</p>`;el.querySelector("img").onclick=()=>zoomView(u)}
+    catch(e){el.innerHTML=`<p class="mapt" style="padding:10px">미리보기를 만들지 못했습니다: ${esc(e.message||e)}</p>`}})}
+/* 그림 크게 보기: 화면 전체, 손가락 확대·이동 + 확대/축소 버튼 */
+function zoomView(src){const o=document.createElement("div");o.className="zv";let z=1;
+  o.innerHTML=`<div class="zvb"><button type="button" data-z="-1" aria-label="축소">－</button><span class="zvl">100%</span><button type="button" data-z="1" aria-label="확대">＋</button><button type="button" data-z="0">화면 맞춤</button><span style="flex:1"></span><button type="button" class="zvx" aria-label="닫기">닫기 ✕</button></div><div class="zvs"><img src="${src}" alt="확대 보기"></div>`;
+  const D=document.getElementById("dlg");(D&&D.open?D:document.body).appendChild(o);const im=o.querySelector("img"),lb=o.querySelector(".zvl");
+  const set=v=>{z=Math.max(1,Math.min(4,v));im.style.width=(z*100)+"%";lb.textContent=Math.round(z*100)+"%"};
+  o.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>set(b.dataset.z==="0"?1:z+(+b.dataset.z)*.5));o.querySelector(".zvx").onclick=()=>o.remove();
+  im.ondblclick=()=>set(z>1?1:2);set(1)}
 /* 작업에서 확인서 인쇄: 1번 고객정보와 업장명만 */
 function printJob(j,c){doPrint(jobSheet(j,c))}
 /* 여러 건 확인서 한 번에 인쇄 (한 장에 한 건) */
