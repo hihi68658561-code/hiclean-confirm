@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261231071020">
+<meta name="hc-build" content="20261231071238">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -127,7 +127,7 @@ dialog .df{padding:12px 18px;border-top:1px solid var(--line2);display:flex;just
 /* ===== 모바일 버전 ===== */
 body.mob .app>.top{display:none}body.mob #view{padding-bottom:74px}
 .m-top{display:none}body.mob .m-top{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:40;background:var(--panel);padding:9px 14px;border-bottom:1px solid var(--line)}
-.m-top img{height:24px}.m-top b{flex:1;font-size:16px}.m-top>b{white-space:nowrap;flex:1 0 auto}.m-ver button{white-space:nowrap}@media(max-width:420px){.m-top{gap:5px;padding:8px 10px}.m-top img{display:none}.m-top>b{font-size:15px}.m-ver button{padding:4px 7px}.m-top .hcjump{margin-left:0;padding:2px 6px}}@media(max-width:380px){.m-top{gap:4px;padding:8px 8px}.m-ver button{padding:4px 5px}.m-nt+.m-rf{margin-left:2px}.m-top>b{font-size:14.5px}.m-top .hjx{display:none}}.m-ver{display:flex;background:var(--line2,#eef2f7);border-radius:16px;padding:2px}.m-ver button{border:0;background:none;font:inherit;font-size:12px;padding:4px 10px;border-radius:14px;color:var(--mute);cursor:pointer}.m-ver .on{background:var(--accent);color:#fff;font-weight:700}
+.m-top img{height:24px}.m-top b{flex:1;font-size:16px}.m-top>b{white-space:nowrap;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.m-top>*:not(b){flex:none}.m-ver button{white-space:nowrap}@media(max-width:420px){.m-top{gap:5px;padding:8px 10px}.m-top img{display:none}.m-top>b{font-size:15px}.m-ver button{padding:4px 7px}.m-top .hcjump{margin-left:0;padding:2px 6px}}@media(max-width:380px){.m-top{gap:4px;padding:8px 8px}.m-ver button{padding:4px 5px}.m-nt+.m-rf{margin-left:2px}.m-top>b{font-size:14.5px}.m-top .hjx{display:none}}.m-ver{display:flex;background:var(--line2,#eef2f7);border-radius:16px;padding:2px}.m-ver button{border:0;background:none;font:inherit;font-size:12px;padding:4px 10px;border-radius:14px;color:var(--mute);cursor:pointer}.m-ver .on{background:var(--accent);color:#fff;font-weight:700}
 .m-tab{display:none}body.mob .m-tab{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .m-tab button{flex:1;border:0;background:none;font:inherit;font-size:11.5px;color:var(--mute);padding:6px 0 8px;display:flex;flex-direction:column;align-items:center;gap:1px;position:relative;cursor:pointer}.m-tab button.on{color:var(--accent);font-weight:700}
 .m-tab .nic svg,.m-mn .nic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.m-dot{position:absolute;top:5px;left:calc(50% + 8px);width:7px;height:7px;border-radius:50%;background:#e03131}
@@ -1006,7 +1006,7 @@ function mobChrome(tabs,NS){
   if(!top){top=document.createElement("div");top.id="mtop";top.className="m-top";document.querySelector(".app").prepend(top)}
   if(!tab){tab=document.createElement("nav");tab.id="mtab";tab.className="m-tab";tab.setAttribute("aria-label","아래 메뉴");document.body.appendChild(tab)}
   const logo=(document.querySelector(".top .logo")||{}).src||"";
-  const ttl=["home","cust","sched","mmore"].includes(ui.view)?"업무관리":String((NS&&NS[ui.view==="schedpc"?"sched":ui.view])||"업무관리").replace("<br>"," ");
+  const ttl=["home","cust","sched","mmore"].includes(ui.view)?"업무관리":ui.view==="work"&&salesOnlyWork()?"당월 설치":String((NS&&NS[ui.view==="schedpc"?"sched":ui.view])||"업무관리").replace("<br>"," ");
   top.innerHTML=`<img src="${logo}" alt="하이클린"><b>${ttl}</b>${hcSchOk()?`<a class="hcjump" href="https://hiclean-admin.netlify.app/" target="_blank" rel="noopener">통합<span class="hjx">관리</span> ↗</a>`:""}<button type="button" class="m-nt ntbell" id="mBell" aria-label="알림"${ui.noNotif?" hidden":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b class="ntbdg"${ntUnread?"":" hidden"}>${ntUnread>99?"99+":ntUnread}</b></button><button type="button" class="m-rf" id="mRf" aria-label="새로고침" title="새로고침"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><div class="m-ver" role="group" aria-label="화면 보기"><button type="button" data-ver="pc">PC</button><button type="button" class="on" aria-pressed="true">모바일</button></div><button type="button" class="m-rf m-lo" id="mLo" aria-label="로그아웃" title="로그아웃"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M14 7l5 5-5 5"/><path d="M19 12H9"/></svg></button>`;
   {const lo=document.getElementById("mLo");if(lo)lo.onclick=()=>{const b=document.getElementById("bLogout");if(b)b.click()}}
   top.querySelector("#mBell").onclick=()=>ntDlg();
