@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hc-build" content="20261231080236">
+<meta name="hc-build" content="20261231080547">
 <title>하이클린 업무관리</title><link rel="preconnect" href="https://hiclean-admin.netlify.app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2673,10 +2673,10 @@ function mobSchedPc(){if(ui.schTeam===undefined)ui.schTeam=me.role==="sales"?"sa
 /* 기사별 일정표 데이터 (PC 일정표 · 모바일 일정표 같이 씀) */
 function schData(st0,en0){const inM=d=>d&&d>=st0&&d<en0;
   const mineS=j=>{const k=ctrById(j.contract_id)||custContracts(j.customer_id)[0];return (k&&k.sales3===me.id)||schSales(j)===(me.name||"\u0000")};
-  const mj=jobs.filter(j=>inM(schDay(j))&&(me.role!=="sales"||((j.kind==="install"||j.kind==="addon")&&mineS(j))));
+  const mj=jobs.filter(j=>inM(schDay(j))&&(me.role!=="sales"||(["install","addon","remove"].includes(j.kind)&&mineS(j))));
   /* 입고수리: 회수하러 갔던 날에도 ‘입고수리’로 남김 (누르면 원래 A/S 건이 열림) */
   jobs.forEach(j=>{if(j.pickup_date&&inM(j.pickup_date)&&me.role!=="sales")mj.push(Object.assign({},j,{_pk:1,status:"_pk",visit_date:j.pickup_date,visit_time:j.pickup_time||"",end_time:j.pickup_end||"",done_date:null,techs:(j.pickup_techs&&j.pickup_techs.length)?j.pickup_techs:(j.techs||[])}))});
-  const mn=notes.filter(n=>inM(n.day)&&!snSales(n));
+  const mn=notes.filter(n=>inM(n.day)&&!snSales(n)&&!(salesOnlyWork()&&n.user_id));/* 영업 계정: 기사 칸 메모(다른 사람 일정)는 숨기고 본인 일정만 */
   /* 기사 계정이 없는 담당(외부업체·이름만 적힌 기사)도 이름별로 일정표를 따로 */
   const keyOfName=n=>{if(SCH_OUT.includes(n))return"_out";const s=staff.find(x=>x.name===n||(x.aliases||[]).includes(n));return s?(SCH_OUT.includes(s.name)?"_out":s.user_id):"n:"+n};
   const gk=j=>[...new Set((j.techs||[]).length?j.techs.map(id=>SCH_OUT.includes(staffName(id))?"_out":id):schNames(j).map(keyOfName))];
